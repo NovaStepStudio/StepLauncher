@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
-import { IconBrandGithub, IconDownload } from '@tabler/icons-vue';
+import { IconBrandDiscord, IconBrandGithub, IconDownload } from '@tabler/icons-vue';
 import { useVersion } from '@/Common/Composables/useVersion';
 import { useAuth } from '@/Auth/Composables/useAuth';
 
@@ -27,6 +27,7 @@ onMounted(() => load());
                     <RouterLink to="/">Inicio</RouterLink>
                     <RouterLink to="/download">Descarga</RouterLink>
                     <RouterLink to="/changelog">Historial</RouterLink>
+                    <RouterLink to="/docs">Docs</RouterLink>
                     <RouterLink to="/branding">Branding</RouterLink>
                     <RouterLink to="/faq">FAQ</RouterLink>
                     <RouterLink to="/about">Acerca De</RouterLink>
@@ -40,6 +41,10 @@ onMounted(() => load());
                     <a href="https://github.com/NovaStepStudio/StepLauncher/releases" target="_blank" rel="noopener">
                         <IconDownload stroke="2" />
                         Releases
+                    </a>
+                    <a href="https://discord.gg/37dYy9apwE" target="_blank" rel="noopener">
+                        <IconBrandDiscord stroke="2" />
+                        Discord
                     </a>
                 </div>
                 <div class="Column">

@@ -1,0 +1,65 @@
+// Estilos del alta de cuentas: campos apilados, error visible y acciones.
+// Superficies planas con los colores de personalización, sin gradientes.
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.account-form-text {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.account-form-field {
+  min-width: 0;
+}
+
+.account-form-server {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.account-form-error {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.account-form-waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+// Giro continuo para la espera del login (plano, sin gradientes).
+.account-form-spinner {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-text);
+  animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
+}
+
+.account-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}

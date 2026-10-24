@@ -3,7 +3,7 @@
 // <FaqItem>: para agregar una basta copiar un bloque, el buscador,
 // el índice y los conteos salen solos del texto.
 import type { Component, InjectionKey, Ref } from 'vue';
-import { IconBox, IconKey, IconListDetails, IconShieldCheck } from '@tabler/icons-vue';
+import { IconBox, IconKey, IconListDetails, IconLock, IconShieldCheck } from '@tabler/icons-vue';
 
 export interface FaqItemDatos {
     grupo: string;
@@ -39,10 +39,11 @@ export interface FaqMeta {
 }
 
 const META: Record<string, FaqMeta> = {
-    general: { icono: IconListDetails, descripcion: 'Costo, seguridad, sistemas y por qué elegirnos.' },
+    general: { icono: IconListDetails, descripcion: 'Costo, seguridad, sistemas y diferencias.' },
+    seguridad: { icono: IconShieldCheck, descripcion: 'Virus, análisis de Triage y aviso de SmartScreen.' },
     juego: { icono: IconBox, descripcion: 'Versiones, descargas oficiales, Java y mods.' },
     cuentas: { icono: IconKey, descripcion: 'Yggdrasil, offline y online, skins y externos.' },
-    datos: { icono: IconShieldCheck, descripcion: 'Qué guardamos, dónde vive y cómo borrarlo.' },
+    datos: { icono: IconLock, descripcion: 'Qué guardamos, dónde vive y cómo borrarlo.' },
 };
 
 const META_GENERICA: FaqMeta = { icono: IconListDetails, descripcion: '' };

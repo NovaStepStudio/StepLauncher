@@ -1,0 +1,450 @@
+// Estilos de la pantalla completa de cuentas (como las de noticias y
+// capturas, no un modal): barra superior propia + lista con filas elegibles
+// (barra lateral como la lista de descargas) + vista de alta con tarjetas.
+// Superficies planas con los colores de personalización, sin gradientes.
+.accounts-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sl-modal-bg);
+  color: var(--color-text);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+// Barra superior a sangre (volver, título, recuento y cerrar).
+.accounts-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem 0.7rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.accounts-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.accounts-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.accounts-overline {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.accounts-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: var(--sl-display-shadow, none);
+  white-space: nowrap;
+}
+
+.accounts-count {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.accounts-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+// Zona con desplazamiento propio (la barra queda fija arriba).
+.accounts-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+// Columna de contenido centrada.
+.accounts-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(880px, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.4rem 1.6rem;
+}
+
+// Barra: subtítulo + buscador + alta.
+.accounts-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.accounts-subtitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.accounts-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+// Filas con la marca en barra lateral (nada de checks de multiselección).
+.accounts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.accounts-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 0.2rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover {
+    background: var(--color-surface-2);
+  }
+
+  &.is-selected {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-2);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+.accounts-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+
+.accounts-avatar {
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+
+.accounts-avatar-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.accounts-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.accounts-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+
+  // Contacto tapado (el ojo de al lado lo revela a mano).
+  .accounts-contact {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.accounts-used {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.accounts-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.accounts-badge {
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.accounts-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-warning);
+  flex-shrink: 0;
+
+  &.is-ok {
+    background: var(--color-primary);
+  }
+}
+
+.accounts-side {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+// Botón de borrado armado (pide el segundo toque para confirmar).
+.is-armed {
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  color: var(--color-danger);
+}
+
+// Editor en línea de la fila (nombre y, en offline, jugador).
+.accounts-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.3rem 0.3rem 0.1rem;
+}
+
+.accounts-editor-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+.accounts-editor-error {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.accounts-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+// Vista de alta: volver + tarjetas de clase + formulario.
+.accounts-back {
+  align-self: flex-start;
+}
+
+.accounts-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.accounts-kind {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.accounts-kind-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.85rem;
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// Pista tenue de estados (carga, error, vacío).
+.accounts-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: auto;
+  padding: 2rem 1.4rem;
+}
+
+.accounts-feedback-icon {
+  margin-bottom: 0.2rem;
+  color: var(--color-text-faint);
+}
+
+.accounts-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+// Esqueletos con la forma de las filas.
+.accounts-skel {
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.accounts-skel-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.accounts-skel-avatar {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--ui-radius-md);
+  flex-shrink: 0;
+}
+
+.accounts-skel-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.accounts-skel-text {
+  width: 40%;
+  height: 0.9rem;
+}
+
+.accounts-skel-text-short {
+  width: 60%;
+  height: 0.8rem;
+}
+
+// En estrecho las tarjetas de alta van en columna.
+@media (max-width: 640px) {
+  .accounts-kinds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

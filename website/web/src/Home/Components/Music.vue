@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { IconMusic, IconLibrary, IconPlaylist, IconPlayerPlay } from '@tabler/icons-vue';
 import { capturaAlAzar } from '@/Common/Composables/capturas';
+import decoFogata from '../../../assets/decorations/Minwi-background.png';
 
 const captura = capturaAlAzar('MusicPanel');
 </script>
@@ -46,6 +47,7 @@ const captura = capturaAlAzar('MusicPanel');
                 <b>Tu música, a tu ritmo</b>
                 <small>Biblioteca y reproductor integrados</small>
             </div>
+            <img class="DecoBadge" :src="decoFogata" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </div>
     </div>
 </template>
@@ -147,8 +149,6 @@ const captura = capturaAlAzar('MusicPanel');
             object-fit: cover;
             width: 80dvh;
             max-width: 100%;
-            box-shadow: 0 0 15px #000;
-            border: 1px solid #ffffff18;
         }
         .ImageTag{
             position: absolute;
@@ -170,6 +170,22 @@ const captura = capturaAlAzar('MusicPanel');
                 font-size: .65rem;
                 opacity: .55;
             }
+        }
+        // Insignia en la esquina opuesta a la etiqueta: foto enmarcada
+        // con el borde del sistema, sombra y sin blends ni flotación.
+        .DecoBadge{
+            position: absolute;
+            left: -10rem;
+            bottom: -1rem;
+            height: 11rem;
+            width: auto;
+            transform: none;
+            object-fit: cover;
+            border: none !important;
+            filter: drop-shadow(0 0 1rem #000);
+            pointer-events: none;
+            user-select: none;
+            z-index: 5;
         }
     }
 }
@@ -194,6 +210,9 @@ const captura = capturaAlAzar('MusicPanel');
             img{
                 width: 100%;
                 max-width: 34rem;
+            }
+            .DecoBadge{
+                height: 7rem;
             }
         }
     }

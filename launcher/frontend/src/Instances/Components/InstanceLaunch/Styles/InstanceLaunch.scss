@@ -1,0 +1,10 @@
+// Estilos de la pestaña de Ajustes (solo lanzamiento). Usa los bloques
+// compartidos del dominio. Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-launch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-width: 52rem;
+}

@@ -1,0 +1,8 @@
+{
+  "banner": "./Banner.png",
+  "body": "Resumen de la versión: dos a cuatro líneas, máximo 512 caracteres.",
+  "changelog": "News/StepLauncher-X.Y.Z/StepLauncher-X.Y.Z.md",
+  "date": "AAAA-MM-DD",
+  "title": "StepLauncher X.Y.Z — tipo de actualización",
+  "type": "major"
+}

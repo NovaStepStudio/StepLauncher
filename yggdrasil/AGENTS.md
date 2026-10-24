@@ -67,7 +67,7 @@ yggdrasil/
     lib/textures.ts       # Skins/capas desde buckets de api/ + firma + hash
     lib/store.ts          # Acceso a Supabase (tokens, joins, perfiles)
     middleware/           # request-id, security-headers, cors, rate-limit, validate
-    routes/               # authserver, sessionserver, profiles, textures, legacy, meta
+    routes/               # authserver, sessionserver, profiles, textures, legacy, profilebyname, meta
     schemas/ygg.ts        # Zod estricto por endpoint (no se comparte con api/)
     types/app.ts          # Bindings, Variables, AppEnv (solo tipos)
   docs/                   # Memoria obligatoria (si no está aquí, no existe)

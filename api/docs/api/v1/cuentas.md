@@ -21,6 +21,7 @@ curl http://localhost:8787/v1/accounts/me -H 'Authorization: Bearer …'
     "avatarUrl": "https://…/avatar.png", "bio": "…",
     "lastMcVersion": "1.21", "mcUuid": "uuid-mc",
     "bannerUrl": "https://…/banner.png", "isOnline": true,
+    "mcRealmsEnabled": true, "mcFriendsEnabled": true, "mcServerAddress": "jugar.ejemplo.com:25565",
     "createdAt": "2026-…", "lastSessionAt": "2026-…"
   }
 }
@@ -51,6 +52,21 @@ Heartbeat del launcher (encender al abrir, apagar al cerrar):
 ```
 
 `200` → `{ isOnline: true }`. También editable vía `PATCH /me`.
+
+## `PATCH /v1/accounts/me/features` — interruptores del juego
+
+Todo opcional, al menos un campo (estricto):
+
+```json
+{ "mcRealmsEnabled": false, "mcFriendsEnabled": true }
+```
+
+`200` devuelve el perfil con la misma forma del `GET`. El agent los lee vía
+Yggdrasil (`GET /step/features`) para activar/desactivar Realms y Amigos en el juego.
+
+`mcServerAddress` (opcional, `host` o `host:puerto`, `""` la borra) es la IP de
+tu servidor propio: el agent la muestra como entrada en Realms. Inválida → 400
+`invalid_server_address`.
 
 ## `POST /v1/accounts/me/email-change` — pedir cambio de email (`sensitive`)
 

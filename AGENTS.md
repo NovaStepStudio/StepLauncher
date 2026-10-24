@@ -12,9 +12,10 @@ Antes de leer código o modificar nada, clasifica la petición del usuario en un
 
 | Si piden… | Trabaja SOLO en… | Lee primero… | Verificación obligatoria | ¿Changelog? |
 |---|---|---|---|---|
-| App de escritorio: jugar, descargar versiones, lanzar Minecraft, Java, modloaders, instancias, cuentas, música del launcher, personalización, bindings Wails, backend Go, crash, logs, updater, tray | `launcher/` | `launcher/AGENTS.md` y, si es bug/cambio, `launcher/Changelogs/README.md` | `go build ./...` dentro de `launcher/` + `bun run build` dentro de `launcher/frontend` | Sí, en `launcher/Changelogs/` |
+| App de escritorio: jugar, descargar versiones, lanzar Minecraft, Java, modloaders, instancias, cuentas, música del launcher, personalización, bindings Wails, backend Go, crash, logs, updater, tray | `launcher/` | `launcher/AGENTS.md` y, si es bug/cambio, `launcher/News/README.md` + `launcher/News/Templates/` | `go build ./...` dentro de `launcher/` + `bun run build` dentro de `launcher/frontend` | Sí, en `launcher/News/` (un Markdown por versión) |
 | Web pública `steplauncher.pages.dev`: landing, descargas, changelog web, About, privacidad, términos, estilos o router de la web | `website/` | `website/AGENTS.md` | `bun run build` dentro de `website/` | No (la web no tiene `Changelogs/`) |
-| API / backend futuro | `api/` (hoy vacía y **reservada**) | Nada más: pide permiso explícito antes de crear o modificar algo | Según lo que se autorice | No, avisar al owner |
+| API: cuenta del jugador, auth, perfil, cosméticos, amigos, notifications, búsqueda | `api/` | `api/AGENTS.md` | `bun run typecheck` dentro de `api/` | No |
+| Servidor Yggdrasil (Minecraft): jugar online-mode con la cuenta del launcher, authlib-injector, tokens y skins/capas firmadas | `yggdrasil/` | `yggdrasil/AGENTS.md` | `bun run typecheck` dentro de `yggdrasil/` | No |
 | CI, releases, plantillas de issues/PR | `.github/` | El workflow o plantilla afectada | Validar el YAML afectado, sin builds | No |
 | Docs del monorepo (este `README.md` / `AGENTS.md` raíz, `LICENSE.md`) | Raíz `/` | Este archivo + el `README.md` raíz | Ninguna (solo markdown) | No |
 
@@ -32,9 +33,9 @@ Si la petición mezcla dos filas (p. ej. "cambia el launcher y la web"), trátal
 ## 3. Flujo maestro de trabajo
 
 1. **Enrutar** (§1): una fila, una carpeta.
-2. **Investigar dentro de esa carpeta**: lee su `AGENTS.md`, el código fuente y sus consumidores. Solo si es `launcher/`, consulta también `launcher/Changelogs/` antes de diagnosticar (causas raíz y reglas ya documentadas no se re-descubren).
+2. **Investigar dentro de esa carpeta**: lee su `AGENTS.md`, el código fuente y sus consumidores. Solo si es `launcher/`, consulta también `launcher/News/` antes de diagnosticar (causas raíz y reglas ya documentadas no se re-descubren).
 3. **Desarrollar y validar** con los comandos del subproyecto (§4), nunca desde la raíz.
-4. **Registrar**: solo `launcher/` genera entradas en `launcher/Changelogs/` siguiendo su `README.md`. `website/`, `api/` y `.github/` no generan changelogs.
+4. **Registrar**: solo `launcher/` genera entradas de changelog, en `launcher/News/` (un Markdown por versión) siguiendo su `README.md`. `website/`, `api/`, `yggdrasil/` y `.github/` no generan changelogs.
 
 ## 4. Verificación por subproyecto (no mezclar)
 
@@ -46,7 +47,8 @@ No hay `go.mod` ni `package.json` en la raíz: **todo se ejecuta dentro del subp
 | `launcher/` frontend | `launcher/frontend` | `bun install` (solo si faltan deps) · `bun run build` (type-check + Vite, obligatorio) |
 | `launcher/` app completa | `launcher/` | `wails3 dev` (dev) · `wails3 build` (binario en `bin/`) |
 | `website/` | `website/` | `bun install` · `bun run build` (type-check + Vite, obligatorio) · `bun run dev` (dev) · `bun run deploy` (solo al desplegar a Pages) |
-| `api/` | — | Nada (vacía y reservada) |
+| `api/` | `api/` | `bun install` (solo si faltan deps) · `bun run typecheck` (obligatorio antes de cada PR) · `bun run dev` · `bun run deploy` |
+| `yggdrasil/` | `yggdrasil/` | `bun install` (solo si faltan deps) · `bun run typecheck` (obligatorio antes de cada PR) · `bun run gen:claves` (par RSA local) · `bun run dev` · `bun run deploy` |
 
 Gestor frontend **siempre Bun** (`bun install`, `bun run build`). **Prohibido npm** en todo el monorepo (más lento y riesgo de malware en paquetes; Bun valida al descargar).
 
@@ -61,9 +63,10 @@ Gestor frontend **siempre Bun** (`bun install`, `bun run build`). **Prohibido np
 
 ## 6. Dónde vive cada cosa (chuleta para no perderse)
 
-- `launcher/`: `main.go`, `go.mod`, `Taskfile.yml`, `internal/` (Config, Core, Handlers/Engine, Music, Services, Tray, Updater…), `frontend/` (`web/src/` por dominios: Accounts, Instances, Settings, Music… + `bindings/` generados), `resources/` (banners/capturas), `build/` (config Wails por plataforma), `bin/` (binarios), `Changelogs/` (memoria histórica del launcher), `README.md` + `AGENTS.md` propios.
+- `launcher/`: `main.go`, `go.mod`, `Taskfile.yml`, `internal/` (Config, Core, Handlers/Engine, Music, Services, Tray, Updater…), `frontend/` (`web/src/` por dominios: Accounts, Instances, Settings, Music… + `bindings/` generados), `resources/` (banners/capturas), `build/` (config Wails por plataforma), `bin/` (binarios), `News/` (changelog en Markdown por versión y memoria histórica del launcher), `README.md` + `AGENTS.md` propios.
 - `website/`: `web/src/` (Home, Download, Changelog, About, Common…), `web/public/`, `vite.config.ts`, `wrangler.jsonc`, `dist/` (generado, no se edita a mano), `AGENTS.md` propio.
-- `api/`: vacía, reservada para futuro. No tocar.
+- `api/`: backend de la cuenta del jugador (Cloudflare Workers + Hono + Supabase): `src/` (index, env, lib, middleware, routes/v1, schemas/v1, types), `docs/` (arquitectura, oauth, cuentas, api/v1), `db/` (v1 + migrations), `scripts/` (build-db-bundle.ts), `AGENTS.md` + `README.md` propios.
+- `yggdrasil/`: servidor Yggdrasil de juego (Cloudflare Workers + Hono + Supabase, misma base de usuarios que `api/` pero servicio independiente): `src/` (index, env, lib, middleware, routes, schemas, types), `docs/` (base-yggdrasil, integración, uso-launcher, servidores, contrato, decisiones), `db/` (SQL propio: ygg_tokens, ygg_joins, ygg_textures), `scripts/` (generar-claves.js), `AGENTS.md` + `README.md` propios.
 - `.github/`: `workflows/` (prerelease, publish-release, release), plantillas, `release.yml`, `settings.yml`.
 - Raíz `/`: solo índice del monorepo (`README.md`, este `AGENTS.md`, `LICENSE.md`, `CODE_OF_CONDUCT.md`, `.gitignore`).
 
@@ -75,5 +78,5 @@ Gestor frontend **siempre Bun** (`bun install`, `bun run build`). **Prohibido np
 - Crear CSS plano, estilos inline complejos o inventar un sistema de estilos nuevo en vez de seguir el existente.
 - Hardcodear tokens/sitekeys o exponer endpoints internos en la UI.
 - Tocar `build/<plataforma>/`, sus includes del `Taskfile.yml`, o "restaurar" `build/ios/`.
-- Documentar en `Changelogs/` cosas de `website/`/`api/`, o inventar entradas ficticias: los changelogs registran hechos reales del `launcher/` (ver `launcher/Changelogs/README.md`).
-- Fragmentar una tarea en varios MD: **una tarea = una entrada** (solo en `launcher/Changelogs/`).
+- Documentar en `News/` cosas de `website/`/`api/`, o inventar entradas ficticias: los changelogs registran hechos reales del `launcher/` (ver `launcher/News/README.md`).
+- Fragmentar una tarea en varios MD: **una tarea = una entrada** (solo en `launcher/News/`, un Markdown por versión).

@@ -1,0 +1,271 @@
+// Estilos del gestor de tipografías (biblioteca, importación y Google Fonts).
+// Superficies planas con los tokens de la librería Ui; sin degradados.
+.font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+// Pestañas del gestor (biblioteca / importar / Google Fonts).
+.font-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.font-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-active {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+}
+
+// Contador de fuentes de la pestaña de la biblioteca.
+.font-tab-count {
+  min-width: 1.15rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+// Contenido de la pestaña activa.
+.font-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+// Explicación corta de arriba (qué hace este panel y qué manda).
+.font-panel-note {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.78rem;
+  line-height: 1.45;
+
+  strong {
+    color: var(--color-text-muted);
+    font-weight: 700;
+  }
+}
+
+// Pista dentro de la ficha de una fuente.
+.font-card-hint {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+// Estado vacío (sin fuentes importadas).
+.font-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 0.8rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  text-align: center;
+}
+
+.font-empty-text {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.8rem;
+}
+
+// Filtro por nombre.
+.font-filter {
+  display: flex;
+
+  & > :first-child {
+    flex: 1;
+  }
+}
+
+// Ficha de una fuente importada.
+.font-card {
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  overflow: hidden;
+
+  &.is-open {
+    background: var(--color-surface-3);
+  }
+}
+
+// Cabecera de la ficha: nombre, tipo, uso y flecha.
+.font-card-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background: var(--color-surface-3);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Nombre de la fuente (dibujado con la fuente importada).
+.font-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+// Tipo de la fuente (Normal / Destacada).
+.font-card-kind {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+// Distintivo de "en uso".
+.font-card-usage {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Flecha de la ficha (gira al abrirse).
+.font-card-chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+// Contenido de la ficha abierta.
+.font-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.2rem 0.75rem 0.8rem;
+}
+
+// Botón de "usar como fuente de…".
+.font-card-use {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+// Zona de eliminar (al final de la ficha).
+.font-card-danger {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.2rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+// Formularios de importación (nombre + tipo) y búsqueda.
+.font-import {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+
+  & > :first-child {
+    flex: 1;
+  }
+}
+
+.font-import-actions {
+  display: flex;
+}
+
+// Resultados de Google Fonts.
+.font-google-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.font-google-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.font-google-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.font-google-kind {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+// Paginación de la biblioteca.
+.font-list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+}
+
+.font-list-page {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}

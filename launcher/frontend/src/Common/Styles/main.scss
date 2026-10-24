@@ -1,0 +1,6 @@
+// Entrada global de estilos del launcher.
+// Solo importa base; los componentes traen su propio SCSS por archivo separado.
+@use './base/tokens';
+@use './base/fonts';
+@use './base/motion';
+@use './base/reset';

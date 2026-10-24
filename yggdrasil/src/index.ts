@@ -11,7 +11,11 @@ import { authserver } from "./routes/authserver";
 import { sessionserver } from "./routes/sessionserver";
 import { profilesApi } from "./routes/profiles";
 import { texturesApi } from "./routes/textures";
-import { cloaksApi, legacyApi } from "./routes/legacy";
+import { cloaksApi, legacyApi, rootLegacyApi } from "./routes/legacy";
+import { profileByNameApi } from "./routes/profilebyname";
+import { stepApi } from "./routes/step";
+import { friendsApi } from "./routes/friends";
+import { realmsReserved } from "./routes/realms";
 import { metaHandler } from "./routes/meta";
 import { getEnv } from "./env";
 import { derivePublicPem } from "./lib/crypto";
@@ -34,11 +38,29 @@ app.route("/authserver", authserver);
 app.route("/sessionserver", sessionserver);
 app.route("/api", profilesApi);
 
-// Texturas del juego (URLs estables por hash, con caché inmutable).
+// Texturas del juego (URLs estables por hash + JSON por nombre, con caché).
 app.route("/textures", texturesApi);
+
+// Funciones propias del juego (interruptores + amigos para el agent).
+app.route("/step", stepApi);
+
+// Amigos y presencia estilo Yggdrasil (Bearer) para el agent en el juego.
+app.route("/friends", friendsApi);
+
+// Namespace reservado: sin backend hoy (501 con forma Yggdrasil).
+app.all("/realms", realmsReserved);
+app.all("/realms/*", realmsReserved);
 
 // API legacy de skins para juegos viejos (`skins.minecraft.net/...`).
 app.route("/skins", legacyApi);
+
+// Formas legacy en la RAÍZ (`/MinecraftSkins/*`, `/MinecraftCloaks/*`):
+// mapeo directo de clientes/parches pre-1.8 y del polyfill con
+// `feature.legacy_skin_api=true`. Sin catch-all para no sombrear routers.
+app.route("/", rootLegacyApi);
+
+// Perfil por nombre estilo Ely.by (`/profile/:name`, para launchers/plugins).
+app.route("/profile", profileByNameApi);
 
 // Capas por nombre, estilo Ely.by (para launchers, plugins y depuración).
 app.route("/cloaks", cloaksApi);

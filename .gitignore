@@ -12,3 +12,4 @@ launcher/build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 
 !api/wrangler.jsonc
 !website/wrangler.jsonc
+!yggdrasil/wrangler.jsonc

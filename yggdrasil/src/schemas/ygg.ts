@@ -108,6 +108,47 @@ export const legacySkinParamSchema = z
   .object({ file: z.string().trim().min(5).max(21) })
   .strict();
 
+/** GET /MinecraftCloaks/:file y /cloaks/MinecraftCloaks/:file — capa legacy. */
+export const legacyCloakParamSchema = z
+  .object({ file: z.string().trim().min(5).max(21) })
+  .strict();
+
+/** GET /skins?name=... y /cloaks?name=... (estilo 1.5.2, Ely.by). */
+export const legacyNameQuerySchema = z
+  .object({ name: z.string().trim().min(1).max(21).optional() })
+  .strict()
+  .passthrough();
+
+/** GET /textures/:id — hash SHA-256 (PNG) o nombre (JSON, estilo Ely.by). */
+export const textureIdParamSchema = z
+  .object({ id: z.string().trim().min(3).max(64) })
+  .strict();
+
+/** GET /profile/:name — perfil por nombre (estilo Ely.by, con `?unsigned=`). */
+export const profileNameParamSchema = z
+  .object({ name: z.string().trim().min(3).max(16) })
+  .strict();
+
+/** GET /step/features — UUID del perfil (con o sin guiones). */
+export const stepFeaturesQuerySchema = z.object({ uuid: uuidBare }).strict();
+
+/** GET /step/friends — UUID del dueño + su token Yggdrasil vivo. */
+export const stepFriendsQuerySchema = z.object({ uuid: uuidBare, token: tokenYgg }).strict();
+
+/**
+ * POST /friends/heartbeat — aviso "sigo online" del juego.
+ * `status` es vocabulario abierto (`online`, `menu`, `playing`, …): se
+ * acepta cualquier texto corto y se guarda normalizado; lo que manda para
+ * la presencia es la fecha del aviso, no el valor. `ts` es epoch ms del
+ * reloj del juego (opcional: sin él vale la hora del servidor).
+ */
+export const heartbeatSchema = z
+  .object({
+    status: z.string().trim().min(1).max(32),
+    ts: z.number().int().nonnegative().max(4102444800000).optional(),
+  })
+  .strict();
+
 /** GET /skins/:name y /cloaks/:name — nombre con o sin `.png` (estilo Ely.by). */
 export const skinNameSchema = z
   .object({ name: z.string().trim().min(3).max(21) })

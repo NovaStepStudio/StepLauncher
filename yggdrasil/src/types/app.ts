@@ -15,8 +15,10 @@ export interface YggBindings {
   API_ENV?: string;
   /** Nombre visible del servidor en GET / (meta.serverName). */
   SERVER_NAME?: string;
-  /** Dominios de texturas separados por coma. */
+  /** Dominios de texturas separados por coma (solo hosts, sin esquema). */
   SKIN_DOMAINS?: string;
+  /** Origen canónico para URLs de texturas (ej: https://ygg.ejemplo.com). */
+  TEXTURES_BASE_URL?: string;
   /** Enlaces visibles en meta.links. */
   HOMEPAGE_URL?: string;
   REGISTER_URL?: string;

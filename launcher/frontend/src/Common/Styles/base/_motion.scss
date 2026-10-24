@@ -1,0 +1,225 @@
+// Movimientos globales del launcher.
+// Se aplican vía variables (--sl-anim-*): para apagarlos, ponerlas en `none`.
+// La velocidad global (--sl-anim-speed) multiplica todas las duraciones.
+
+@keyframes sl-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sl-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sl-section-in {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sl-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Entrada global de elementos: pón `data-enter` + `--index` y aparecen escalonados.
+[data-enter] {
+  animation: var(--sl-anim-section);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * var(--index, 0));
+}
+
+// Entrada del menú principal tras el bootstrap: con movimiento real
+// (desplazamiento + opacidad, nunca solo opacidad). Usan `translate`
+// en vez de `transform` para no romper el centrado del dock.
+@keyframes sl-menu-left-in {
+  from {
+    opacity: 0;
+    translate: -22px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes sl-menu-up-in {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+// Avisos del sistema de notificaciones: entradas por posición (desplaza-
+// miento + opacidad con la curva del repo, como el resto de la app) + salida
+// común + vida restante (la barra que se consume).
+@keyframes sl-toast-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sl-toast-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sl-toast-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sl-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes sl-toast-life {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+// Giro continuo para spinners de carga (superficies planas, sin gradientes).
+@keyframes sl-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Aparición con escala para remates (check de descarga terminada).
+@keyframes sl-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Entrada de vista al volver atrás (espejo de sl-section-in: entra
+// desde la izquierda para que "atrás" se sienta distinto de "adelante").
+@keyframes sl-section-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Puntos suspensivos animados para estados en curso (terminal).
+@keyframes sl-dots {
+  0% {
+    content: '';
+  }
+
+  25% {
+    content: '.';
+  }
+
+  50% {
+    content: '..';
+  }
+
+  75%,
+  100% {
+    content: '...';
+  }
+}
+
+// Pulso tenue para esqueletos de carga (superficies planas, sin gradientes).
+@keyframes sl-pulse-soft {
+  from {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+// Barrido de bloque para barras ocupadas (avance desconocido): un tramo
+// sólido cruza la pista (superficie plana, sin gradientes).
+@keyframes sl-busy-slide {
+  from {
+    left: -45%;
+  }
+
+  to {
+    left: 100%;
+  }
+}

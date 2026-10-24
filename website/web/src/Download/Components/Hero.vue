@@ -3,6 +3,8 @@ import { IconDownload, IconBrandGithub } from '@tabler/icons-vue';
 import { useReleases } from '@/Common/Composables/useReleases';
 import { useVersion } from '@/Common/Composables/useVersion';
 import { onMounted } from 'vue';
+import decoAlex from '../../../assets/decorations/alexExplore.png';
+import decoBotin from '../../../assets/decorations/having-fun.webp';
 
 const { main, loading, load } = useReleases();
 const { version, load: loadVersion } = useVersion();
@@ -20,6 +22,7 @@ onMounted(() => {
 
 <template>
     <div class="FirstPrew">
+        <img class="Deco DecoR" :src="decoAlex" alt="" aria-hidden="true" loading="eager" decoding="async">
         <div class="TextAndButtons">
             <div class="AppName sl-enter" style="--sl-delay: 0s">
                 <img class="sl-float" src="../../../assets/logo-step-white.png" alt="StepLauncher" loading="eager" decoding="async" fetchpriority="high">
@@ -64,6 +67,7 @@ onMounted(() => {
     justify-content: space-between;
     align-items: center;
     padding-top: 4rem;
+    overflow: clip;
     z-index: 1;
     &::after{
         content:'';
@@ -81,6 +85,22 @@ onMounted(() => {
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Recortes con fondo transparente: sombra que sigue el contorno,
+    // sin blends, sin opacidad y sin flotación. Solo escritorio.
+    .Deco{
+        position: absolute;
+        bottom: 2rem;
+        height: auto;
+        filter: drop-shadow(0 0 1rem #000);
+        pointer-events: none;
+        user-select: none;
+        z-index: 5;
+    }
+    .DecoR{
+        right: 2.5rem;
+        height: 15rem;
+        width: auto;
     }
     .TextAndButtons{
         width: 100%;
@@ -185,6 +205,13 @@ onMounted(() => {
                 border-radius: 99rem;
                 background: #fff;
             }
+        }
+    }
+}
+@media (max-width: 1000px){
+    .FirstPrew{
+        .Deco{
+            display: none;
         }
     }
 }

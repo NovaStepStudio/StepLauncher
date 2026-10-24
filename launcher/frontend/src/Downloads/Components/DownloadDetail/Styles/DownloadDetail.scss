@@ -1,0 +1,733 @@
+// Estilos del panel de descarga (nivel premium): cabecera de instalación,
+// principal en dos columnas (anillo + datos), detalles completos y acciones
+// fijadas al pie. Superficies planas con los colores de personalización,
+// sin gradientes ni brillos.
+.download-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+
+  // Foco visible en todo lo interactivo del panel.
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Zona con desplazamiento (las acciones quedan fuera, siempre visibles).
+// El eje X va oculto y la barra vertical reserva su sitio: las entradas
+// animadas (±10px) no provocan scroll parásito ni saltos de maquetación.
+.detail-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding-right: 0.2rem;
+}
+
+// Fases con transición (la key de la plantilla la re-dispara al cambiar).
+// Oculta su propio desborde para que las entradas hijas no ensanchen el
+// scroll, pero sin encogerse: si se encoge recorta el contenido y mata
+// el scroll del panel.
+.detail-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+  animation: var(--sl-anim-section);
+}
+
+// Cabecera: icono + versión y modloader + chip de estado.
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.detail-head-icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-md);
+  object-fit: contain;
+}
+
+.detail-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+  }
+}
+
+.detail-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+// Chip de estado (tiñe según el estado del backend).
+.detail-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+}
+
+.detail-state[data-state='downloading'],
+.detail-state[data-state='verifying'],
+.detail-state[data-state='redownloading'] {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.detail-state[data-state='completed'] {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.detail-state[data-state='error'] {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+// Principal en dos columnas: círculo a la izquierda, datos a la derecha.
+.detail-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  min-width: 0;
+}
+
+// Anillo de progreso (SVG con pista y relleno).
+.detail-ring {
+  position: relative;
+  width: 7.5rem;
+  height: 7.5rem;
+  flex-shrink: 0;
+  justify-self: center;
+}
+
+.detail-ring-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.detail-ring-track,
+.detail-ring-fill {
+  fill: none;
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.detail-ring-track {
+  stroke: var(--color-surface-3);
+}
+
+.detail-ring-fill {
+  stroke: var(--color-primary);
+  transition: stroke-dashoffset 180ms linear;
+}
+
+.detail-ring-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  span {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// Columna de datos de la descarga (delimitada con regla lateral plana;
+// los gradientes están vetados en el repo: nada de linear-gradient).
+.detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+  border-left: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+// Verificando: título + dos columnas (progreso | card en vivo).
+.detail-verify {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0 0.3rem;
+  text-align: center;
+}
+
+.detail-verify-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  text-align: left;
+}
+
+// Mini-anillo determinado (reutiliza pista, relleno y centro del grande).
+.detail-mini-ring {
+  position: relative;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex-shrink: 0;
+}
+
+.detail-mini-ring .detail-ring-center strong {
+  font-size: 1rem;
+}
+
+.detail-mini-ring .detail-ring-center span {
+  font-size: 0.65rem;
+}
+
+.detail-verify-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 4.6rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.detail-verify-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.detail-verify-line.is-current {
+  color: var(--color-text);
+}
+
+.detail-verify-line.is-current::before {
+  content: '> ';
+  color: var(--color-primary);
+}
+
+// Cursor de terminal tras el archivo en curso.
+.detail-verify-line.is-current::after {
+  content: '▊';
+  margin-left: 0.25rem;
+  color: var(--color-primary);
+  animation: sl-pulse-soft calc(900ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+// Barra fina de verificación al pie de la card.
+.detail-verify-bar {
+  position: relative;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  margin-top: 0.2rem;
+}
+
+.detail-verify-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: width 180ms linear;
+}
+
+// Ocupada (sin avance real): un tramo sólido cruza la pista.
+.detail-verify-bar.is-busy::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  animation: sl-busy-slide calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+// Fase modloader: consola propia (otra estética que la descarga).
+.detail-console {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-console-status {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+// Registro alto que baja solo con cada línea nueva.
+.detail-log.detail-console-log {
+  min-height: 8rem;
+  max-height: 18rem;
+}
+
+.detail-verify-title {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--color-text);
+  animation: sl-pulse-soft calc(1600ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+// Puntos suspensivos animados del título (sin ellos se lee igual).
+.detail-verify-dots::after {
+  content: '...';
+  animation: sl-dots calc(1200ms * var(--sl-anim-speed)) steps(1) infinite;
+}
+
+.detail-verify-meta {
+  margin: 0;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+// Terminado: versión lista, opciones y datos técnicos plegables.
+.detail-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0 0.2rem;
+  text-align: center;
+}
+
+.detail-ring.is-done .detail-ring-center {
+  color: var(--color-primary);
+}
+
+// Check de terminado con aparición con escala.
+.detail-check {
+  animation: sl-pop-in var(--ui-duration-normal) var(--ui-ease);
+}
+
+.detail-done-version {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.detail-done-options {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+
+.detail-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  font-size: 0.78rem;
+
+  span {
+    color: var(--color-text-muted);
+  }
+
+  strong {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.detail-facts .detail-fact + .detail-fact {
+  margin-top: 0.4rem;
+}
+
+.detail-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-text-muted);
+}
+
+.detail-dot[data-state='downloading'],
+.detail-dot[data-state='verifying'],
+.detail-dot[data-state='redownloading'] {
+  background: var(--color-primary);
+}
+
+.detail-dot[data-state='completed'] {
+  background: var(--color-primary);
+}
+
+.detail-dot[data-state='error'] {
+  background: var(--color-danger);
+}
+
+// Punto vivo del chip: pulsa mientras hay actividad.
+.detail-dot.is-live {
+  animation: sl-pulse-soft calc(1200ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.detail-summary {
+  margin: 0;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+// Tarjetas de cifras (archivos, megas, cola y velocidad).
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.detail-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  padding: 0.5rem 0.3rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  text-align: center;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    font-size: 0.74rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  span {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+}
+
+// Elementos reducidos a porcentaje (siempre visibles).
+.detail-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.detail-compact-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-compact-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.2rem 0;
+}
+
+.detail-compact-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  flex-shrink: 0;
+  align-self: center;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+}
+
+.detail-compact-dot.is-done {
+  background: var(--color-primary);
+}
+
+.detail-compact-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 1;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.detail-compact-pct {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+// Botón de detalles completos.
+.detail-toggle {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.detail-toggle-icon {
+  transition: transform var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+// Bloques de detalle completo (archivo en curso y elementos).
+.detail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.detail-section-title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.detail-section-count {
+  margin-left: 0.3rem;
+  color: var(--color-text);
+}
+
+// Archivo en curso.
+.detail-current {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.detail-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--color-text);
+}
+
+.detail-current-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+// Barras de archivo y de elemento (pista + relleno plano).
+.detail-file-bar {
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+.detail-file-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: width 180ms linear;
+}
+
+// Tarjetas por elemento (detalle completo).
+.detail-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.55rem 0.65rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.detail-section-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.detail-section-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.detail-section-pct {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.detail-section-meta {
+  margin: 0;
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+}
+
+.detail-empty {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+// Cola de mensajes (monoespaciada, solo la cola).
+.detail-log {
+  max-height: 7.5rem;
+  flex-shrink: 0;
+  overflow: hidden auto;
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+
+  p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0 0 0.15rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.68rem;
+    color: var(--color-text-muted);
+
+    &:last-child {
+      margin-bottom: 0;
+      color: var(--color-text);
+    }
+  }
+}
+
+// Acciones fijadas al pie (fuera del desplazamiento).
+.detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding-top: 0.6rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+// En paneles estrechos el principal se apila y las cifras van de dos en dos.
+@media (max-width: 640px) {
+  .detail-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-verify-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .detail-verify-card {
+    width: 100%;
+  }
+
+  .detail-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

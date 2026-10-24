@@ -1,0 +1,179 @@
+// Estilos del visor de capturas: la imagen manda a pantalla completa y los
+// controles flotan sobre ella (ficha arriba, muelle abajo, flechas a los
+// lados), sin barras fijas que repitan el cromo de los paneles.
+// La imagen llena el escenario con contain (siempre cabe al 100 %); al
+// ampliar, el escenario desplaza para el paneo. Superficies planas, sin gradientes.
+.shot-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  color: var(--color-text);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+// Escenario a sangre: centra sin recortar (el alineado seguro cae al inicio
+// si la imagen ampliada desborda, para poder desplazarla entera).
+.shot-viewer-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  padding: 1rem;
+  overflow: auto;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.shot-viewer-image {
+  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--ui-radius-md);
+  box-shadow: var(--ui-shadow-md);
+  animation: var(--sl-anim-field);
+}
+
+// Carga: bloque pulsante con la forma de la imagen.
+.shot-viewer-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(48rem, 100%);
+  margin: auto;
+}
+
+.shot-viewer-skel {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.shot-viewer-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.shot-viewer-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: auto;
+  padding: 2rem 1rem;
+}
+
+// Pastillas flotantes (ficha y muelle): superficie propia con borde y sombra.
+.shot-viewer-top,
+.shot-viewer-dock {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-md);
+  animation: var(--sl-anim-section);
+}
+
+// Ficha superior: qué se está viendo + cerrar.
+.shot-viewer-top {
+  top: 0.9rem;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: var(--ui-radius-lg);
+}
+
+.shot-viewer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.shot-viewer-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: min(32rem, calc(100vw - 12rem));
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.shot-viewer-meta {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+// Muelle inferior: zoom + fondo.
+.shot-viewer-dock {
+  bottom: 1rem;
+  left: 50%;
+  translate: -50% 0;
+  max-width: calc(100% - 2rem);
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+}
+
+.shot-viewer-zoom-label {
+  min-width: 4.2rem;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.shot-viewer-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.35rem 0.15rem;
+  background: var(--color-border);
+}
+
+// Flechas laterales flotantes (navegación rápida).
+.shot-viewer-side {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  translate: 0 -50%;
+  animation: var(--sl-anim-section);
+
+  &.is-prev {
+    left: 0.7rem;
+  }
+
+  &.is-next {
+    right: 0.7rem;
+  }
+}
+
+// En estrecho la ficha se compacta (la meta se oculta, queda en el muelle).
+@media (max-width: 620px) {
+  .shot-viewer-meta {
+    display: none;
+  }
+
+  .shot-viewer-name {
+    max-width: calc(100vw - 9rem);
+  }
+}

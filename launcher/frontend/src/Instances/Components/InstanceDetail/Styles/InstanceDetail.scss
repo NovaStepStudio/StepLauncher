@@ -1,0 +1,129 @@
+// Estilos del detalle de una instancia: solo la estructura (cargando,
+// error, pestañas con indicador deslizante y hueco del panel). Cada
+// bloque de dentro trae sus propios estilos; lo que comparten sale del
+// parcial de bloques del dominio. Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+  width: 100%;
+  margin: 0;
+}
+
+// Cargando y error al centro.
+.instance-detail-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: auto;
+  padding: 3rem 0.5rem;
+  text-align: center;
+}
+
+.instance-detail-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-text);
+  animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
+}
+
+// Pestañas: una tira con indicador que se desliza debajo.
+.instance-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-hover);
+}
+
+.instance-tabs-indicator {
+  position: absolute;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  height: calc(100% - 0.5rem);
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-primary-soft);
+  transition: transform var(--ui-duration-normal) var(--ui-ease);
+  pointer-events: none;
+}
+
+.instance-tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.3rem;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.instance-tab-icon {
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.instance-tab-badge {
+  min-width: 1.35rem;
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  .instance-tab.is-active & {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
+// Contenido de la pestaña (entra animado al cambiar).
+.instance-detail-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  animation: var(--sl-anim-section);
+}
+
+// En estrecho las pestañas van solo con icono y se deja más aire.
+@media (max-width: 640px) {
+  .instance-tab {
+    font-size: 0;
+    gap: 0;
+
+    .instance-tab-badge {
+      font-size: 0.62rem;
+    }
+  }
+}

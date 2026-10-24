@@ -4,7 +4,7 @@
 
 import { Hono } from "hono";
 import type { YggEnv } from "../types/app";
-import { getEnv } from "../env";
+import { canonicalOrigin, getEnv } from "../env";
 import { stripUuid } from "../lib/crypto";
 import { invalidToken, serializeProfileFull, yggError } from "../lib/ygg";
 import { signedTexturesFor } from "../lib/textures";
@@ -22,11 +22,6 @@ export const sessionserver = new Hono<YggEnv>();
 
 function clientIp(c: { req: { header: (n: string) => string | undefined } }): string {
   return c.req.header("CF-Connecting-IP")?.trim() || c.req.header("X-Forwarded-For")?.trim() || "unknown";
-}
-
-/** Origen público del Worker (`https://host`) para construir URLs de texturas. */
-function originOf(c: { req: { url: string } }): string {
-  return new URL(c.req.url).origin;
 }
 
 // POST /sessionserver/session/minecraft/join — el cliente anuncia la sesión.
@@ -69,13 +64,16 @@ sessionserver.get(
       userId: profile.userId,
       profileUuid: profile.uuid,
       profileName: profile.name,
-      origin: originOf(c),
+      origin: canonicalOrigin(env, c.req.url),
     });
     return c.json(serializeProfileFull(profile.uuid, profile.name, signed?.value, signed?.signature));
   },
 );
 
 // GET /sessionserver/session/minecraft/profile/:uuid — perfil (+textures si hay).
+// Respeta `?unsigned=`: con `unsigned=true` (defecto del spec) se devuelve SIN
+// firma; con `unsigned=false` CON firma. Antes se firmaba siempre, lo que
+// desviaba del spec y confundía a authlib viejas (1.16 y abajo).
 sessionserver.get(
   "/session/minecraft/profile/:uuid",
   rateLimit(rateLimitPresets.account),
@@ -84,7 +82,6 @@ sessionserver.get(
   async (c) => {
     const param = c.req.valid("param");
     const query = c.req.valid("query");
-    void query;
     let env;
     try {
       env = getEnv(c);
@@ -97,9 +94,17 @@ sessionserver.get(
       userId: profile.userId,
       profileUuid: profile.uuid,
       profileName: profile.name,
-      origin: originOf(c),
+      origin: canonicalOrigin(env, c.req.url),
     });
-    return c.json(serializeProfileFull(profile.uuid, profile.name, signed?.value, signed?.signature));
+    const withSignature = query.unsigned === "false";
+    return c.json(
+      serializeProfileFull(
+        profile.uuid,
+        profile.name,
+        signed?.value,
+        withSignature ? signed?.signature : undefined,
+      ),
+    );
   },
 );
 

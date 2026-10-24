@@ -1,0 +1,95 @@
+// Reset mínimo del launcher. Sin estilos de componentes aquí.
+
+// Modelo de caja predecible en toda la app.
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+// Barras de desplazamiento propias (finas y oscuras, sin las nativas claras).
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-surface-3) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--color-surface-3);
+  background-clip: content-box;
+}
+
+// La ventana ocupa todo el viewport del launcher.
+html,
+body,
+#app {
+  height: 100%;
+}
+
+// Escala global de la interfaz (la pone Apariencia desde el ajuste).
+#app {
+  zoom: var(--sl-ui-zoom, 1);
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--sl-text-size, 13px);
+  line-height: 1.5;
+  text-shadow: var(--sl-text-shadow, none);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+// Botones y campos heredan la tipografía.
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+// App de escritorio: el texto no se selecciona ni se arrastra nada.
+// Evita el aspecto de página web y los resaltados accidentales al hacer clic.
+#app {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#app img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+// Los iconos animados traen su propio <title> interno: se oculta para que
+// no aparezca el tooltip nativo del navegador sobre los diálogos propios.
+.animated-lucide-icon title {
+  display: none;
+}
+
+// Foco visible siempre para accesibilidad.
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ui-focus-ring);
+}
+
+// Interruptor global de animaciones.
+[data-anim='off'] *,
+[data-anim='off'] *::before,
+[data-anim='off'] *::after {
+  transition: none !important;
+  animation: none !important;
+}

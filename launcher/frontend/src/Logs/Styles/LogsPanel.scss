@@ -1,0 +1,338 @@
+// Estilos de la pantalla completa de registros (no es un modal).
+// Ocupa toda la ventana: barra superior, pestañas, fila de ajustes y las
+// dos columnas (lista a la izquierda, log a la derecha).
+.logs-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+// Barra superior a sangre (volver, título y acciones).
+.logs-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem 1.5rem 0.85rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 1px 0 var(--color-border);
+}
+
+.logs-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.logs-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.logs-overline {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.logs-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: var(--sl-display-shadow, none);
+  white-space: nowrap;
+}
+
+.logs-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Fila compacta de ajustes del panel.
+.logs-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.6rem;
+  padding: 0.7rem 1.5rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface-2);
+}
+
+// Cuerpo a dos columnas (lista + contenido).
+.logs-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+// Columna izquierda: partidas en marcha y registros guardados.
+.logs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  width: 23rem;
+  flex-shrink: 0;
+  padding: 1rem 1.1rem 1.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-right: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+}
+
+.logs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.logs-section-title {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.logs-empty {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+}
+
+// Columna derecha: el log en pantalla.
+.logs-content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-background);
+}
+
+// Cabecera del panel lateral (título + botón de comprimir).
+.logs-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.logs-side-head-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.logs-side-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+// Asa para redimensionar el panel lateral.
+.logs-resizer {
+  width: 0.35rem;
+  flex-shrink: 0;
+  cursor: col-resize;
+  background: transparent;
+  border: none;
+  padding: 0;
+  transition: background 120ms var(--ui-ease);
+  &:hover,
+  &:active {
+    background: var(--color-primary);
+  }
+}
+
+// Botón flotante para reabrir el panel lateral comprimido.
+.logs-side-toggle {
+  position: absolute;
+  left: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: var(--ui-radius-sm);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--sl-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.2));
+  cursor: pointer;
+  transition: background 120ms var(--ui-ease), color 120ms var(--ui-ease), transform 120ms var(--ui-ease);
+  &:hover {
+    background: var(--color-primary);
+    color: var(--color-on-primary, #fff);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+// Panel lateral comprimido.
+.logs-side.is-collapsed {
+  width: 0 !important;
+  padding: 0;
+  overflow: hidden;
+  border-right: none;
+}
+
+// Subpanel (modal) de configuración.
+.logs-config-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.logs-config-panel {
+  width: min(24rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem 1.2rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  box-shadow: var(--sl-shadow-md, 0 12px 32px rgba(0, 0, 0, 0.35));
+}
+
+.logs-config-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.logs-config-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.logs-config-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.logs-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.logs-config-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.logs-config-input {
+  width: 6rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--ui-radius-sm);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+.logs-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-height: 0;
+  padding: 2rem 1.5rem;
+}
+
+.logs-hint {
+  margin: 0;
+  font-size: 0.88rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+// Esqueleto con la forma de las dos columnas.
+.logs-skeleton {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.logs-skel-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 23rem;
+  flex-shrink: 0;
+}
+
+.logs-skel {
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.logs-skel-line {
+  width: 9rem;
+  height: 1rem;
+}
+
+.logs-skel-card {
+  width: 100%;
+  height: 3.4rem;
+}
+
+.logs-skel-log {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--ui-radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logs-screen {
+    animation: none;
+  }
+  .logs-skel {
+    animation: none;
+  }
+}

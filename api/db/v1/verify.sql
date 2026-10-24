@@ -13,10 +13,11 @@ where schemaname = 'public' and tablename in (
 )
 order by tablename;
 
--- 3) Columnas finales del perfil (esperado: 7 filas).
+-- 3) Columnas finales del perfil (esperado: 10 filas).
 select column_name from information_schema.columns
 where table_schema = 'public' and table_name = 'profiles'
   and column_name in ('bio', 'last_mc_version', 'mc_uuid', 'banner_url', 'is_online',
+                      'mc_realms_enabled', 'mc_friends_enabled', 'mc_server_address',
                       'created_at', 'updated_at')
 order by column_name;
 

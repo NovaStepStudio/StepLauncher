@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import decoCreeper from '../../../assets/decorations/creeper_forward.png';
 </script>
 
 <template>
     <div class="Steps" v-reveal>
+        <img class="DecoCard" :src="decoCreeper" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <div class="Head">
             <h2>En 3 pasos estás jugando.</h2>
         </div>
@@ -34,6 +36,7 @@
 
 <style scoped lang="scss">
 .Steps{
+    position: relative;
     width: calc(100% - 10rem);
     display: flex;
     flex-direction: column;
@@ -45,6 +48,19 @@
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Tarjeta enmarcada con el borde del sistema: la caja es
+    // intencional, con sombra y sin blends ni flotación.
+    .DecoCard{
+        position: absolute;
+        right: 0;
+        bottom: 3rem;
+        height: 12rem;
+        width: auto;
+        filter: drop-shadow(0 0 1rem #000);
+        pointer-events: none;
+        user-select: none;
+        z-index: 5;
     }
     .Head{
         h2{
@@ -102,6 +118,9 @@
     .Steps{
         width: calc(100% - 3rem);
         padding: 0 1.5rem 3rem 1.5rem;
+        .DecoCard{
+            display: none;
+        }
         .Cards{
             flex-direction:column;
         }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconHeartHandshake, IconTypography, IconPuzzle, IconCpu, IconExternalLink } from '@tabler/icons-vue';
+import { IconHeartHandshake, IconTypography, IconPuzzle, IconCpu, IconPhoto, IconExternalLink } from '@tabler/icons-vue';
 
 interface Credito {
     nombre: string;
@@ -91,6 +91,41 @@ const nativo: Credito[] = [
         url: 'https://github.com/simonhull/audiometa',
     },
 ];
+
+// Arte decorativo de la web (renders de la comunidad): cada pieza
+// conserva el enlace a su publicación original en Pinterest.
+const arte: Credito[] = [
+    {
+        nombre: 'Alex',
+        uso: 'Alex en la sección Instancias del inicio.',
+        licencia: 'Pinterest',
+        url: 'https://ar.pinterest.com/jyushimatsu015tito/minecraft/',
+    },
+    {
+        nombre: 'StepBlack',
+        uso: 'Skin de ejemplo en la sección Personalización del inicio.',
+        licencia: 'Pinterest',
+        url: 'https://ar.pinterest.com/alexcito800/frases-para-luchar-por-amor/',
+    },
+    {
+        nombre: 'SteveAndHorse',
+        uso: 'Jinete a caballo en la sección Mods del inicio.',
+        licencia: 'Pinterest',
+        url: 'https://ar.pinterest.com/angel_ar2/minecraft/',
+    },
+    {
+        nombre: 'TwentyTwo',
+        uso: 'Constructores en la sección Open Source del inicio.',
+        licencia: 'Pinterest',
+        url: 'https://ar.pinterest.com/pin/626422629468610557/',
+    },
+    {
+        nombre: 'Friends',
+        uso: 'Dúo de amigos en la sección Comunidad del inicio.',
+        licencia: 'Pinterest',
+        url: 'https://ar.pinterest.com/pin/14355292557054550/',
+    },
+];
 </script>
 
 <template>
@@ -101,7 +136,7 @@ const nativo: Credito[] = [
                 <span>Comunidad</span>
             </div>
             <h1>Créditos a Terceros</h1>
-            <p>StepLauncher se apoya en tipografías, librerías y herramientas open source. Acá están sus autores y licencias.</p>
+            <p>StepLauncher se apoya en tipografías, librerías, herramientas open source y arte de la comunidad. Acá están sus autores y licencias.</p>
             <small>Si usás StepLauncher, también estás usando su trabajo: gracias.</small>
         </div>
         <div class="Body" v-reveal>
@@ -160,6 +195,26 @@ const nativo: Credito[] = [
                             <a :href="item.url" target="_blank" rel="noopener">
                                 <IconExternalLink stroke="2" />
                                 Ver proyecto
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+            <section>
+                <div class="SectionHead">
+                    <IconPhoto stroke="2" />
+                    <h2>Arte de la web</h2>
+                </div>
+                <p>Los renders decorativos del inicio, con enlace a su publicación original.</p>
+                <div class="Grid">
+                    <article v-for="item in arte" :key="item.nombre" class="Card">
+                        <b>{{ item.nombre }}</b>
+                        <p>{{ item.uso }}</p>
+                        <div class="Meta">
+                            <span>{{ item.licencia }}</span>
+                            <a :href="item.url" target="_blank" rel="noopener">
+                                <IconExternalLink stroke="2" />
+                                Ver origen
                             </a>
                         </div>
                     </article>

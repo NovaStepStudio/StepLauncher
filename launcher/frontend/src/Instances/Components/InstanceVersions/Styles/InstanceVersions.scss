@@ -1,0 +1,76 @@
+// Estilos de la pestaña "Versiones": selector de la versión a jugar,
+// descarga en curso y filas. Usa los bloques compartidos del dominio.
+// Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-versions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+// Selector de versión a jugar: ancho cómodo, no toda la pantalla.
+.instance-versions-picker {
+  max-width: 26rem;
+}
+
+// Descarga en curso: barra fina con cifras arriba.
+.instance-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-bg);
+}
+
+.instance-dl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.85rem;
+  }
+
+  span {
+    flex-shrink: 0;
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.instance-dl-bar {
+  height: 0.4rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+.instance-dl-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: width var(--ui-duration-fast) var(--ui-ease);
+}
+
+.instance-dl-file {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.instance-dl-actions {
+  display: flex;
+  gap: 0.5rem;
+}

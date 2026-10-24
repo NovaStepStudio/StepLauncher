@@ -45,7 +45,7 @@ watch(autenticado, () => refrescar());
             <RouterLink to="/">Inicio</RouterLink>
             <RouterLink to="/download">Descarga</RouterLink>
             <RouterLink to="/changelog">Historial</RouterLink>
-            <RouterLink to="/branding">Branding</RouterLink>
+            <RouterLink to="/docs">Docs</RouterLink>
             <RouterLink to="/faq">FAQ</RouterLink>
             <RouterLink to="/about">Acerca De</RouterLink>
             <a class="Github" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
@@ -79,7 +79,7 @@ watch(autenticado, () => refrescar());
             <RouterLink to="/" @click="open = false">Inicio</RouterLink>
             <RouterLink to="/download" @click="open = false">Descarga</RouterLink>
             <RouterLink to="/changelog" @click="open = false">Historial</RouterLink>
-            <RouterLink to="/branding" @click="open = false">Branding</RouterLink>
+            <RouterLink to="/docs" @click="open = false">Docs</RouterLink>
             <RouterLink to="/faq" @click="open = false">FAQ</RouterLink>
             <RouterLink to="/about" @click="open = false">Acerca De</RouterLink>
             <a href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">

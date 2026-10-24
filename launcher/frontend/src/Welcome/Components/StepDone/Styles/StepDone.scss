@@ -1,0 +1,133 @@
+// Paso final (Terminado): emblema, despedida, resumen de lo configurado y
+// el botón que entrega el launcher. Centrado, con entrada escalonada.
+.step-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+// Emblema: disco con el acento y el check en su color de contraste.
+.step-done-mark {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.9rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  animation: sl-pop-in calc(var(--ui-duration-normal) * 1.4) var(--ui-ease) backwards;
+}
+
+.step-done-eyebrow {
+  margin: 0 0 0.3rem;
+  color: var(--color-primary);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 1);
+}
+
+.step-done-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-shadow: var(--sl-display-shadow, none);
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 2);
+}
+
+.step-done-lead {
+  max-width: 30rem;
+  margin: 0.6rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 3);
+
+  strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+// Resumen: filas que vuelven a su apartado (texto plano, sin degradados).
+.step-done-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 1.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-done-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * (4 + var(--index, 0)));
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-3);
+  }
+
+  > svg {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}
+
+.step-done-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  span {
+    overflow: hidden;
+    color: var(--color-text-faint);
+    font-size: 0.7rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Botón de despedida: ancho completo para que sea el remate claro del paso.
+.step-done-cta {
+  width: 100%;
+  margin-top: 1.15rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.88rem;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 7);
+}

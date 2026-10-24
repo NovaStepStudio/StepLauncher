@@ -1,0 +1,105 @@
+// Lista de procesos de Minecraft en marcha (pestaña de procesos).
+// Cada fila: versión, PID, estado y hora de arranque; al lado, el botón
+// para forzar el cierre. Son filas planas (sin tarjeta): el marco las
+// abultaba y comía espacio.
+.logs-processes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logs-process {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.35rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  box-shadow: var(--sl-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    transform var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+    transform: translateY(-1px);
+  }
+}
+
+.logs-process-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.logs-process.is-active .logs-process-main {
+  background: var(--color-primary-soft);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.logs-process-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+// PID, estado y hora: en una sola línea, sin partirse.
+.logs-process-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.logs-process-pid {
+  flex-shrink: 0;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.logs-process-state {
+  flex-shrink: 0;
+}
+
+.logs-process-time {
+  flex-shrink: 0;
+}
+
+// Botón de cierre forzado (a la derecha de la fila).
+.logs-process-stop {
+  display: flex;
+  flex-shrink: 0;
+}

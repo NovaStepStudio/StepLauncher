@@ -1,0 +1,32 @@
+// Estilos de la pestaña "Jugar": la fila de versión a jugar con su botón y
+// las cifras del resumen. Usa los bloques compartidos del dominio.
+// Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+// Versión a jugar + botón, en una sola línea.
+.instance-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.instance-overview-play {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .instance-overview-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instance-overview-play {
+    justify-content: center;
+  }
+}

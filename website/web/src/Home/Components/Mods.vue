@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { IconPuzzle, IconPackage, IconBrush, IconBlocks } from '@tabler/icons-vue';
 import { capturaAlAzar } from '@/Common/Composables/capturas';
+import decoJinete from '../../../assets/decorations/SteveAndHorse.png';
 
 const captura = capturaAlAzar('Mods');
 </script>
 
 <template>
     <div class="Mods" v-reveal>
+        <img class="Deco" :src="decoJinete" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <div class="Image">
             <img :src="captura" alt="Descarga de mods en StepLauncher" loading="lazy" decoding="async">
             <div class="ImageTag">
@@ -59,6 +61,7 @@ const captura = capturaAlAzar('Mods');
 
 <style scoped lang="scss">
 .Mods{
+    position: relative;
     width: calc(100% - 10rem);
     padding: 4rem 5rem;
     display: flex;
@@ -69,10 +72,24 @@ const captura = capturaAlAzar('Mods');
     background: #ffffff05;
     border-top: 1px solid #ffffff0d;
     border-bottom: 1px solid #ffffff0d;
+    overflow: clip;
     div{
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Jinete a caballo: espíritu de aventura para la sección de
+    // mods, asomando desde el borde izquierdo tras la captura.
+    .Deco{
+        position: absolute;
+        left: 2rem;
+        bottom: -1rem;
+        height: 19rem;
+        width: auto;
+        pointer-events: none;
+        user-select: none;
+        filter: drop-shadow(0 0 1rem black);
+        z-index: 5;
     }
     .TextSide{
         width: 45%;
@@ -80,6 +97,8 @@ const captura = capturaAlAzar('Mods');
         align-items:flex-start;
         text-align:left;
         gap: 1rem;
+        position: relative;
+        z-index: 1;
         .Tag{
             gap: .4rem;
             font-size: .7rem;
@@ -165,6 +184,7 @@ const captura = capturaAlAzar('Mods');
     .Image{
         position: relative;
         margin: 5rem;
+        z-index: 1;
         img{
             transform: perspective(120px) rotateY(2deg);
             border-radius: .5rem;
@@ -202,6 +222,11 @@ const captura = capturaAlAzar('Mods');
         flex-direction:column-reverse;
         width: calc(100% - 3rem);
         padding: 3rem 1.5rem;
+        .Deco{
+            left: -1rem;
+            height: 11rem;
+            opacity: .5;
+        }
         .TextSide{
             width: 100%;
             align-items:center;

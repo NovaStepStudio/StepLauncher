@@ -162,6 +162,17 @@ y añadir un ADR nuevo en vez de reescribir historia.
   `password-change` y `reset-password` disparan el aviso **Password changed** sin
   código extra. Ver `docs/api/v1/auth.md` y `docs/oauth/README.md`.
 
+## ADR — Interruptores del juego en la cuenta (2026-10-09)
+
+- **Contexto**: el agent necesita saber por cuenta si Realms/Amigos están
+  permitidos en el juego. Cambio compatible (dos columnas con defecto `true`).
+- **Decisión**: `profiles.mc_realms_enabled` + `mc_friends_enabled` (SQL v1,
+  regenerado con `bun run db:build`), expuestos en `GET /me` y editables vía
+  `PATCH /v1/accounts/me/features` (dueño, RLS). Yggdrasil los sirve al juego
+  en `GET /step/features`.
+- **Consecuencias**: la web los muestra como toggles; el agent hace gating de
+  sus hooks. Docs en `docs/api/v1/cuentas.md`.
+
 ## Plantilla para el próximo ADR
 
 ```md

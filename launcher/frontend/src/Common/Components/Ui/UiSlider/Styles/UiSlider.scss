@@ -1,0 +1,128 @@
+// Estilos del deslizador de la librería Ui: la línea ES la ola procedural.
+// La ola se pinta en el canvas hasta el valor, nunca se estira.
+// Fluye siempre que la pista esté visible y muere recta en el cabezal.
+.ui-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ui-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ui-slider-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.ui-slider-value {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+// Pista fina: base recta + puntitos + ola recortada al valor.
+.ui-slider-wave-track {
+  position: relative;
+  height: 0.9rem;
+}
+
+// Línea base recta (parte sin rellenar).
+.ui-slider-wave-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+// Puntitos en cada paso del deslizador.
+.ui-slider-ticks {
+  position: absolute;
+  inset: 0;
+}
+
+.ui-slider-tick {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--color-text-faint);
+}
+
+// Relleno redondeado recortado al valor: la ola no se estira.
+.ui-slider-wave-fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  clip-path: inset(0 calc(100% - var(--fill, 50%)) 0 0);
+  color: var(--color-primary);
+}
+
+// Lienzo de la ola procedural (lo pinta el .ts punto por punto).
+// Ocupa toda la pista; el recorte al valor lo hace el contenedor.
+// El color sale de `color`: el canvas lo hereda para pintar.
+.ui-slider-wave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+// Entrada invisible que conserva el arrastre y el teclado.
+.ui-slider-input {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1rem;
+  margin: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &::-webkit-slider-runnable-track {
+    height: 1rem;
+    background: transparent;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    appearance: none;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+
+  &::-moz-range-track {
+    height: 1rem;
+    background: transparent;
+  }
+
+  &::-moz-range-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-primary);
+  }
+}

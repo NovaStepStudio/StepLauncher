@@ -1,4 +1,5 @@
 import { ref, computed } from 'vue';
+import { guardarCache, leerCache } from '@/Common/Composables/githubCache';
 
 // ============================================================================
 // Composable useReleases — Últimos releases del repo en GitHub.
@@ -7,11 +8,16 @@ import { ref, computed } from 'vue';
 // Si la API de GitHub falla (rate limit, caída), usa como fallback el worker
 // propio con releases y previas ya filtrados, sin token:
 //   /updates/steplauncher/releases + /updates/steplauncher/prereleases
+// La lista y el repo se cachean en localStorage (15 min) para no gastar
+// la cuota de GitHub y pintar al instante.
 // ============================================================================
 
 const OWNER = 'NovaStepStudio';
 const REPO = 'StepLauncher';
 const WORKER_BASE = 'https://steplauncher.stepnicka012.workers.dev/updates/steplauncher';
+
+const CLAVE_RELEASES = 'sl:releases';
+const CLAVE_REPO = 'sl:repo';
 
 export interface ReleaseAsset {
     name: string;
@@ -167,18 +173,31 @@ async function cargarDesdeWorker(): Promise<GithubRelease[]> {
 }
 
 async function loadReleases() {
+    // La caché evita pedirle a GitHub en cada visita (rate limit de 60/h).
+    const enCache = leerCache<GithubRelease[]>(CLAVE_RELEASES);
+    if (enCache && enCache.length > 0) {
+        releases.value = enCache;
+        return;
+    }
     try {
         releases.value = mapearReleases(await fetchJson(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=10`));
     } catch {
         releases.value = await cargarDesdeWorker();
     }
+    if (releases.value.length > 0) guardarCache(CLAVE_RELEASES, releases.value);
 }
 
 async function loadRepo() {
+    const enCache = leerCache<RepoInfo>(CLAVE_REPO);
+    if (enCache) {
+        repo.value = enCache;
+        return;
+    }
     const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}`);
     if (!res.ok) throw new Error(`GitHub respondió ${res.status}`);
     const raw = (await res.json()) as { stargazers_count: number; forks_count: number; html_url: string };
     repo.value = { stars: raw.stargazers_count, forks: raw.forks_count, url: raw.html_url };
+    guardarCache(CLAVE_REPO, repo.value);
 }
 
 export function useReleases() {

@@ -1,0 +1,55 @@
+// Estilos de la pestaña "Más": mantenimiento, clonado, integridad y zona de
+// peligro. Usa los bloques compartidos del dominio.
+// Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-more {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+// Formulario de clonado, separado del resto del bloque.
+.instance-more-clone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.4rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+// Barra de progreso de la verificación en curso.
+.instance-more-bar {
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+.instance-more-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: width var(--ui-duration-fast) var(--ui-ease);
+}
+
+// Resultado de integridad por versión.
+.instance-more-result {
+  padding: 0.55rem 0.7rem;
+  border-left: 2px solid var(--color-primary);
+  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+  background: transparent;
+}
+
+.instance-more-result-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.instance-more-issues {
+  margin: 0.35rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}

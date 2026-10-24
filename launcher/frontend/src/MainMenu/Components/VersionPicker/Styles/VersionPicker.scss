@@ -1,0 +1,526 @@
+// Estilos del modal de versión a jugar: una sola superficie con lista viva.
+// Sin tarjetas anidadas: las filas son renglones sin borde que se marcan con
+// barra lateral (igual que la lista de descargas), las pestañas son subrayado
+// con indicador deslizante y el pie previsualiza la fila señalada.
+// Superficies planas con los colores de personalización, sin gradientes.
+.version-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(4, 6, 9, 0.6);
+  animation: var(--sl-anim-overlay);
+}
+
+.version-picker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: min(46rem, calc(100vw - 3rem));
+  max-height: min(46rem, calc(100vh - 3rem));
+  padding: 1.25rem 1.35rem 1.1rem;
+  border-radius: var(--ui-radius-xl);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-lg);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+// Encabezado editorial: antetítulo + título + cuenta viva.
+.version-picker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.version-picker-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.version-picker-eyebrow {
+  margin: 0 0 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.version-picker-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.version-picker-subtitle {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+// Pestañas con subrayado: el indicador se desliza entre Versiones y Perfiles.
+.version-picker-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.version-picker-tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.5rem 0.7rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+    border-radius: var(--ui-radius-sm);
+  }
+}
+
+.version-picker-tab-icon {
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.version-picker-badge {
+  min-width: 1.4rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  .version-picker-tab.is-active & {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+.version-picker-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 50%;
+  height: 2px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  translate: 0 0;
+  transition:
+    translate var(--ui-duration-normal) var(--ui-ease),
+    width var(--ui-duration-normal) var(--ui-ease);
+
+  // Con la pestaña de crashes hay tres zonas en vez de dos.
+  &.is-three {
+    width: calc(100% / 3);
+  }
+
+  &.is-profiles {
+    translate: 100% 0;
+  }
+
+  &.is-crashes {
+    translate: 200% 0;
+  }
+}
+
+// Barra de herramientas: buscador flexible + filtro + orden.
+.version-picker-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.version-picker-toolbar-profiles {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 10rem);
+}
+
+.version-picker-search,
+.version-picker-filter {
+  min-width: 0;
+}
+
+// Barra del historial de crashes: conteo + limpieza total.
+.version-picker-crashbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.version-picker-crash-title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+// Lista con scroll propio: renglones borderless con entrada escalonada.
+.version-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 12rem;
+  max-height: 20rem;
+  padding-right: 0.15rem;
+  margin: 0;
+}
+
+// Fila de versión o perfil: sin tarjeta, la marca es la barra lateral que
+// crece al elegirse; al pasar el puntero se desplaza y revela la flecha.
+.version-picker-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.65rem 0.7rem 0.65rem 1rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    translate var(--ui-duration-fast) var(--ui-ease);
+
+  // Barra de marcado: crece al elegirse la fila.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 0.2rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover {
+    background: var(--sl-panel-hover);
+    translate: 2px 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+    background: var(--sl-panel-hover);
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-selected {
+    background: var(--color-primary-soft);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+// Fila de perfil gestionable: elegir + editar y borrar al lado (el botón
+// no puede llevar botones dentro, así que la fila es un div con su botón
+// de elegir y sus acciones, con la misma barra lateral que las filas).
+.version-picker-profilerow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem 0.45rem 1rem;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  // Barra de marcado: crece al elegirse la fila.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 0.2rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover {
+    background: var(--sl-panel-hover);
+  }
+
+  &.is-selected {
+    background: var(--color-primary-soft);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+// Botón de elegir el perfil (ocupa la fila menos las acciones).
+.version-picker-choose {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0.2rem 0;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+    border-radius: var(--ui-radius-sm);
+  }
+}
+
+// Acciones de la fila (editar y borrar, siempre visibles).
+.version-picker-side {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+// Botón de borrado armado (pide el segundo toque para confirmar).
+.is-armed {
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  color: var(--color-danger);
+}
+// Icono del perfil en filas y pie (imagen elegida o punto por defecto).
+.version-picker-icon {
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: var(--ui-radius-sm);
+  object-fit: contain;
+}
+
+// Punto de estado: color plano según el tipo de versión.
+.version-picker-dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-text-faint);
+
+  &[data-type='release'] {
+    background: var(--color-primary);
+  }
+
+  &[data-type='snapshot'] {
+    background: var(--color-info);
+  }
+
+  &[data-type='old_beta'],
+  &[data-type='old_alpha'] {
+    background: var(--color-warning);
+  }
+
+  // Fila de crash: punto rojo.
+  &.is-crash {
+    background: var(--color-danger);
+  }
+}
+
+.version-picker-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.95rem;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// Pastilla de estado (no parece multiselección: es texto, no check).
+.version-picker-used {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+  animation: sl-pop-in var(--ui-duration-fast) var(--ui-ease);
+}
+
+// Flecha que se revela al pasar el puntero (invita a pulsar).
+.version-picker-reveal {
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+  opacity: 0;
+  translate: -4px 0;
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease),
+    translate var(--ui-duration-fast) var(--ui-ease);
+
+  .version-picker-row:hover &,
+  .version-picker-row:focus-visible & {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+// Vacíos con icono: explican qué pasa y qué hacer.
+.version-picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-height: 12rem;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  text-align: center;
+}
+
+.version-picker-empty-icon {
+  margin-bottom: 0.35rem;
+  color: var(--color-text-faint);
+}
+
+.version-picker-empty-title {
+  margin: 0;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.version-picker-empty-text {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+// Aviso de carga de perfiles (misma voz que los vacíos).
+.version-picker-status {
+  margin: 0;
+  min-height: 12rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+// Pie vivo: enseña la fila señalada (o la elegida) + acción secundaria.
+.version-picker-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 60%, transparent);
+}
+
+.version-picker-current {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.version-picker-current-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.88rem;
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.version-picker-actions {
+  flex-shrink: 0;
+}
+
+// En estrecho el filtro baja a su propia fila y el pie se envuelve.
+@media (max-width: 540px) {
+  .version-picker-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .version-picker-filter {
+    grid-column: 1 / -1;
+  }
+
+  .version-picker-foot {
+    flex-wrap: wrap;
+  }
+}

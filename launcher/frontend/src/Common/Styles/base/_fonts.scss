@@ -1,0 +1,18 @@
+// Tipografías propias del launcher, servidas desde assets/fonts.
+// Inter para la interfaz, Lexend para destacados.
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../../../../assets/fonts/Inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lexend';
+  src: url('../../../../assets/fonts/Lexend.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

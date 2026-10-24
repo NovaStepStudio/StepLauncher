@@ -1,0 +1,109 @@
+// Estilos del Sidebar: rail flotante compacto solo iconos, modo oscuro.
+// El diálogo de cada sección se pinta FUERA del rail, sin recortes.
+// Sin estado activo persistente: solo hover.
+.sidebar {
+  width: var(--sidebar-width);
+  align-self: center;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.45rem;
+  border: none;
+  border-radius: var(--sidebar-radius);
+  background: var(--sl-sidebar-bg);
+  box-shadow: var(--ui-shadow-md);
+  overflow: visible;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow: visible;
+}
+
+.sidebar-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--sidebar-item-height);
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  overflow: visible;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--sl-panel-hover);
+    color: var(--color-text);
+  }
+
+  // Sin conexión: el botón no abre nada, así que su icono se apaga. El badge de
+  // la esquina y el tooltip siguen a la vista (ahí está el porqué).
+  &:disabled {
+    cursor: not-allowed;
+
+    .sidebar-icon,
+    .sidebar-icon-image {
+      opacity: 0.35;
+    }
+
+    &:hover {
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+  }
+
+  // Diálogo fuera del rail: solo el nombre de la sección.
+  &::after {
+    content: attr(data-label);
+    position: absolute;
+    left: calc(100% + 0.9rem);
+    top: 50%;
+    transform: translateY(-50%) translateX(-6px);
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--ui-radius-md);
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    box-shadow: var(--ui-shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+}
+
+.sidebar-icon {
+  width: calc(var(--sl-icon-nav) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-nav) * var(--sl-icon-scale));
+}
+
+// Imagen viva del botón de versión (icono del perfil elegido).
+.sidebar-icon-image {
+  width: calc(var(--sl-icon-nav) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-nav) * var(--sl-icon-scale));
+  border-radius: var(--ui-radius-sm);
+  object-fit: contain;
+
+  // El botón de cuenta pinta el avatar de la cabeza del jugador, no un icono.
+  &.is-avatar {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}

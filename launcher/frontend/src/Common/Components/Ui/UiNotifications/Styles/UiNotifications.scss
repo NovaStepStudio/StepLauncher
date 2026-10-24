@@ -1,0 +1,204 @@
+// Estilos del sistema de notificaciones de la librería Ui.
+// Tarjeta del launcher con insignia por estado, textos siempre visibles,
+// cruz y barra de vida. Superficies mates, sin blur ni brillos; radios,
+// sombras, bordes, foco y curva de los tokens.
+
+// Contenedor: fijo por encima de todo, sin capturar clics (solo los avisos).
+.ui-notifs {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: none;
+
+  // Arriba centro.
+  &.is-top-center {
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  // Abajo centro.
+  &.is-bottom-center {
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  // Arriba izquierda.
+  &.is-top-left {
+    top: 1rem;
+    left: 1rem;
+  }
+}
+
+// Aviso: tarjeta plana del launcher.
+.ui-notifs-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.7rem 0.8rem 0.75rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface-2);
+  box-shadow: var(--ui-shadow-lg);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+// Insignia circular tintada (el color lo pone cada variante).
+.ui-notifs-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.05rem;
+  border-radius: var(--ui-radius-pill);
+  background: color-mix(in srgb, var(--color-info) 20%, transparent);
+  color: var(--color-info);
+}
+
+.ui-notifs-icon {
+  flex: none;
+}
+
+// Textos del aviso, siempre visibles.
+.ui-notifs-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.ui-notifs-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+.ui-notifs-message {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  overflow-wrap: break-word;
+}
+
+// Cruz de cierre (fantasma, con foco visible).
+.ui-notifs-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Vida restante: relleno plano que se consume (dos tonos planos, no estética).
+// Se congela con la pausa del cursor (el JS rearma con lo restante).
+.ui-notifs-life {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-info);
+  transform-origin: left center;
+  animation: sl-toast-life var(--life, 5000ms) linear forwards;
+
+  .is-paused & {
+    animation-play-state: paused;
+  }
+}
+
+// Variantes por tipo (insignia y vida del mismo color plano).
+.ui-notifs-item.is-success {
+  .ui-notifs-life {
+    background: var(--color-primary);
+  }
+
+  .ui-notifs-badge {
+    background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+    color: var(--color-primary);
+  }
+}
+
+.ui-notifs-item.is-info {
+  .ui-notifs-life {
+    background: var(--color-info);
+  }
+
+  .ui-notifs-badge {
+    background: color-mix(in srgb, var(--color-info) 20%, transparent);
+    color: var(--color-info);
+  }
+}
+
+.ui-notifs-item.is-warning {
+  .ui-notifs-life {
+    background: var(--color-warning);
+  }
+
+  .ui-notifs-badge {
+    background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+    color: var(--color-warning);
+  }
+}
+
+.ui-notifs-item.is-danger {
+  .ui-notifs-life {
+    background: var(--color-danger);
+  }
+
+  .ui-notifs-badge {
+    background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+    color: var(--color-danger);
+  }
+}
+
+// Entrada y salida por transición (tiempos y curva de los tokens).
+.ui-notif-enter-active,
+.ui-notif-leave-active {
+  transition:
+    opacity var(--ui-duration-normal) var(--ui-ease),
+    transform var(--ui-duration-normal) var(--ui-ease);
+}
+
+.ui-notif-enter-from {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+}
+
+.ui-notif-leave-to {
+  opacity: 0;
+  transform: scale(0.97);
+}
+
+.ui-notif-move {
+  transition: transform var(--ui-duration-normal) var(--ui-ease);
+}

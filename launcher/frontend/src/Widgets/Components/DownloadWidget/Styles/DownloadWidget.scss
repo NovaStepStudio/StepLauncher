@@ -1,0 +1,81 @@
+// Estilos del widget flotante de descargas: tarjeta compacta abajo a la
+// derecha del menú con título, barra, cifras y controles.
+// Superficies planas con los colores de personalización, sin gradientes.
+.download-widget {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(19rem, calc(100vw - 3rem));
+  padding: 0.65rem 0.7rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-lg);
+  animation: sl-rise-in var(--ui-duration-normal) var(--ui-ease);
+}
+
+.download-widget-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.download-widget-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.download-widget-bar {
+  position: relative;
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+.download-widget-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: width 180ms linear;
+}
+
+// Ocupada (instalador sin avance real): un tramo sólido cruza la pista.
+.download-widget-bar.is-busy::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  animation: sl-busy-slide calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.download-widget-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.download-widget-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}

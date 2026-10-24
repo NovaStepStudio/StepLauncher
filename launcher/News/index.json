@@ -1,0 +1,15 @@
+{
+  "latest": "2.6.0",
+  "old":"./v1/Releases/index.json",
+  "content": [
+    {
+      "version": "2.6.0",
+      "path": "./StepLauncher-2.6.0/news.json",
+      "title": "StepLauncher 2.6.0 — Centro de noticias, buscadores, cuentas y skins",
+      "date": "2026-10-20",
+      "type": "major",
+      "changelog": "./StepLauncher-2.6.0/StepLauncher-2.6.0.md",
+      "banner": "./StepLauncher-2.6.0/Banner.png"
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { IconPalette, IconPhoto, IconDroplet, IconTextSize } from '@tabler/icons-vue';
 import { capturaAlAzar } from '@/Common/Composables/capturas';
+import decoSkin from '../../../assets/decorations/StepBlack.png';
 
 const captura = capturaAlAzar('Personalization');
 </script>
 
 <template>
     <div class="Customize" v-reveal>
+        <img class="Deco" :src="decoSkin" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <div class="Image">
             <img :src="captura" alt="Personalización de StepLauncher" loading="lazy" decoding="async">
             <div class="ImageTag">
@@ -52,6 +54,7 @@ const captura = capturaAlAzar('Personalization');
 
 <style scoped lang="scss">
 .Customize{
+    position: relative;
     width: calc(100% - 10rem);
     padding: 4rem 5rem;
     display: flex;
@@ -59,10 +62,24 @@ const captura = capturaAlAzar('Personalization');
     align-items: center;
     margin: auto;
     gap: 2rem;
+    overflow: clip;
     div{
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Skin personalizada de ejemplo: como viste de negro, el blend
+    // screen la haría invisible; se funde con máscara radial (foco).
+    .Deco{
+        position: absolute;
+        left: 2rem;
+        bottom: -1rem;
+        height: 20rem;
+        width: auto;
+        pointer-events: none;
+        user-select: none;
+        filter:drop-shadow(0 0 1rem black);
+        z-index: 5;
     }
     .TextSide{
         width: 45%;
@@ -70,6 +87,8 @@ const captura = capturaAlAzar('Personalization');
         align-items:flex-start;
         text-align:left;
         gap: 1rem;
+        position: relative;
+        z-index: 1;
         .Tag{
             gap: .4rem;
             font-size: .7rem;
@@ -141,6 +160,7 @@ const captura = capturaAlAzar('Personalization');
     .Image{
         position: relative;
         margin: 5rem;
+        z-index: 1;
         img{
             transform: perspective(120px) rotateY(2deg);
             border-radius: .5rem;
@@ -178,6 +198,11 @@ const captura = capturaAlAzar('Personalization');
         flex-direction:column-reverse;
         width: calc(100% - 3rem);
         padding: 3rem 1.5rem;
+        .Deco{
+            left: -1rem;
+            height: 11rem;
+            opacity: .45;
+        }
         .TextSide{
             width: 100%;
             align-items:center;

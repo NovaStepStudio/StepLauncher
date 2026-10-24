@@ -1,0 +1,95 @@
+// Estilos del editor de orden del menú: dos barras con sus botones y una guía
+// de uso. Todo plano y sobrio, como el resto de la librería Ui.
+.menu-order {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+// Guía de uso (era lo más difícil de entender antes).
+.menu-order-hint {
+  margin: 0 0 0.2rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+
+  strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+.menu-order-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.05rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+}
+
+// Subtítulo de cada barra (para saber cuál es cuál sin adivinar).
+.menu-order-hintline {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--color-text-faint);
+}
+
+.menu-order-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-surface-2) 55%, transparent);
+}
+
+.menu-order-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  cursor: grab;
+
+  &.is-hidden {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  &.is-dragging {
+    opacity: 0.4;
+  }
+}
+
+.menu-order-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.menu-order-actions {
+  display: flex;
+  gap: 0.15rem;
+  align-items: center;
+}
+
+.menu-order-lock {
+  padding: 0.35rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-text-faint);
+}

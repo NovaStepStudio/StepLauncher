@@ -1,0 +1,53 @@
+// Pestañas del panel maestro de registros: el juego y el launcher van
+// separados (nunca se mezclan). Subrayado simple, sin superficies.
+.logs-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 1.5rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+}
+
+.logs-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+  transition: color var(--ui-duration-fast) var(--ui-ease), background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+    background: var(--color-surface-2);
+  }
+
+  &.is-active {
+    color: var(--color-text);
+    background: var(--color-primary-soft);
+    box-shadow: inset 0 -2px 0 var(--color-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+    border-radius: var(--ui-radius-sm);
+  }
+}
+
+.logs-tab-badge {
+  min-width: 1.35rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+}

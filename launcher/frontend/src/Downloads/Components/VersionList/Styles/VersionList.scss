@@ -1,0 +1,188 @@
+// Estilos de la lista de versiones: filtros arriba y filas elegibles.
+// Superficies planas con los colores de personalización, sin gradientes.
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Buscador + filtro por tipo en fila (sin solapes al encogerse).
+.version-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
+  gap: 0.5rem;
+
+  & > * {
+    min-width: 0;
+  }
+}
+
+// Filas con scroll propio.
+.version-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+// Fila de versión: botón principal + lateral (jugar, abrir o chip).
+// La marca se ve con una barra lateral que entra animada (nada de checks
+// que parezcan multiselección).
+.version-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease);
+
+  // Barra de marcado: crece al marcar la fila.
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.35rem;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 0.2rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover {
+    background: var(--color-surface-2);
+  }
+
+  &.is-selected {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-2);
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+}
+
+// Zona clicable de la fila (abre su configurar o su descarga).
+.version-main {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+}
+
+// Lateral: jugar rápido, abrir o chip de tipo.
+.version-side {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.version-row-main {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+
+.version-row-id {
+  font-size: 0.88rem;
+}
+
+.version-row-meta {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+// Chip de tipo (estable, snapshot, antigua) e instalada.
+.version-chip {
+  flex-shrink: 0;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.version-chip.is-installed {
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.version-empty {
+  margin: 1.5rem 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+// Mini-progreso dentro de la fila (descargas en marcha o en pausa).
+.version-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.version-mini-bar {
+  position: relative;
+  flex: 1;
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+}
+
+.version-mini-fill {
+  height: 100%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+}
+
+// Ocupada (instalador sin avance real): un tramo sólido cruza la pista.
+.version-mini-bar.is-busy::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  animation: sl-busy-slide calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.version-mini-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 12rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}

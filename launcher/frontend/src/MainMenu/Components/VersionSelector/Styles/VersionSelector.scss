@@ -1,0 +1,68 @@
+// Estilos del selector de versión. Elemento propio reutilizable.
+.version-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  max-width: 12rem;
+  padding: 0.4rem 0.6rem;
+  border: none;
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--sl-panel-hover);
+  }
+}
+
+.version-icon {
+  width: calc(var(--sl-icon-slot) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-slot) * var(--sl-icon-scale));
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+// Icono del perfil elegido (preset o imagen propia).
+.version-selector-icon {
+  width: calc(var(--sl-icon-slot) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-slot) * var(--sl-icon-scale));
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-sm);
+  object-fit: contain;
+}
+
+.version-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  line-height: 1.25;
+
+  strong {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    text-shadow: var(--sl-display-shadow, none);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  small {
+    color: var(--color-text-muted);
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.version-chevron {
+  width: calc(14px * var(--sl-icon-scale));
+  height: calc(14px * var(--sl-icon-scale));
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+}

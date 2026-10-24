@@ -1,0 +1,95 @@
+// Paso de Bienvenida: emblema grande, texto de presentación y los tres
+// avances del recorrido. Entra escalonado de abajo hacia arriba (índices en
+// la plantilla) con las animaciones de campo del sistema.
+.step-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.5rem 0 0.25rem;
+}
+
+// Emblema: disco plano con el acento suave detrás del icono.
+.step-welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin-bottom: 1rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  animation: sl-pop-in calc(var(--ui-duration-normal) * 1.4) var(--ui-ease) backwards;
+}
+
+.step-welcome-eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--color-primary);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 1);
+}
+
+.step-welcome-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  text-shadow: var(--sl-display-shadow, none);
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 2);
+}
+
+.step-welcome-lead {
+  max-width: 30rem;
+  margin: 0.6rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 3);
+
+  strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+// Los tres avances: lista plana, sin viñetas, con su icono alineado.
+.step-welcome-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--ui-radius-md);
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    text-align: left;
+    animation: var(--sl-anim-field);
+    animation-fill-mode: backwards;
+    animation-delay: calc(var(--ui-stagger) * (4 + var(--index, 0)));
+  }
+
+  // Icono del avance: hereda el acento para que la lista tenga ritmo.
+  svg {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}

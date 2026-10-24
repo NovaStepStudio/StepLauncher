@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { IconDownload, IconBrandGithub, IconBrandWindows, IconBrandApple, IconTerminal, IconArrowRight } from '@tabler/icons-vue';
 import { useVersion } from '@/Common/Composables/useVersion';
+import decoSteve from '../../../assets/decorations/SteveStep.png';
 
 const { version, load } = useVersion();
 
@@ -35,8 +36,13 @@ onMounted(() => load());
                 </div>
             </div>
             <div class="Version">
-                <small>Última versión</small>
-                <b>{{ version ? version : '···' }}</b>
+                <div class="VersionHead">
+                    <img class="Mascot" :src="decoSteve" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                    <div class="VersionTxt">
+                        <small>Última versión</small>
+                        <b>{{ version ? version : '···' }}</b>
+                    </div>
+                </div>
                 <div class="Platforms">
                     <span>
                         <IconBrandWindows stroke="2" />
@@ -68,18 +74,45 @@ onMounted(() => load());
     display: flex;
     justify-content: center;
     align-items: center;
+    overflow: clip;
     z-index: 1;
+    // Emblema Step centrado detrás del contenido: se funde por los
+    // cuatro lados con máscara radial para que el arte nunca quede
+    // rebanado por los bordes de la sección.
     &::after{
         content:'';
         position:absolute;
-        inset:0;
-        width: 100%;
-        height:100%;
-        mask: linear-gradient(transparent,#0008 85%);
-        background: url('../../../assets/background/1.webp');
-        background-position: center center;
+        inset: 0;
+        mask: radial-gradient(ellipse 75% 90% at 50% 42%, #000 20%, transparent 76%);
+        filter: blur(4px);
+        opacity: .45;
+        background: url('../../../assets/decorations/Step.jpg');
+        background-position: center 32%;
         background-size: cover;
+        background-repeat: no-repeat;
         z-index: -1;
+    }
+    // Steve como medallón junto a la versión: el círculo recorta
+    // el primer plano de forma intencional, sin blends ni máscaras.
+    .VersionHead{
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        .Mascot{
+            width: 4.5rem;
+            height: 4.5rem;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #ffffff25;
+            box-shadow: 0 0 24px #00000080;
+            flex-shrink: 0;
+        }
+        .VersionTxt{
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: .4rem;
+        }
     }
     .CTAInner{
         display: grid;
@@ -89,6 +122,8 @@ onMounted(() => load());
         width: calc(100% - 10rem);
         max-width: 60rem;
         margin: auto;
+        position: relative;
+        z-index: 1;
         .Text{
             display: flex;
             flex-direction: column;

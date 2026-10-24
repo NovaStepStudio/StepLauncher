@@ -1,0 +1,193 @@
+// Bloques compartidos por las piezas del dominio Instancias (detalle,
+// pestañas y editor de identidad). Viven aquí para que todas usen la misma
+// voz visual sin copiar reglas de un componente a otro: cada uno hace
+// `@use` de este parcial y sus selectores quedan bajo su ámbito.
+// Superficies planas con los colores de personalización, sin gradientes.
+
+// Bloque plano a ancho completo: título + contenido separados por aire.
+.instance-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0;
+  background: transparent;
+}
+
+.instance-block-title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.instance-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+
+  .instance-block-title {
+    flex: 1;
+  }
+}
+
+// Zona de peligro: mismo bloque con acento rojo en el título.
+.instance-block.is-danger {
+  .instance-block-title {
+    color: var(--color-danger);
+  }
+}
+
+// Subtítulo dentro de un bloque (Java, Memoria, Pantalla…).
+.instance-group-title {
+  margin: 0.2rem 0 0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+// Párrafo de ayuda (vacío o heredado = manda lo global).
+.instance-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+// Aviso de error en línea.
+.instance-error {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+// Aviso informativo en línea.
+.instance-status {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+// Rejilla de dos campos.
+.instance-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+// Botones al final de un bloque (a la derecha).
+.instance-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// Botones de acción dentro de un bloque.
+.instance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// Lista de filas planas (versiones, mods, resultados).
+.instance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.instance-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.5rem 0.5rem 0.8rem;
+  border-radius: var(--ui-radius-md);
+
+  &:hover {
+    background: var(--sl-panel-hover);
+  }
+}
+
+.instance-row-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+// Pastilla de fila (en juego o descargando).
+.instance-chip {
+  flex-shrink: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+
+  &.is-busy {
+    background: var(--color-surface-3);
+    color: var(--color-text-muted);
+  }
+}
+
+// Cifras sueltas en fila (sin cajas).
+.instance-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.instance-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.2rem 0;
+  background: transparent;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.02rem;
+  }
+
+  span {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// Botón de borrado armado (pide el segundo toque para confirmar).
+.instance-armed {
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  color: var(--color-danger);
+}
+
+// En estrecho los bloques de dos campos caen a una columna.
+@media (max-width: 640px) {
+  .instance-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instance-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

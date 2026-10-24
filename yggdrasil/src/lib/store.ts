@@ -117,19 +117,54 @@ export async function fetchProfilesByNames(env: YggEnvSafe, names: string[]): Pr
   if (clean.length === 0) return [];
   const lowered = clean.map((n) => n.toLowerCase());
   const admin = adminClient(env);
-  const { data, error } = await admin
+  const byLower = new Map<string, McProfile>();
+  const pushRow = (row: { user_id?: unknown; username?: unknown; mc_uuid?: unknown }) => {
+    if (typeof row.username !== "string" || typeof row.mc_uuid !== "string") return;
+    if (typeof row.user_id !== "string") return;
+    if (!lowered.includes(row.username.toLowerCase())) return;
+    if (!byLower.has(row.username.toLowerCase())) {
+      byLower.set(row.username.toLowerCase(), {
+        uuid: row.mc_uuid,
+        name: row.username,
+        userId: row.user_id,
+      });
+    }
+  };
+  // 1) Coincidencia exacta (rápida, caso común).
+  const { data } = await admin
     .from("profiles")
     .select("user_id, username, mc_uuid")
     .in("username", clean);
-  if (error || !data || !Array.isArray(data)) return [];
-  const out: McProfile[] = [];
-  for (const row of data as Array<{ user_id?: unknown; username?: unknown; mc_uuid?: unknown }>) {
-    if (typeof row.username !== "string" || typeof row.mc_uuid !== "string") continue;
-    if (typeof row.user_id !== "string") continue;
-    if (!lowered.includes(row.username.toLowerCase())) continue;
-    out.push({ uuid: row.mc_uuid, name: row.username, userId: row.user_id });
+  if (data && Array.isArray(data)) {
+    for (const row of data as Array<{ user_id?: unknown; username?: unknown; mc_uuid?: unknown }>) {
+      pushRow(row);
+    }
   }
-  return out;
+  // 2) Lo que falte, case-insensitive (clientes 1.16 y abajo normalizan la
+  // caja distinto que el moderno). Una consulta por nombre ausente, en
+  // paralelo y acotada: máx. 10 nombres por spec.
+  const missing = clean.filter((n) => !byLower.has(n.toLowerCase()));
+  if (missing.length > 0) {
+    const results = await Promise.all(
+      missing.map(async (n) => {
+        // `ilike` exacto: `_`/`%` son comodines LIKE, pero se filtra exacto
+        // después por `toLowerCase()`, así que no hay falsos positivos.
+        const { data: rows } = await admin
+          .from("profiles")
+          .select("user_id, username, mc_uuid")
+          .ilike("username", n)
+          .limit(3);
+        return rows;
+      }),
+    );
+    for (const rows of results) {
+      if (!rows || !Array.isArray(rows)) continue;
+      for (const row of rows as Array<{ user_id?: unknown; username?: unknown; mc_uuid?: unknown }>) {
+        pushRow(row);
+      }
+    }
+  }
+  return [...byLower.values()];
 }
 
 /** Cuenta tokens vivos de un usuario (para aplicar el límite de 10). */
@@ -320,4 +355,244 @@ export async function checkJoin(
     console.error("checkJoin: no se pudo auditar la verificación:", auditError.message);
   }
   return { uuid: r.profile_uuid, name: r.profile_name, userId: live.userId };
+}
+
+/** Interruptores del juego de una cuenta (`profiles.mc_realms_enabled`, `mc_friends_enabled`). */
+// Usa el cliente admin (documentado: `service_role` en servidor) porque el
+// juego llama sin sesión de Supabase; solo devuelve dos booleanos, nada sensible.
+export interface StepFeatures {
+  realms: boolean;
+  friends: boolean;
+  /** IP:PUERTO del servidor propio (null = sin entrada en Realms). */
+  serverAddress: string | null;
+}
+
+export async function fetchFeatureFlags(env: YggEnvSafe, uuid: string): Promise<StepFeatures | null> {
+  const admin = adminClient(env);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("mc_realms_enabled, mc_friends_enabled, mc_server_address")
+    .eq("mc_uuid", hyphenateUuid(uuid))
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as { mc_realms_enabled?: unknown; mc_friends_enabled?: unknown; mc_server_address?: unknown };
+  const addr = typeof row.mc_server_address === "string" && row.mc_server_address.trim() !== ""
+    ? row.mc_server_address.trim()
+    : null;
+  return {
+    realms: row.mc_realms_enabled !== false,
+    friends: row.mc_friends_enabled !== false,
+    serverAddress: addr,
+  };
+}
+
+/** Amigo para el juego: UUID-MC + nombre (nada más). */
+export interface StepFriend {
+  id: string;
+  name: string;
+}
+
+/** Grafo de amistad para el juego: amigos + pendientes en ambos sentidos. */
+export interface StepFriendGraph {
+  friends: StepFriend[];
+  incoming: StepFriend[];
+  outgoing: StepFriend[];
+}
+
+function toStepFriend(mcUuid: unknown, username: unknown): StepFriend | null {
+  if (typeof mcUuid !== "string" || typeof username !== "string" || !mcUuid || !username) return null;
+  return { id: mcUuid, name: username };
+}
+
+export async function fetchFriendGraph(env: YggEnvSafe, userId: string): Promise<StepFriendGraph> {
+  const admin = adminClient(env);
+  const empty: StepFriendGraph = { friends: [], incoming: [], outgoing: [] };
+  // Amigos: función revocada salvo service_role (igual que la usa `api/`).
+  const { data: fr, error: frError } = await admin.rpc("my_friends", { p_user_id: userId });
+  if (frError) return empty;
+  const friends: StepFriend[] = [];
+  for (const r of (fr ?? []) as Array<{ mc_uuid?: unknown; username?: unknown }>) {
+    const f = toStepFriend(r.mc_uuid, r.username);
+    if (f) friends.push(f);
+  }
+  // Pendientes en ambos sentidos.
+  const { data: pend, error: pendError } = await admin
+    .from("friend_requests")
+    .select("from_user_id, to_user_id")
+    .eq("status", "pending")
+    .or(`from_user_id.eq.${userId},to_user_id.eq.${userId}`);
+  if (pendError) return { friends, incoming: [], outgoing: [] };
+  const rows = (pend ?? []) as Array<{ from_user_id: string; to_user_id: string }>;
+  const counterpart = [...new Set(rows.map((r) => (r.from_user_id === userId ? r.to_user_id : r.from_user_id)))];
+  const names = new Map<string, StepFriend>();
+  if (counterpart.length > 0) {
+    const { data: profs } = await admin
+      .from("profiles")
+      .select("user_id, username, mc_uuid")
+      .in("user_id", counterpart);
+    for (const p of (profs ?? []) as Array<{ user_id: string; username: unknown; mc_uuid: unknown }>) {
+      const f = toStepFriend(p.mc_uuid, p.username);
+      if (f) names.set(p.user_id, f);
+    }
+  }
+  const incoming: StepFriend[] = [];
+  const outgoing: StepFriend[] = [];
+  for (const r of rows) {
+    const other = r.from_user_id === userId ? r.to_user_id : r.from_user_id;
+    const who = names.get(other);
+    if (!who) continue;
+    (r.to_user_id === userId ? incoming : outgoing).push(who);
+  }
+  return { friends, incoming, outgoing };
+}
+
+/** Presencia de un amigo para el juego: en línea + última vez visto. */
+export interface FriendPresence {
+  /** UUID-MC con guiones (como vive en `profiles.mc_uuid`). */
+  id: string;
+  online: boolean;
+  /** Última actividad vista en epoch ms (`0` = sin registro). */
+  lastSeen: number;
+}
+
+/**
+ * Ventana en la que un heartbeat cuenta como "en línea" (5 min).
+ * El juego avisa cada ~60 s vía `POST /friends/heartbeat`; si el último
+ * aviso es más viejo, el amigo se muestra desconectado aunque su token
+ * siga vivo (el token vive 15 días y no mide actividad).
+ */
+export const HEARTBEAT_ONLINE_WINDOW_MS = 5 * 60 * 1000;
+
+/**
+ * Guarda el aviso "sigo online" del juego sobre el token usado (ver ADR-Y14).
+ * Best-effort como la auditoría de `checkJoin`: si la escritura falla
+ * (ej: columnas aún no aplicadas por no re-pegar el SQL), se registra y
+ * el heartbeat igual responde éxito; la presencia degrada al cálculo previo.
+ */
+export async function touchTokenPresence(
+  env: YggEnvSafe,
+  accessToken: string,
+  status: string,
+  seenIso: string,
+): Promise<void> {
+  const admin = adminClient(env);
+  const { error } = await admin
+    .from("ygg_tokens")
+    .update({ last_seen_at: seenIso, last_status: status })
+    .eq("access_token", accessToken.replace(/-/g, ""));
+  if (error) {
+    console.error("touchTokenPresence: no se pudo guardar el heartbeat:", error.message);
+  }
+}
+
+/**
+ * Presencia de los amigos de un usuario (ver ADR-Y13 y ADR-Y14).
+ * - `online`: en tiempo real si el amigo manda heartbeats (último aviso
+ *   dentro de `HEARTBEAT_ONLINE_WINDOW_MS` o actividad en un servidor hace
+ *   poco); sin heartbeats, como antes: `true` si le queda un token vivo.
+ * - `lastSeen`: actividad más reciente entre el último heartbeat
+ *   (`ygg_tokens.last_seen_at`), la emisión del token (`issued_at`) y los
+ *   joins (`ygg_joins.created_at/verified_at`); `0` si no hay registro.
+ * Solo lee con `service_role`, igual que el resto de este archivo, y nunca
+ * expone filas crudas.
+ */
+export async function fetchFriendsPresence(env: YggEnvSafe, userId: string): Promise<FriendPresence[]> {
+  const graph = await fetchFriendGraph(env, userId);
+  if (graph.friends.length === 0) return [];
+  const admin = adminClient(env);
+  const uuids = [...new Set(graph.friends.map((f) => hyphenateUuid(f.id)))];
+
+  // Dueño (`user_id`) de cada amigo para buscar sus tokens vivos.
+  const ownerByUuid = new Map<string, string>();
+  const { data: profs } = await admin.from("profiles").select("user_id, mc_uuid").in("mc_uuid", uuids);
+  for (const p of (profs ?? []) as Array<{ user_id?: unknown; mc_uuid?: unknown }>) {
+    if (typeof p.user_id === "string" && typeof p.mc_uuid === "string") {
+      ownerByUuid.set(p.mc_uuid.toLowerCase(), p.user_id);
+    }
+  }
+
+  // Emisión más reciente por amigo entre sus tokens vivos.
+  const issuedByUser = new Map<string, number>();
+  const friendUserIds = [...new Set(ownerByUuid.values())];
+  if (friendUserIds.length > 0) {
+    const { data: toks } = await admin
+      .from("ygg_tokens")
+      .select("user_id, issued_at")
+      .in("user_id", friendUserIds)
+      .eq("revoked", false)
+      .gt("expires_at", new Date().toISOString());
+    for (const t of (toks ?? []) as Array<{ user_id?: unknown; issued_at?: unknown }>) {
+      if (typeof t.user_id !== "string" || typeof t.issued_at !== "string") continue;
+      const ms = Date.parse(t.issued_at);
+      if (Number.isNaN(ms)) continue;
+      if (ms > (issuedByUser.get(t.user_id) ?? 0)) issuedByUser.set(t.user_id, ms);
+    }
+  }
+
+  // Último heartbeat por amigo entre sus tokens vivos (tiempo real).
+  // Si las columnas aún no existen (SQL sin re-pegar), la consulta falla y
+  // se degrada al cálculo previo sin romper la respuesta.
+  const heartbeatByUser = new Map<string, number>();
+  if (friendUserIds.length > 0) {
+    const { data: beats, error: beatsError } = await admin
+      .from("ygg_tokens")
+      .select("user_id, last_seen_at")
+      .in("user_id", friendUserIds)
+      .eq("revoked", false)
+      .gt("expires_at", new Date().toISOString());
+    if (beatsError) {
+      console.error(
+        "fetchFriendsPresence: sin columnas de heartbeat, presencia sin tiempo real:",
+        beatsError.message,
+      );
+    } else {
+      for (const t of (beats ?? []) as Array<{ user_id?: unknown; last_seen_at?: unknown }>) {
+        if (typeof t.user_id !== "string" || typeof t.last_seen_at !== "string") continue;
+        const ms = Date.parse(t.last_seen_at);
+        if (Number.isNaN(ms)) continue;
+        if (ms > (heartbeatByUser.get(t.user_id) ?? 0)) heartbeatByUser.set(t.user_id, ms);
+      }
+    }
+  }
+
+  // Última vez visto en un servidor (joins anunciados y/o verificados).
+  const seenByUuid = new Map<string, number>();
+  const { data: joins } = await admin
+    .from("ygg_joins")
+    .select("profile_uuid, created_at, verified_at")
+    .in("profile_uuid", uuids);
+  for (const j of (joins ?? []) as Array<{
+    profile_uuid?: unknown;
+    created_at?: unknown;
+    verified_at?: unknown;
+  }>) {
+    if (typeof j.profile_uuid !== "string") continue;
+    let best = 0;
+    for (const raw of [j.created_at, j.verified_at]) {
+      if (typeof raw !== "string") continue;
+      const ms = Date.parse(raw);
+      if (!Number.isNaN(ms) && ms > best) best = ms;
+    }
+    if (best > 0) {
+      const key = j.profile_uuid.toLowerCase();
+      if (best > (seenByUuid.get(key) ?? 0)) seenByUuid.set(key, best);
+    }
+  }
+
+  const now = Date.now();
+  return graph.friends.map((f) => {
+    const key = hyphenateUuid(f.id).toLowerCase();
+    const owner = ownerByUuid.get(key);
+    const tokenMs = owner ? (issuedByUser.get(owner) ?? 0) : 0;
+    const beatMs = owner ? (heartbeatByUser.get(owner) ?? 0) : 0;
+    const joinMs = seenByUuid.get(key) ?? 0;
+    const lastSeen = Math.max(beatMs, tokenMs, joinMs);
+    // En línea si la última actividad es reciente; sin heartbeats del amigo
+    // se conserva la regla previa (token vivo) para no apagar a clientes
+    // que aún no avisan. Con heartbeats viejos, el amigo se apaga aunque el
+    // token siga vivo: eso es el tiempo real que faltaba (ADR-Y14).
+    const fresh = lastSeen > 0 && now - lastSeen <= HEARTBEAT_ONLINE_WINDOW_MS;
+    const legacy = beatMs === 0 && tokenMs > 0;
+    return { id: f.id, online: fresh || legacy, lastSeen };
+  });
 }

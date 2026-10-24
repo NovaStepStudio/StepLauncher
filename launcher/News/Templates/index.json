@@ -1,0 +1,14 @@
+{
+  "latest": "X.Y.Z",
+  "content": [
+    {
+      "version": "X.Y.Z",
+      "path": "./StepLauncher-X.Y.Z/news.json",
+      "title": "StepLauncher X.Y.Z — tipo de actualización",
+      "date": "AAAA-MM-DD",
+      "type": "major",
+      "changelog": "./StepLauncher-X.Y.Z/StepLauncher-X.Y.Z.md",
+      "banner": "./StepLauncher-X.Y.Z/Banner.png"
+    }
+  ]
+}

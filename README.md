@@ -41,6 +41,7 @@ Impulsado por **Wails v3** + **Go** + **Vue 3** &nbsp;·&nbsp; <img src="launche
 | [`launcher/`](launcher/) | App de escritorio (Wails v3 + Go + Vue 3): descargas, lanzamiento, modloaders, instancias, cuentas, música, personalización | [`launcher/README.md`](launcher/README.md) · [`launcher/AGENTS.md`](launcher/AGENTS.md) |
 | [`website/`](website/) | Web pública e informativa (Vue 3 + TS + Vite, despliegue en Cloudflare Pages): presentación, descargas, changelog y comunidad | [`website/AGENTS.md`](website/AGENTS.md) |
 | [`api/`](api/) | Backend/API (Cloudflare Workers + Hono + Supabase): cuentas del jugador, versionado `/vN`, docs y SQL versionados | [`api/README.md`](api/README.md) · [`api/AGENTS.md`](api/AGENTS.md) |
+| [`yggdrasil/`](yggdrasil/) | Servidor Yggdrasil propio (Cloudflare Workers + Hono + Supabase): la cuenta de StepLauncher en servidores Minecraft Java `online-mode` vía authlib-injector | [`yggdrasil/README.md`](yggdrasil/README.md) · [`yggdrasil/AGENTS.md`](yggdrasil/AGENTS.md) |
 | [`.github/`](.github/) | CI, releases, plantillas de issues/PR y configuración del repositorio | — |
 
 
@@ -78,6 +79,12 @@ Impulsado por **Wails v3** + **Go** + **Vue 3** &nbsp;·&nbsp; <img src="launche
 - Documentación obligatoria en `docs/` y SQL versionado en `db/v1/` (`install.sql` + `verify.sql`).
 - Detalle completo en [`api/README.md`](api/README.md) y reglas IA en [`api/AGENTS.md`](api/AGENTS.md).
 
+### 🎮 `yggdrasil/` — servidor Yggdrasil
+- Servidor de sesión "Mojang propio" para Minecraft Java: la cuenta de StepLauncher entra a servidores `online-mode` con authlib-injector.
+- Autenticación (`authserver`), sesiones de juego (`sessionserver`), perfiles y texturas (skins/capas) firmadas con RSA propia.
+- Reutiliza la base de usuarios de `api/` (Supabase Auth + `profiles`) sin tocarla; tokens Yggdrasil propios, aquí no se registran cuentas.
+- Detalle completo en [`yggdrasil/README.md`](yggdrasil/README.md) y reglas IA en [`yggdrasil/AGENTS.md`](yggdrasil/AGENTS.md).
+
 ## 🎨 Branding
 
 El banner y los iconos oficiales los diseñó **♦ シ 𝑅𝑒𝑒𝑑𝑢𝑟𝑜𝑠** — [portafolio](https://www.behance.net/gallery/242802323/Experience-My-Portfolio-D) · [perfil de Behance](https://www.behance.net/reedurosxd).
@@ -111,6 +118,14 @@ StepLauncher/
 │   ├── wrangler.jsonc / package.json / tsconfig.json
 │   ├── AGENTS.md        # reglas IA de la api
 │   └── README.md        # detalle completo de la api
+├── yggdrasil/           # ← servidor Yggdrasil (su propio package.json, wrangler, db, docs)
+│   ├── src/             # index, env, lib (crypto, ygg, textures, store), middleware, routes, schemas, types
+│   ├── docs/            # base-yggdrasil, integración, uso-launcher, servidores, contrato, decisiones
+│   ├── db/              # SQL propio (ygg_tokens, ygg_joins, ygg_textures)
+│   ├── scripts/         # generar-claves.js (par RSA para firmar texturas)
+│   ├── wrangler.jsonc / package.json / tsconfig.json
+│   ├── AGENTS.md        # reglas IA de yggdrasil
+│   └── README.md        # detalle completo de yggdrasil
 ├── .github/             # workflows, plantillas, releases
 ├── branding/            # banner e iconos oficiales (ver 🎨 Branding)
 ├── AGENTS.md            # ← este archivo: enrutador del monorepo para IAs
@@ -147,6 +162,16 @@ cd api
 bun install                       # bun obligatorio, prohibido npm
 copy .dev.vars.example .dev.vars  # rellenar variables locales (nunca commitear secretos)
 bun run dev                       # wrangler dev (probar / y /v1/health)
+bun run typecheck                 # tsc --noEmit (verificación obligatoria antes de cada PR)
+```
+
+**Yggdrasil (servidor de sesión):**
+```powershell
+cd yggdrasil
+bun install                       # bun obligatorio, prohibido npm
+copy .dev.vars.example .dev.vars  # rellenar variables locales (nunca commitear secretos)
+bun run gen:claves                # par RSA para firmar texturas (en .keys/, gitignored)
+bun run dev                       # wrangler dev (probar / y /authserver/authenticate)
 bun run typecheck                 # tsc --noEmit (verificación obligatoria antes de cada PR)
 ```
 

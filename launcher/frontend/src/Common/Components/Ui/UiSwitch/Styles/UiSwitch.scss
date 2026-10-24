@@ -1,0 +1,49 @@
+// Estilos del interruptor de la librería Ui. Sin bordes.
+.ui-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.ui-switch-track {
+  width: 2.4rem;
+  height: 1.35rem;
+  display: flex;
+  align-items: center;
+  padding: 0.18rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  .ui-switch[aria-checked='true'] & {
+    background: var(--color-primary);
+  }
+}
+
+.ui-switch-knob {
+  width: 0.99rem;
+  height: 0.99rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition: transform var(--ui-duration-fast) var(--ui-ease);
+
+  .ui-switch[aria-checked='true'] & {
+    background: var(--color-primary-contrast);
+    transform: translateX(1.05rem);
+  }
+}
+
+.ui-switch-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+}

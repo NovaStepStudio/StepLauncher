@@ -62,7 +62,18 @@ export const presenceUpdateSchema = z
   })
   .strict();
 
-export type PresenceUpdateInput = z.infer<typeof presenceUpdateSchema>;
+/** Interruptores del juego (Realms/Amigos en Minecraft). Todo opcional, pero al menos un campo. */
+export const featuresUpdateSchema = z
+  .object({
+    mcRealmsEnabled: z.boolean().optional(),
+    mcFriendsEnabled: z.boolean().optional(),
+    // IP:PUERTO del servidor propio ("host" o "host:puerto"); "" la borra.
+    mcServerAddress: z.string().trim().max(64).optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: "Nada que actualizar." });
+
+export type FeaturesUpdateInput = z.infer<typeof featuresUpdateSchema>;
 
 /** Cambio de email: la confirmación viaja al correo NUEVO (ver docs). */
 export const emailChangeSchema = z

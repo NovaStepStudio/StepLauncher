@@ -4,6 +4,7 @@ import DownloadIndex from './Download/Index.vue';
 import AboutIndex from './About/Index.vue';
 import FaqIndex from './Faq/Index.vue';
 import ChangelogIndex from './Changelog/Index.vue';
+import DocsIndex from './Docs/Index.vue';
 import BrandingIndex from './Branding/Index.vue';
 import CreditsIndex from './Credits/Index.vue';
 import PrivacyIndex from './Privacy/Index.vue';
@@ -13,6 +14,7 @@ import AuthCallbackIndex from './Auth/Callback/Index.vue';
 import DashboardIndex from './Auth/Dashboard/Index.vue';
 import CuentaIndex from './Community/Index.vue';
 import { useAuth } from './Auth/Composables/useAuth';
+import { DOCS } from './Docs/docs';
 import { applySeo, DEFAULT_IMAGE, SITE_URL, type SeoData } from '@/Common/Composables/useSeo';
 
 declare module 'vue-router' {
@@ -69,7 +71,7 @@ const SEO_PRIVACY: SeoData = {
 };
 const SEO_CREDITS: SeoData = {
     title: 'Créditos a Terceros - StepLauncher',
-    description: 'Tipografías, librerías y herramientas open source que hacen posible StepLauncher: Inter, Fredoka, Lexend, Vue, Wails3 y más.',
+    description: 'Tipografías, librerías, herramientas open source y arte de la comunidad que hacen posible StepLauncher: Inter, Fredoka, Lexend, Vue, Wails3 y más.',
     image: DEFAULT_IMAGE,
     url: `${SITE_URL}/credits`,
 };
@@ -121,6 +123,12 @@ const SEO_COMMUNITY: SeoData = {
     url: `${SITE_URL}/community/account`,
     robots: 'noindex, nofollow',
 };
+const SEO_DOCS: SeoData = {
+    title: 'Documentación - StepLauncher',
+    description: 'Guías detalladas de StepLauncher: por dentro, instalación, instancias, descargas, lanzamiento, Java, mods, ajustes, cuentas Yggdrasil, Minecraft y solución de problemas.',
+    image: DEFAULT_IMAGE,
+    url: `${SITE_URL}/docs`,
+};
 
 // Sufijos del panel según ?tab= para que la pestaña coincida con el título.
 const PANEL_TITLES: Record<string, string> = {
@@ -159,6 +167,18 @@ function seoForRoute(to: RouteLocationNormalized): SeoData {
             robots: 'noindex, nofollow',
         };
     }
+    if (to.name === 'docs' || to.name === 'docs-slug') {
+        const raw = to.params.slug;
+        const slug = (Array.isArray(raw) ? (raw[0] ?? '') : (raw ?? '')).trim();
+        const doc = DOCS.find((d) => d.slug === slug);
+        if (!doc) return SEO_DOCS;
+        return {
+            ...SEO_DOCS,
+            title: `${doc.titulo} - Docs StepLauncher`,
+            description: doc.descripcion,
+            url: `${SITE_URL}/docs/${doc.slug}`,
+        };
+    }
     return to.meta.seo ?? SEO_HOME;
 }
 
@@ -170,6 +190,8 @@ const Router = createRouter({
         { path: '/about', name: 'about', component: AboutIndex, meta: { seo: SEO_ABOUT } },
         { path: '/faq', name: 'faq', component: FaqIndex, meta: { seo: SEO_FAQ } },
         { path: '/changelog', name: 'changelog', component: ChangelogIndex, meta: { seo: SEO_CHANGELOG } },
+        { path: '/docs', name: 'docs', component: DocsIndex, meta: { seo: SEO_DOCS } },
+        { path: '/docs/:slug', name: 'docs-slug', component: DocsIndex, meta: { seo: SEO_DOCS } },
         { path: '/branding', name: 'branding', component: BrandingIndex, meta: { seo: SEO_BRANDING } },
         { path: '/credits', name: 'credits', component: CreditsIndex, meta: { seo: SEO_CREDITS } },
         { path: '/privacy', name: 'privacy', component: PrivacyIndex, meta: { seo: SEO_PRIVACY } },
@@ -188,7 +210,10 @@ const Router = createRouter({
             },
         },
     ],
-    scrollBehavior() {
+    scrollBehavior(to) {
+        // Los anchors de Docs (/docs/<slug>#<seccion>) son compartibles:
+        // si hay hash se baja al bloque, si no, arriba del todo.
+        if (to.hash) return { el: to.hash };
         return { top: 0 };
     },
 });

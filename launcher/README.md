@@ -50,14 +50,14 @@ Impulsado por **Wails v3** + **Go** + **Vue 3** &nbsp;·&nbsp; <img src="fronten
 
 ## 📖 Sobre
 
-**StepLauncher** es un launcher de **Minecraft: Java Edition** no premium, desarrollado por **NovaStepStudio** y construido sobre **Wails v3** (Go + WebView2) con un frontend en **Vue 3 + TypeScript** altamente personalizable. Integra descargas, lanzamiento, modloaders, cuentas, historial, actualizaciones y biblioteca musical en una sola aplicación nativa y ligera para Windows, Linux y macOS.
+**StepLauncher** es un launcher de **Minecraft: Java Edition** no premium, desarrollado por **NovaStepStudio** y construido sobre **Wails v3** (Go + WebView2) con un frontend en **Vue 3 + TypeScript** altamente personalizable. Integra descargas, lanzamiento, modloaders, cuentas, historial y actualizaciones en una sola aplicación nativa y ligera para Windows, Linux y macOS.
 
-Beta actual: **2.5.0-beta** — ver [`Changelogs/Beta/StepLauncher-2.5.0/`](Changelogs/Beta/StepLauncher-2.5.0/). Historial completo en [`Changelogs/`](Changelogs/).
+Beta actual: **2.5.0-beta**. Historial completo en [`News/`](News/): un changelog en Markdown por versión.
 
 ## ✨ Funcionalidades
 
 ### 🎮 Juego
-- **Descarga de versiones** concurrente (1–16 hilos) con pausa, reanudación, límite de velocidad, reintentos y verificación **SHA1**.
+- **Descarga de versiones** concurrente (1–8 hilos) con pausa, reanudación por rangos, límite de velocidad, reintentos y verificación **SHA1**.
 - **Lanzamiento** con detección de Java (auto/sistema/oficial/custom), classpath/natives, argumentos JVM/juego y streaming de logs en tiempo real.
 - **Modloaders** Fabric, Quilt, LegacyFabric, Forge y NeoForge con resolución Maven y detección del instalado.
 - **Instancias** con versión propia, configuración, verificación y clonación; descargas compartidas en `shared`.
@@ -70,41 +70,16 @@ Beta actual: **2.5.0-beta** — ver [`Changelogs/Beta/StepLauncher-2.5.0/`](Chan
 - **Fondos** imagen, vídeo y dinámicos; galería con dedup por URL.
 - **Fuentes** con slots (títulos/UI), **colores** tematizables y **UI** con zoom 50%–200%, blur y sombras.
 
-## 🎵 Panel de música
+## 🎵 Música de fondo
 
-El panel de música es una **biblioteca local real**, no un reproductor de fondo limitado. Escanea tu carpeta de música (mp3/wav/ogg/m4a/flac, hasta 2000 pistas) y crea un índice persistente `cache/music/index_v2.gob.gz` (~1 MB para 5000 pistas) con escaneo incremental.
-
-**Estructura del panel:**
-- **Inicio** — resumen con carátula en alta resolución, paleta extraída de la cover y estadísticas (pistas, listas, cola).
-- **Música** — lista paginada (20/50/100) con búsqueda, carátulas y paginación.
-- **Biblioteca** — playlists con grid 2×2 de carátulas, edición y `TrackSelector` visual para añadir pistas sin escribir rutas.
-- **Ahora suena** — carátula enorme, progreso y cola lateral paginada.
-- **Cola de Reproducción** — lista numerada con reorden y limpieza.
-
-**Reproductor (`PlayerBar`):** `HTMLAudioElement` con `Blob URLs` (LRU 6), 7 controles (prev/prev-prev/-10s/play-pause/+10s/next/next-next), modos aleatorio/bucle y volumen con popup que ya no colisiona con la lista. Widget dual **Fondo/Biblioteca** con mini cola.
-
-<div align="center">
-
-| Inicio | Explorar |
-|---|---|
-| ![Inicio música](resources/HomeMusicPanel.png) | ![Explorar música](resources/ExploreMusicPanel.png) |
-
-| Biblioteca | Ahora suena |
-|---|---|
-| ![Biblioteca](resources/LibrarySectionMusicPanel.png) | ![Ahora suena](resources/NowPlayingMusicPanel.png) |
-
-| Ahora suena (variante) | Cola de reproducción |
-|---|---|
-| ![Eva3 Ahora suena](resources/Eva3MusicPanelNowPlaying.png) | ![Cola](resources/ListReproductionMusicPanel.png) |
-
-</div>
+El launcher reproduce **una pista en bucle** mientras el menú está abierto, con entrada progresiva (fade-in) al terminar el arranque. No hay biblioteca, ni carátulas, ni cola: la pista se elige desde **Ajustes → General → Música de fondo** (activar, elegir archivo y volumen 0–50 %) y el archivo se copia a `cache/audio/`.
 
 ## 🧱 Stack tecnológico
 
 | Capa | Tecnología |
 |------|------------|
 | Backend | Go 1.26.4, Wails v3.0.0-beta.9 (9 servicios en `internal/Services/`) |
-| Motor | `internal/Handlers/Engine` + `internal/Core` + `internal/Music` (`index_v2`) |
+| Motor | `internal/Handlers/Engine` + `internal/Core` |
 | Frontend | Vue 3.5, TypeScript, Vite 8, SCSS |
 | Gestión | bun + `vue-tsc` |
 
@@ -226,6 +201,7 @@ StepLauncher/
 │           ├── Versions/
 │           │   └── Styles/
 │           └── Welcome/
+│               ├── Components/
 │               └── Styles/
 ├── internal/
 │   ├── Config/

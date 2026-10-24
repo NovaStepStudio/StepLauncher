@@ -1,0 +1,149 @@
+// Estilos de la pantalla de bienvenida.
+// El velo NO tapa el launcher: es una superficie plana muy al trasluz, y el
+// panel también. Así el rail lateral, la tarjeta de cuenta y la barra de
+// lanzamiento se ven detrás mientras el usuario personaliza (sin maqueta ni
+// vista previa aparte). Sin blur y sin degradados: solo color plano con alfa.
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  // El panel va CENTRADO en la ventana, en horizontal y en vertical.
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  color: var(--color-text);
+  // Velo plano muy suave: atenúa el menú sin esconderlo.
+  background: color-mix(in srgb, var(--color-background) 45%, transparent);
+  animation: var(--sl-anim-overlay);
+}
+
+// Panel: centrado en la ventana y con la altura que pide su contenido (si
+// el paso es más alto que la ventana, el cuerpo hace scroll). El launcher
+// detrás sigue viéndose alrededor, así que la vista previa en directo se
+// mantiene.
+.welcome-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(38rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-xl);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: var(--ui-shadow-lg);
+  transition: opacity var(--ui-duration-normal) var(--ui-ease);
+
+  // Salida: la clase `is-leaving` va en el propio panel (la pone la lógica al
+  // terminar), así que el selector es el suyo. Antes pedía `.welcome` con
+  // esa clase y el fundido no se aplicaba nunca: la pantalla esperaba los
+  // 320 ms del temporizador y desaparecía de golpe.
+  &.is-leaving {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// ── Cabecera ──
+.welcome-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 0.9rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+// Marca: cuadrado plano con el acento; late suave al montar.
+.welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  animation: sl-pop-in var(--ui-duration-normal) var(--ui-ease) backwards;
+}
+
+.welcome-brand {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.welcome-overline {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.welcome-appname {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: var(--sl-display-shadow, none);
+}
+
+// Contador "Paso X de Y": a la derecha, con cifras tabulares.
+.welcome-counter {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--color-text-faint);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// ── Cuerpo ──
+.welcome-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+// Etapa del paso: el contenedor remonte con cada paso, así que la entrada
+// escalonada de sus hijos corre siempre (sin depender del observador).
+.welcome-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+// ── Pie ──
+.welcome-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: color-mix(in srgb, var(--color-surface-2) 70%, transparent);
+}
+
+.welcome-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+// Ventanas estrechas: el panel se va a lo ancho completo (el launcher detrás
+// se ve menos, pero el recorrido sigue siendo usable).
+@media (max-width: 56rem) {
+  .welcome {
+    padding: 1rem;
+  }
+
+  .welcome-panel {
+    width: 100%;
+  }
+}

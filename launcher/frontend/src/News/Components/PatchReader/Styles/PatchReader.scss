@@ -1,0 +1,231 @@
+// Estilos del lector de notas (pantalla completa de lectura).
+// El cromo compartido (barra, insignias) vive en el parcial del dominio; aquí
+// están la pantalla, la página y la tipografía del documento Markdown.
+// Superficies planas, sin gradientes.
+@use '../../../Styles/chrome';
+
+.patch-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sl-modal-bg);
+  color: var(--color-text);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+.patch-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.patch-page {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.4rem 4rem;
+  animation: var(--sl-anim-section);
+  *{
+    margin: 0.25rem auto;
+    max-width: 100%;
+  }
+}
+
+// Banner de la versión al abrir las notas.
+.patch-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 1.4rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+}
+
+// ---------------------------------------------------------------------------
+// Tipografía del documento
+// ---------------------------------------------------------------------------
+
+.news-md {
+  font-size: 0.9rem;
+  line-height: 1.68;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+
+  // Título del documento (h1): solo aparece en las notas de parche de
+  // Mojang, que son HTML; el changelog Markdown no lo trae (lo pinta la barra).
+  :deep(h1) {
+    margin: 0 0 1rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  // Grupo temático (## del Markdown).
+  :deep(h2) {
+    margin: 2.2rem 0 0.9rem;
+    padding-top: 1.1rem;
+    border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  // Cambio o corrección (### del Markdown).
+  :deep(h3) {
+    margin: 1.7rem 0 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-accent);
+  }
+
+  // Apartado del cambio (#### del Markdown): etiqueta discreta.
+  :deep(h4) {
+    margin: 1.2rem 0 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  // Subapartado (#####): en negrita, del color del texto.
+  :deep(h5) {
+    margin: 0.9rem 0 0.3rem;
+    font-family: var(--font-display);
+    font-size: 0.93rem;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  // Sub-subapartado (######).
+  :deep(h6) {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+
+  :deep(p) {
+    margin: 0 0 0.65rem;
+  }
+
+  :deep(ul),
+  :deep(ol) {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  :deep(li) {
+    margin-bottom: 0.3rem;
+  }
+
+  :deep(li)::marker {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  // Tablas convertidas en filas clave-valor (sin rejilla).
+  :deep(.md-rows) {
+    margin: 0 0 0.8rem;
+    padding-left: 0;
+    list-style: none;
+    border-left: 2px solid var(--color-border);
+  }
+
+  :deep(.md-rows li) {
+    margin: 0;
+    padding: 0.2rem 0 0.2rem 0.7rem;
+  }
+
+  :deep(.md-row-key) {
+    font-weight: 800;
+  }
+
+  :deep(.md-row-value) {
+    color: var(--color-text-muted);
+  }
+
+  :deep(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0.8rem 0;
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    border-radius: var(--ui-radius-sm);
+  }
+
+  :deep(pre) {
+    margin: 0 0 0.8rem;
+    padding: 0.75rem 0.9rem;
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    border-radius: var(--ui-radius-sm);
+    background: color-mix(in srgb, var(--sl-panel-bg) 55%, black);
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.55;
+  }
+
+  :deep(blockquote) {
+    margin: 0 0 0.8rem;
+    padding: 0.55rem 0.9rem;
+    border-left: 3px solid var(--color-accent);
+    background: color-mix(in srgb, var(--sl-panel-bg) 70%, black);
+    color: var(--color-text-muted);
+  }
+
+  :deep(hr) {
+    margin: 1.6rem 0;
+    border: none;
+    border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  }
+
+  :deep(strong) {
+    font-weight: 800;
+  }
+
+  :deep(em) {
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  :deep(del) {
+    color: var(--color-text-muted);
+  }
+
+  :deep(code) {
+    padding: 0.05rem 0.32rem;
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    border-radius: var(--ui-radius-xs);
+    background: color-mix(in srgb, var(--sl-panel-bg) 55%, black);
+    font-size: 0.82em;
+  }
+
+  :deep(pre code) {
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: inherit;
+  }
+
+  :deep(a) {
+    color: var(--color-accent);
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+
+    &:hover {
+      border-bottom-color: var(--color-accent);
+    }
+  }
+}

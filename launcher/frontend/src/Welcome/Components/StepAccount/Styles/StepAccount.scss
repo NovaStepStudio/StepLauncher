@@ -1,0 +1,194 @@
+// Paso de Crear una cuenta: tres tarjetas de clase (radio), el acceso al
+// alta oficial en la web y el formulario de alta reutilizado del panel de
+// cuentas. Todo plano, con el acento marcando lo recomendado.
+.step-account {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+// Ya hay cuenta: caja plana con un check en acento.
+.step-account-done {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.75rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.step-account-done-mark {
+  display: grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.step-account-done-title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.step-account-done-text {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+
+  strong {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}
+
+// ── Tarjetas de clase ──
+.step-account-kinds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.step-account-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.75rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * (3 + var(--index, 0)));
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+  }
+
+  // Elegida: borde en acento y un fondo con su velo suave.
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+.step-account-kind-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  .step-account-kind.is-active & {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
+.step-account-kind-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.step-account-kind-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+
+  strong {
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
+
+// Chapa "Recomendado": solo va con acento (es texto plano, no un degradado).
+.step-account-flag {
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.step-account-kind-desc {
+  color: var(--color-text-faint);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+// ── Acceso a la web ──
+.step-account-web {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  > svg {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}
+
+.step-account-web-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+  flex: 1 1 auto;
+
+  strong {
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+}
+
+.step-account-web-url {
+  overflow: hidden;
+  color: var(--color-text-faint);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ── Formulario ──
+.step-account-form {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}

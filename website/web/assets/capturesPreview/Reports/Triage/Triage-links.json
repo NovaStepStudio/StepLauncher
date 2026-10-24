@@ -1,0 +1,14 @@
+{
+    "laboratorio": "Triage — Recorded Future",
+    "nota": "Análisis estático del instalador de Windows. Para sumar otro análisis con el tiempo, copiá un bloque de \"analisis\" con su PNG en esta misma carpeta.",
+    "analisis": [
+        {
+            "fecha": "26-09-2026",
+            "archivo": "steplauncher-v2.5.0-windows-amd64.exe",
+            "veredicto": "Sin comportamiento malicioso: la única observación es la falta de firma Authenticode (Unsigned PE).",
+            "puntaje": "3/10",
+            "reporte": "https://tria.ge/260926-st1wfseh35/static1",
+            "captura": "Triage-StepLauncher-Analize.png"
+        }
+    ]
+}

@@ -1,0 +1,109 @@
+// Estilos de la intro del bootstrap: logo arriba y fila de letras abajo.
+// Todo en flujo normal, sin posicionamientos: el escenario del padre
+// (Bootstrap.scss) centra el bloque completo.
+// Las celdas van limpias (sin bordes ni fondos): solo las letras.
+// Cada tira baja girando suave (efecto casino) hasta aterrizar en la letra
+// final de STEPLAUNCHER; al completar, todo se ilumina y el logo sale
+// agrandándose hasta su punto.
+.bootstrap-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  pointer-events: none;
+}
+
+// Logo de Step: reserva su hueco desde el inicio (las letras no se mueven).
+// Arranca pequeño e invisible y crece hasta su punto al completar el nombre.
+.bootstrap-emblem {
+  position: absolute;
+  inset: 50% 50%;
+  transform: translate(-50%,-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 900ms var(--ui-ease),
+    transform 900ms var(--ui-ease);
+  pointer-events: none;
+}
+
+// Al completar el nombre el logo aparece sobre el texto.
+.bootstrap-intro.is-complete .bootstrap-emblem {
+  opacity: .5;
+  transform: scale(1.5);
+}
+
+// Imagen del logo (la S de Step, con su proporción original).
+.bootstrap-emblem-img {
+  width: auto;
+  height: 4.5rem;
+  object-fit: contain;
+}
+
+// Fila de letras con fundido lateral: transparente en los extremos.
+.bootstrap-word-row {
+  display: flex;
+  gap: 0.35rem;
+  align-items: stretch;
+  justify-content: center;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+// Bloque por letra: recorta la tira (solo se ve un glifo a la vez).
+.bootstrap-cell {
+  width: 3rem;
+  height: 76px;
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(to top,transparent, black 12%, black 88%, transparent);
+  mask-image: linear-gradient(to top,transparent, black 12%, black 88%, transparent);
+}
+
+// Tira vertical: baja con frenada suave hasta aterrizar.
+.bootstrap-reel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  will-change: transform;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Al aterrizar se fija sin transición (evita saltos si cambia el layout).
+.bootstrap-reel.is-landed {
+  transition: none;
+}
+
+// Glifo de la tira: una letra centrada por fila.
+.bootstrap-glyph {
+  display: flex;
+  height: 76px;
+  flex: 0 0 76px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: color 600ms var(--ui-ease);
+
+  // La letra final de cada tira queda en texto principal.
+  .bootstrap-reel.is-landed &:last-child {
+    color: var(--color-text);
+  }
+}
+
+// Nombre completo: todo se ilumina en texto brillante.
+.bootstrap-intro.is-complete .bootstrap-reel.is-landed .bootstrap-glyph:last-child {
+  color: var(--color-primary);
+  text-shadow: 0 0 22px rgba(232, 234, 240, 0.35);
+}

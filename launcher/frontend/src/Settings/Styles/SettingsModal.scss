@@ -1,0 +1,460 @@
+// Estilos del modal de configuración. Panel grande, sin bordes.
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(4, 6, 9, 0.6);
+  animation: var(--sl-anim-overlay);
+
+  // Desenfoque detrás del modal, solo si la zona elegida lo incluye.
+  // Solo la propiedad estándar: el minificador de producción (LightningCSS)
+  // trata `backdrop-filter` y `-webkit-backdrop-filter` como la misma
+  // propiedad y se queda con la última. Con el prefijo puesto detrás, el
+  // build se quedaba solo con `-webkit-backdrop-filter`, que Chromium (y el
+  // WebView2 de Windows) no entiende: el desenfoque no se aplicaba.
+  html[data-blur='on'][data-blur-target='modal'] &,
+  html[data-blur='on'][data-blur-target='both'] & {
+    backdrop-filter: blur(14px);
+  }
+}
+
+.settings-panel {
+  width: min(1200px, 100%);
+  height: min(700px, 100%);
+  display: flex;
+  flex-direction: column;
+  border: none;
+  border-radius: var(--ui-radius-xl);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-lg);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem 0.4rem;
+}
+
+.settings-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--sl-title-size, 1.05rem);
+  font-weight: 800;
+  text-shadow: var(--sl-display-shadow, none);
+}
+
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.4rem 1.1rem 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.settings-search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+
+  &::placeholder {
+    color: var(--color-text-faint);
+  }
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  // La columna del nav da cabida a la etiqueta más larga y su badge de estado.
+  grid-template-columns: 236px 1fr;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.5rem 0.75rem;
+  overflow-y: auto;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  // La etiqueta cede antes que el badge de estado (que siempre se ve entero).
+  > span:not(.ui-badge) {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.settings-nav-icon {
+  width: calc(18px * var(--sl-icon-scale));
+  height: calc(18px * var(--sl-icon-scale));
+  flex-shrink: 0;
+}
+
+.settings-content {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.6rem 0.4rem 1.1rem 1.25rem;
+  overflow-y: auto;
+  animation: var(--sl-anim-section);
+  // Scroll pegado al nav: la barra va a la izquierda del contenido.
+  direction: rtl;
+}
+
+.settings-content > * {
+  direction: ltr;
+}
+
+// Grupos: la entrada escalonada la anima UiMotion (ver --sl-anim-field).
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.settings-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-group-icon {
+  width: calc(18px * var(--sl-icon-scale));
+  height: calc(18px * var(--sl-icon-scale));
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.settings-group-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+
+  strong {
+    font-size: 0.88rem;
+  }
+
+  small {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+}
+
+.settings-group-chevron {
+  width: calc(16px * var(--sl-icon-scale));
+  height: calc(16px * var(--sl-icon-scale));
+  color: var(--color-text-faint);
+  transition: transform var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-collapsed {
+    transform: rotate(-90deg);
+  }
+}
+
+// Plegado animado sin medir alturas (filas de grid 1fr -> 0fr).
+.settings-group-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--ui-duration-normal) var(--ui-ease);
+
+  .is-collapsed > & {
+    grid-template-rows: 0fr;
+  }
+}
+
+.settings-group-fields {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.8rem 0 2.6rem;
+}
+
+.settings-field {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0.9rem;
+  }
+
+  // Los botones de acción van en una sola línea, no en bloques.
+  &:has(> .ui-button) {
+    display: inline-flex;
+    margin: 0 0.5rem 0.5rem 0;
+    vertical-align: top;
+  }
+}
+
+.settings-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+// Aviso informativo (texto sin valor): el tono peligro va en rojo.
+.settings-notice {
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+
+  &:last-child {
+    margin-bottom: 0.9rem;
+  }
+
+  &[data-tone='danger'] {
+    background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-danger);
+  }
+}
+
+.settings-notice-text {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-text);
+
+  .settings-notice[data-tone='danger'] & {
+    color: var(--color-danger);
+    font-weight: 600;
+  }
+}
+
+// Zona de peligro: filas compactas con etiqueta a la izquierda y botón a
+// la derecha, separadas por divs sutiles (nada de lista vertical suelta).
+.settings-danger {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.9rem;
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+
+.settings-danger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.45rem 0.6rem 0.45rem 0.8rem;
+
+  & + & {
+    border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  }
+
+  // "Todo" destaca con el tinte de peligro del tema.
+  &.is-total {
+    background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  }
+}
+
+.settings-danger-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.settings-file {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: flex-start;
+}
+
+.settings-file-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.settings-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.3rem 0.3rem 0.3rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+}
+
+.settings-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.settings-file-input {
+  display: none;
+}
+
+// Fila de un atajo: teclas actuales + restablecer, en una sola línea.
+.settings-shortcut-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+// Tecla del atajo (pastilla con relieve inferior, como un teclado).
+.settings-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6rem;
+  padding: 0.2rem 0.55rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+  border-bottom-width: calc(var(--sl-border-width) + 2px);
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  & + & {
+    margin-left: 0.25rem;
+  }
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.settings-list-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+
+  & > :first-child {
+    flex: 1;
+  }
+}
+
+.settings-empty {
+  margin: 2rem 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+// Sub-modal de tipografías (modal dentro del modal).
+.settings-suboverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(4, 6, 9, 0.6);
+
+  // Mismo criterio que en el overlay principal: solo la propiedad estándar
+  // (el prefijo -webkit- hacía que el build se quedara sin desenfoque).
+  html[data-blur='on'][data-blur-target='modal'] &,
+  html[data-blur='on'][data-blur-target='both'] & {
+    backdrop-filter: blur(14px);
+  }
+}
+
+.settings-subpanel {
+  width: min(760px, 100%);
+  max-height: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  border: none;
+  border-radius: var(--ui-radius-xl);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-lg);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+.settings-subheader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1.1rem 0.6rem;
+}
+
+// Título del sub-modal con su explicación corta.
+.settings-subhead-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.settings-subtitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--sl-title-size, 1rem);
+  font-weight: 800;
+  text-shadow: var(--sl-display-shadow, none);
+}
+
+.settings-subhint {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.settings-subbody {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.4rem 1.1rem 1.1rem;
+}

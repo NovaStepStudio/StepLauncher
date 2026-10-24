@@ -1,0 +1,171 @@
+// Estilos del formulario de perfiles: encabezado con icono, secciones con
+// título, rejilla de iconos, lista propia de versiones, filas con Examinar
+// y acciones. Superficies planas con los colores de personalización, sin
+// gradientes.
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow-y: auto;
+  min-height: 12rem;
+  max-height: 30rem;
+  padding-right: 0.2rem;
+}
+
+// Encabezado: icono grande + título.
+.profile-form-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profile-form-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.profile-form-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-form-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-form-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.profile-form-subtitle {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+// Sección con título pequeño.
+.profile-form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.profile-form-section-title {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+// Rejilla de iconos elegibles.
+.profile-form-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.profile-form-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 2px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--sl-panel-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+.profile-form-icon-image {
+  width: 1.9rem;
+  height: 1.9rem;
+  object-fit: contain;
+}
+
+.profile-form-icon-check {
+  position: absolute;
+  right: 0.1rem;
+  bottom: 0.1rem;
+  color: var(--color-text);
+}
+
+// Fila de campo con botón Examinar al lado.
+.profile-form-browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.profile-form-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+// Entrada de archivo oculta (la abre la casilla de imagen propia).
+.profile-form-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.profile-form-error {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.profile-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.1rem;
+}

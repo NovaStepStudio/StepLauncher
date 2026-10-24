@@ -1,0 +1,46 @@
+// Cabecera común de los pasos de la bienvenida.
+// El icono entra con un pop corto; el texto, con la entrada de campo del
+// sistema (tokens de movimiento, nada de keyframes nuevos aquí).
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.step-head-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  animation: sl-pop-in var(--ui-duration-normal) var(--ui-ease) backwards;
+}
+
+.step-head-text {
+  min-width: 0;
+}
+
+.step-head-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-shadow: var(--sl-display-shadow, none);
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 1);
+}
+
+.step-head-subtitle {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * 2);
+}

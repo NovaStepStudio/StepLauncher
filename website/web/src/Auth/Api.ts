@@ -49,8 +49,17 @@ export interface Profile {
     mcUuid: string | null;
     bannerUrl: string | null;
     isOnline: boolean;
+    mcRealmsEnabled: boolean;
+    mcFriendsEnabled: boolean;
+    mcServerAddress: string | null;
     createdAt: string | null;
     lastSessionAt: string | null;
+}
+
+export interface GameFeatures {
+    mcRealmsEnabled?: boolean;
+    mcFriendsEnabled?: boolean;
+    mcServerAddress?: string | null;
 }
 
 export interface FileUpload {
@@ -309,6 +318,10 @@ export function actualizarPrivacidad(token: string, input: Partial<Privacy>): Pr
 // Presencia: solo automático (al entrar/salir), nunca manual desde la UI.
 export function cambiarPresencia(token: string, isOnline: boolean): Promise<{ isOnline: boolean }> {
     return json('/v1/accounts/me/presence', 'PATCH', { isOnline }, token);
+}
+
+export function actualizarFunciones(token: string, input: GameFeatures): Promise<Profile> {
+    return json<Profile>('/v1/accounts/me/features', 'PATCH', input, token);
 }
 
 // --- Archivos: skins y capas (PNG, privados) -----------------------------------

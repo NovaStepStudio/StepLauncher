@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IconBox, IconPuzzle, IconMusic, IconPalette, IconKey, IconDownload } from '@tabler/icons-vue';
+import decoAventura from '../../../assets/decorations/adventure_characters.png';
 </script>
 
 <template>
@@ -56,6 +57,9 @@ import { IconBox, IconPuzzle, IconMusic, IconPalette, IconKey, IconDownload } fr
                     <small>Tu cuenta es tu identidad en el juego (nombre, UUID, skin y capa) y cualquier servidor puede aceptarla. También podés sumar externos.</small>
                 </div>
             </div>
+        </div>
+        <div class="Scene">
+            <img class="DecoCard" :src="decoAventura" alt="" aria-hidden="true" loading="lazy" decoding="async">
         </div>
     </div>
 </template>
@@ -149,6 +153,24 @@ import { IconBox, IconPuzzle, IconMusic, IconPalette, IconKey, IconDownload } fr
                     line-height: 1.5;
                 }
             }
+        }
+    }
+    // Escena del juego enmarcada con el borde del sistema:
+    // caja intencional, con sombra y sin blends ni flotación.
+    .Scene{
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        .DecoCard{
+            position: relative;
+            width: min(100%, 46rem);
+            height: auto;
+            border-radius: .5rem;
+            border: 1px solid #ffffff18;
+            filter: drop-shadow(0 0 1rem #000);
+            pointer-events: none;
+            user-select: none;
+            z-index: 5;
         }
     }
 }

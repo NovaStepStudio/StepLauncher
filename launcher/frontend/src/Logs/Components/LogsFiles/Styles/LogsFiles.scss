@@ -1,0 +1,86 @@
+// Lista de registros guardados (del juego o del launcher).
+// Cada fila: nombre del fichero y sus datos (versión, instancia, fecha y
+// tamaño). El registro que se está escribiendo se marca como "en vivo".
+.logs-files {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Fila del registro.
+.logs-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--sl-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    transform var(--ui-duration-fast) var(--ui-ease),
+    box-shadow var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+    transform: translateY(-1px);
+    box-shadow: var(--sl-shadow-md, 0 4px 10px rgba(0, 0, 0, 0.12));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+}
+
+.logs-file-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+// Marca del registro que se está escribiendo ahora mismo.
+.logs-file-live {
+  flex-shrink: 0;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+// Datos del registro (versión, instancia, fecha y tamaño).
+.logs-file-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+}

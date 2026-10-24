@@ -9,7 +9,7 @@ import { stripUuid } from "./crypto";
 /** Error Yggdrasil: `{ error, errorMessage, cause? }` con su HTTP. */
 export function yggError(
   c: Context<YggEnv>,
-  status: 400 | 401 | 403 | 404 | 429 | 500,
+  status: 400 | 401 | 403 | 404 | 429 | 500 | 501,
   error: string,
   errorMessage: string,
   cause?: string,
@@ -37,6 +37,18 @@ export function invalidCredentials(c: Context<YggEnv>) {
 /** 403 genérico de token inválido (no distingue expirado de revocado). */
 export function invalidToken(c: Context<YggEnv>) {
   return yggError(c, 403, "ForbiddenOperationException", "Invalid token.");
+}
+
+/** 401 genérico sin token (falta la cabecera o no es Bearer). */
+export function unauthorized(c: Context<YggEnv>) {
+  return yggError(c, 401, "UnauthorizedOperationException", "Falta un accessToken válido.");
+}
+
+/** Lee `Authorization: Bearer <token>`; null si falta o no es Bearer. */
+export function bearerToken(c: Context<YggEnv>): string | null {
+  const header = c.req.header("Authorization")?.trim() ?? "";
+  const token = /^Bearer\s+(.+)$/i.exec(header)?.[1]?.trim() ?? "";
+  return token ? token : null;
 }
 
 /** Usuario serializado (solo cuando `requestUser=true`). */

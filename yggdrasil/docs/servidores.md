@@ -63,9 +63,12 @@ y usar `online_mode=true`. Es cirugía manual: solo si no hay otra opción.
 
 ## Versiones soportadas
 
-- **1.7.2+**: vía authlib-injector (cubre login, sesión y skins legacy con su
-  polyfill local). Las skins pre-1.8 salen del polyfill o de
-  `GET /skins/MinecraftSkins/:usuario.png` de este servicio.
+- **1.7.2+**: vía authlib-injector (cubre login, sesión, skins, capas y
+  elytras). Las skins pre-1.8 salen del servidor
+  (`/skins/MinecraftSkins/:usuario.png`, `/MinecraftCloaks/:usuario.png`,
+  `?name=` para 1.5.2) o del polyfill local del injector.
+  La 1.16 y abajo exigen `skinDomains` solo-host y `?unsigned=` correcto:
+  ambos se cumplen desde la 0.2.0 (ver ADR-Y10).
 - **Menores a 1.7.2**: no usan Yggdrasil (login legacy) y el injector no las
   soporta; requieren parcheo manual clase por clase (ver la doc de Ely.by de
   instalación en versiones viejas). Fuera del alcance de este servicio.
@@ -78,3 +81,4 @@ y usar `online_mode=true`. Es cirugía manual: solo si no hay otra opción.
 | Entra pero todos en Steve | El jugador no tiene skin subida (ver `file_uploads`), o el servidor no usa injector (online contra Mojang) |
 | No puede chatear (1.19+) | `enforce-secure-profile=true`: ponerlo en `false` hasta tener certificados |
 | `Invalid session` al instante | El servidor no tiene el `-javaagent` o apunta a otra URL que el cliente |
+| `Server returned HTTP response code: 403` en `authlib-injector.log` (solo Java 8 / 1.16 y abajo) | El WAF de Cloudflare bloquea UAs de bot (`Java/1.8*`): el edge responde 403 antes de llegar al Worker. El launcher 2.5.1+ ya mitiga con `-Dhttp.agent=StepLauncher`; además conviene una excepción WAF/Bots en el dashboard para `Java/*` (ver Bug-3 de la 2.5.1 del launcher) |

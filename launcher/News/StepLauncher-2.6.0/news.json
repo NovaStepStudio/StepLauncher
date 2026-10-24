@@ -1,0 +1,8 @@
+{
+  "banner": "./Banner.png",
+  "body": "Reescribe el centro de noticias con un changelog en Markdown por versión, abre el buscador global (Ctrl+K), añade el buscador de Ajustes, atajos de teclado configurables, pantalla de bienvenida, desofuscación del cliente, informe de crash con causa real y panel de registros. 70 cambios y 6 correcciones verificadas.",
+  "changelog": "News/StepLauncher-2.6.0/StepLauncher-2.6.0.md",
+  "date": "2026-10-20",
+  "title": "StepLauncher 2.6.0 — Centro de noticias, buscadores, cuentas y skins",
+  "type": "major"
+}

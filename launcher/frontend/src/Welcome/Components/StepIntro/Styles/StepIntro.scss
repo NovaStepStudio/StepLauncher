@@ -1,0 +1,78 @@
+// Paso de Introducción rápida: cabecera + rejilla 2 x 2 de bloques.
+// Las tarjetas entran escalonadas (índice en la plantilla) con la animación
+// de campo del sistema.
+.step-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.step-intro-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.step-intro-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.85rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * (3 + var(--index, 0)));
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  // Al pasar el ratón sube apenas: da señal de que es una tarjeta viva.
+  &:hover {
+    background: var(--color-surface-3);
+  }
+}
+
+.step-intro-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  margin-bottom: 0.15rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.step-intro-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-shadow: var(--sl-display-shadow, none);
+}
+
+.step-intro-card-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+// Aviso de abajo: sin icono de color, solo el de información del sistema.
+.step-intro-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .step-intro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

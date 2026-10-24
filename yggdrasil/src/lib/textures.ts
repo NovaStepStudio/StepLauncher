@@ -19,6 +19,8 @@ export interface SignedTextures {
 interface StoredFile {
   bucket: string;
   path: string;
+  /** Modelo de brazos para skins (`slim` = Alex, ausente = clásico Steve). */
+  model?: "slim" | "classic";
 }
 
 /** Última skin y capa del usuario según el libro `file_uploads` de `api/`. */
@@ -42,7 +44,48 @@ export async function latestUploads(
     if (row.kind === "cape" && !out.cape) out.cape = { bucket: row.bucket, path: row.path };
     if (out.skin && out.cape) break;
   }
+  // Modelo slim (Alex): `api/` aún no lo guarda (ver ADR-Y07), pero si algún
+  // día añade columna `model`/`skin_model` se lee best-effort sin romper.
+  // Sin modelo se omite `metadata` (clásico por defecto, como hace Ely.by).
+  if (out.skin) {
+    const model = await fetchSkinModelBestEffort(env, userId, out.skin);
+    if (model) out.skin.model = model;
+  }
   return out;
+}
+
+/**
+ * Lee el modelo de skin (`slim`) si la base lo guarda en el futuro.
+ * Tolerante: si la columna no existe (42703) o falla, devuelve `undefined`
+ * y el llamador usa clásico. Nunca rompe la respuesta de texturas.
+ */
+async function fetchSkinModelBestEffort(
+  env: YggEnvSafe,
+  userId: string,
+  skin: StoredFile,
+): Promise<"slim" | undefined> {
+  const admin = adminClient(env);
+  // Intento 1: columna `model` en `file_uploads` (futura).
+  try {
+    const { data, error } = await admin
+      .from("file_uploads")
+      .select("model")
+      .eq("user_id", userId)
+      .eq("bucket", skin.bucket)
+      .eq("path", skin.path)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!error && data) {
+      const m = (data as { model?: unknown }).model;
+      if (typeof m === "string" && m.toLowerCase() === "slim") return "slim";
+    }
+  } catch {
+    // Sin columna o sin permiso: clásico por defecto.
+  }
+  // Intento 2: sufijo del path (`..._slim.png`, `...-slim.png`).
+  if (/_slim(?:\.[a-z0-9]+)?$/i.test(skin.path) || /\/slim\//i.test(skin.path)) return "slim";
+  return undefined;
 }
 
 /** Descarga un PNG del storage con `service_role` y verifica su firma mágica. */
@@ -130,7 +173,7 @@ export async function signedTexturesFor(
   const uploads = await latestUploads(env, opts.userId);
   if (!uploads.skin && !uploads.cape) return undefined;
 
-  const textures: Record<string, { url: string }> = {};
+  const textures: Record<string, { url: string; metadata?: { model: string } }> = {};
   const jobs: Array<{ kind: "skin" | "cape"; file: StoredFile }> = [];
   if (uploads.skin) jobs.push({ kind: "skin", file: uploads.skin });
   if (uploads.cape) jobs.push({ kind: "cape", file: uploads.cape });
@@ -140,8 +183,20 @@ export async function signedTexturesFor(
     if (!bytes) continue;
     const hash = await sha256Hex(bytes);
     await rememberTexture(env, hash, job.file, job.kind, opts.userId);
-    // Sin `metadata.model`: `api/` no guarda slim/classic (clásico por defecto).
-    textures[job.kind.toUpperCase()] = { url: `${opts.origin}/textures/${hash}` };
+    const url = `${opts.origin}/textures/${hash}`;
+    if (job.kind === "skin") {
+      // `metadata.model: slim` solo para Alex; clásico se omite (como Ely.by
+      // y Mojang: sin `metadata` = brazos clásicos). Ver ADR-Y10.
+      textures["SKIN"] =
+        job.file.model === "slim" ? { url, metadata: { model: "slim" } } : { url };
+    } else {
+      textures["CAPE"] = { url };
+      // La 1.9+ renderiza la elytra desde `ELYTRA`; si solo hay `CAPE` la
+      // elytra queda por defecto. Duplicar la URL (práctica común en
+      // Blessing Skin/Ely) hace que capa y elytra compartan textura sin
+      // romper a clientes que ignoran `ELYTRA` (1.8 y abajo la ignoran).
+      textures["ELYTRA"] = { url };
+    }
   }
   if (Object.keys(textures).length === 0) return undefined;
 

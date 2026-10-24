@@ -5,7 +5,7 @@
 import { onMounted, ref } from 'vue';
 import { IconAlertCircle, IconCircleCheck } from '@tabler/icons-vue';
 import { useAuth } from '@/Auth/Composables/useAuth';
-import { pedirCambioEmail, cambiarContrasena, miPrivacidad, actualizarPrivacidad, type Privacy } from '@/Auth/Api';
+import { pedirCambioEmail, cambiarContrasena, miPrivacidad, actualizarPrivacidad, actualizarFunciones, miPerfil, type Privacy } from '@/Auth/Api';
 import { validarEmail, validarPassword } from '@/Auth/validation';
 import { ApiError } from '@/Auth/Api';
 
@@ -107,6 +107,71 @@ async function alternar(clave: ClavePrivacidad) {
 }
 
 onMounted(() => cargarPrivacidad());
+
+const JUEGO = [
+    { key: 'mcRealmsEnabled', titulo: 'Minecraft Realms', detalle: 'Si lo apagás, el juego no abre el apartado de Realms de tu cuenta.' },
+    { key: 'mcFriendsEnabled', titulo: 'Lista de amigos', detalle: 'Si lo apagás, el juego no muestra tu lista de amigos de StepLauncher.' },
+] as const;
+
+type ClaveJuego = (typeof JUEGO)[number]['key'];
+
+const juego = ref<Record<ClaveJuego, boolean>>({ mcRealmsEnabled: true, mcFriendsEnabled: true });
+const servidor = ref('');
+const cargandoJuego = ref(true);
+const guardandoJuego = ref<ClaveJuego | null>(null);
+const guardandoServidor = ref(false);
+const errorJuego = ref('');
+
+async function cargarJuego(): Promise<void> {
+    cargandoJuego.value = true;
+    errorJuego.value = '';
+    try {
+        const perfil = await conAuth((token) => miPerfil(token));
+        juego.value = {
+            mcRealmsEnabled: perfil.mcRealmsEnabled ?? true,
+            mcFriendsEnabled: perfil.mcFriendsEnabled ?? true,
+        };
+        servidor.value = perfil.mcServerAddress ?? '';
+    } catch (err) {
+        errorJuego.value = err instanceof ApiError ? err.message : 'No se pudieron cargar las funciones del juego.';
+    } finally {
+        cargandoJuego.value = false;
+    }
+}
+
+async function alternarJuego(clave: ClaveJuego) {
+    errorJuego.value = '';
+    guardandoJuego.value = clave;
+    const previo = juego.value[clave];
+    juego.value = { ...juego.value, [clave]: !previo };
+    try {
+        const perfil = await conAuth((token) => actualizarFunciones(token, { [clave]: !previo }));
+        juego.value = {
+            mcRealmsEnabled: perfil.mcRealmsEnabled ?? !previo,
+            mcFriendsEnabled: perfil.mcFriendsEnabled ?? !previo,
+        };
+    } catch (err) {
+        juego.value = { ...juego.value, [clave]: previo };
+        errorJuego.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
+    } finally {
+        guardandoJuego.value = null;
+    }
+}
+
+onMounted(() => cargarJuego());
+
+async function guardarServidor() {
+    errorJuego.value = '';
+    guardandoServidor.value = true;
+    try {
+        const perfil = await conAuth((token) => actualizarFunciones(token, { mcServerAddress: servidor.value.trim() }));
+        servidor.value = perfil.mcServerAddress ?? '';
+    } catch (err) {
+        errorJuego.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
+    } finally {
+        guardandoServidor.value = false;
+    }
+}
 </script>
 
 <template>
@@ -183,6 +248,42 @@ onMounted(() => cargarPrivacidad());
             <p v-if="errorPrivacidad" class="FormError" role="alert">
                 <IconAlertCircle stroke="2" />
                 {{ errorPrivacidad }}
+            </p>
+        </div>
+        <div class="Block">
+            <b>Minecraft en el juego</b>
+            <p v-if="cargandoJuego" class="State">Cargando funciones del juego...</p>
+            <ul v-else class="Toggles">
+                <li v-for="op in JUEGO" :key="op.key">
+                    <div class="Txt">
+                        <b>{{ op.titulo }}</b>
+                        <small>{{ op.detalle }}</small>
+                    </div>
+                    <button
+                        type="button"
+                        class="Toggle"
+                        :class="{ on: juego[op.key] }"
+                        role="switch"
+                        :aria-checked="juego[op.key]"
+                        :aria-label="op.titulo"
+                        :disabled="guardandoJuego !== null"
+                        @click="alternarJuego(op.key)"
+                    >
+                        <i></i>
+                    </button>
+                </li>
+            </ul>
+            <form class="Field" @submit.prevent="guardarServidor" novalidate>
+                <label for="dash-server">Tu servidor (Realms)</label>
+                <input id="dash-server" v-model="servidor" type="text" autocomplete="off" spellcheck="false" placeholder="jugar.ejemplo.com:25565">
+                <small>IP de tu servidor propio: aparece como entrada en el Realms del juego. Vacío = sin entrada.</small>
+                <button type="submit" class="GhostBtn" :disabled="guardandoServidor">
+                    {{ guardandoServidor ? 'Guardando...' : 'Guardar servidor' }}
+                </button>
+            </form>
+            <p v-if="errorJuego" class="FormError" role="alert">
+                <IconAlertCircle stroke="2" />
+                {{ errorJuego }}
             </p>
         </div>
     </section>

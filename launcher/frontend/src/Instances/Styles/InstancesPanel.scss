@@ -1,0 +1,343 @@
+// Estilos del panel de instancias: pantalla completa con barra superior,
+// resumen de la colección, herramientas, filtros rápidos por grupo,
+// tarjetas en rejilla (o filas), vacíos y esqueleto de carga.
+// Superficies planas con los colores de personalización, sin gradientes.
+.instances-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--sl-modal-bg);
+  animation: var(--sl-anim-panel);
+}
+
+// Barra superior: volver + títulos + cuenta + acciones.
+.instances-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.instances-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.instances-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.instances-overline {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.instances-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.instances-count {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.instances-topbar-actions {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+// Zona con scroll propio + página centrada.
+.instances-scroll {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.instances-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.4rem 1.8rem;
+}
+
+// El detalle necesita más ancho (la rejilla de contenido del héroe).
+.instances-page.is-wide {
+  width: min(1440px, 100%);
+}
+
+.instances-back {
+  align-self: flex-start;
+}
+
+// Resumen de la colección: cifras sueltas en fila.
+.instances-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem 1.1rem;
+  padding: 0.75rem 0.9rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-bg);
+}
+
+.instances-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+  line-height: 1.25;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1rem;
+  }
+
+  span {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// Herramientas: subtítulo + buscador + filtros + alta.
+.instances-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.instances-subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.instances-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem) minmax(0, 9.5rem) minmax(0, 7.5rem) auto;
+  gap: 0.5rem;
+  align-items: center;
+  flex: 1;
+
+  & > * {
+    min-width: 0;
+  }
+}
+
+// Filtros rápidos por grupo.
+.instances-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.instances-group-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.7rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    color var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+  }
+
+  &.is-on {
+    background: var(--color-primary-soft);
+    border-color: transparent;
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.instances-group-count {
+  padding: 0.02rem 0.35rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.instances-group-chip.is-on .instances-group-count {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+// Creaciones por modpack en curso.
+.instances-provisioning {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.instances-provision {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.instances-provision-spinner {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-text);
+  animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
+}
+
+// Rejilla de tarjetas de instancia (o una sola columna en vista de filas).
+.instances-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.8rem;
+}
+
+.instances-grid.is-rows {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.instances-item {
+  display: flex;
+  min-width: 0;
+
+  & > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Vacíos con icono: explican qué pasa y qué hacer.
+.instances-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin: auto;
+  padding: 2.5rem 0.5rem;
+  text-align: center;
+}
+
+.instances-feedback-icon {
+  margin-bottom: 0.35rem;
+  color: var(--color-text-faint);
+}
+
+.instances-hint {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+// Esqueleto de carga con la forma de las tarjetas.
+.instances-skel-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.8rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-bg);
+}
+
+.instances-skel {
+  background: var(--color-surface-3);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.instances-skel-chip {
+  height: 1.6rem;
+  border-radius: var(--ui-radius-sm);
+}
+
+.instances-skel-icon {
+  flex-shrink: 0;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: var(--ui-radius-md);
+}
+
+.instances-skel-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.instances-skel-text {
+  height: 0.8rem;
+  border-radius: var(--ui-radius-sm);
+}
+
+.instances-skel-text-short {
+  height: 0.65rem;
+  width: 55%;
+  border-radius: var(--ui-radius-sm);
+}
+
+// En estrecho las herramientas bajan a su propia fila.
+@media (max-width: 900px) {
+  .instances-tools {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .instances-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instances-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

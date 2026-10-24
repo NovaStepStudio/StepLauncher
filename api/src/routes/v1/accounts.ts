@@ -16,6 +16,7 @@ import {
   emailChangeSchema,
   passwordChangeSchema,
   presenceUpdateSchema,
+  featuresUpdateSchema,
 } from "../../schemas/v1/account";
 import { privacyUpdateSchema } from "../../schemas/v1/privacy";
 import { cosmeticEquipSchema } from "../../schemas/v1/cosmetics";
@@ -32,6 +33,9 @@ interface ProfileRow {
   mc_uuid: string | null;
   banner_url: string | null;
   is_online: boolean;
+  mc_realms_enabled: boolean;
+  mc_friends_enabled: boolean;
+  mc_server_address: string | null;
 }
 
 /** Fechas de Auth (fuente autoritativa): creación de la cuenta y última sesión. */
@@ -60,6 +64,11 @@ function profileShape(
     bannerUrl: profile?.banner_url ?? null,
     // Booleano interno de presencia: true = en línea (lo cambia el dueño).
     isOnline: profile?.is_online ?? false,
+    // Interruptores del juego (los lee el agent; por defecto permitidos).
+    mcRealmsEnabled: profile?.mc_realms_enabled ?? true,
+    mcFriendsEnabled: profile?.mc_friends_enabled ?? true,
+    // Servidor propio para el Realms del juego (null = sin entrada).
+    mcServerAddress: profile?.mc_server_address ?? null,
     createdAt: dates?.createdAt ?? null,
     lastSessionAt: dates?.lastSessionAt ?? null,
   };
@@ -69,7 +78,7 @@ function profileShape(
 async function ownProfile(env: SafeEnv, token: string, userId: string) {
   const { data, error } = await supabaseForUser(env, token)
     .from("profiles")
-    .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online")
+    .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online, mc_realms_enabled, mc_friends_enabled, mc_server_address")
     .eq("user_id", userId)
     .maybeSingle();
   if (error) throw new Error(`profile_read: ${error.message}`);
@@ -186,7 +195,7 @@ accountRoutes.patch(
           .from("profiles")
           .update(payload)
           .eq("user_id", a.user.id)
-          .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online")
+          .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online, mc_realms_enabled, mc_friends_enabled, mc_server_address")
           .single();
         if (error) {
           if (error.code === "23505") {
@@ -212,7 +221,7 @@ accountRoutes.patch(
             mc_uuid: payload.mc_uuid ?? null,
             is_online: payload.is_online ?? false,
           })
-          .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online")
+          .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online, mc_realms_enabled, mc_friends_enabled, mc_server_address")
           .single();
         if (error) {
           if (error.code === "23505") {
@@ -229,6 +238,45 @@ accountRoutes.patch(
       return ok(c, profileShape(a.user.id, a.user.email ?? null, row));
     } catch (e) {
       console.error(`[${c.get("requestId")}] patch me:`, (e as Error).message);
+      return fail(c, { code: "internal_error", message: "Error interno.", status: 500 });
+    }
+  },
+);
+
+// PATCH /v1/accounts/me/features — interruptores del juego (Realms/Amigos en MC).
+accountRoutes.patch(
+  "/me/features",
+  rateLimit(rateLimitPresets.account),
+  requireAuth(),
+  validateJson(featuresUpdateSchema),
+  async (c) => {
+    const a = authed(c);
+    if (!a) {
+      return fail(c, { code: "unauthorized", message: "Autenticación requerida.", status: 401 });
+    }
+    const input = c.req.valid("json");
+    const userClient = supabaseForUser(a.env, a.token);
+    const payload: { mc_realms_enabled?: boolean; mc_friends_enabled?: boolean; mc_server_address?: string | null } = {};
+    if (input.mcRealmsEnabled !== undefined) payload.mc_realms_enabled = input.mcRealmsEnabled;
+    if (input.mcFriendsEnabled !== undefined) payload.mc_friends_enabled = input.mcFriendsEnabled;
+    if (input.mcServerAddress !== undefined) {
+      const addr = input.mcServerAddress.trim();
+      if (addr !== "" && !/^[A-Za-z0-9._-]+(:\d{1,5})?$/.test(addr)) {
+        return fail(c, { code: "invalid_server_address", message: "Dirección inválida (host o host:puerto).", status: 400 });
+      }
+      payload.mc_server_address = addr === "" ? null : addr;
+    }
+    try {
+      const { data, error } = await userClient
+        .from("profiles")
+        .update(payload)
+        .eq("user_id", a.user.id)
+        .select("username, display_name, avatar_url, bio, last_mc_version, mc_uuid, banner_url, is_online, mc_realms_enabled, mc_friends_enabled, mc_server_address")
+        .single();
+      if (error) throw new Error(`features_update: ${error.message}`);
+      return ok(c, profileShape(a.user.id, a.user.email ?? null, data as ProfileRow));
+    } catch (e) {
+      console.error(`[${c.get("requestId")}] features:`, (e as Error).message);
       return fail(c, { code: "internal_error", message: "Error interno.", status: 500 });
     }
   },

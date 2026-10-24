@@ -1,0 +1,93 @@
+// Estilos del campo de texto de la librería Ui.
+// Fondo elevado + línea interior para que se distinga como editable.
+.ui-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ui-text-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.ui-text-input {
+  padding: 0.55rem 0.7rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--color-text);
+
+  &::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+.ui-text-hint {
+  font-size: 0.7rem;
+  color: var(--color-text-faint);
+}
+
+// Envoltorio del secreto: el botón propio va dentro, a la derecha.
+.ui-text-input-wrap {
+  position: relative;
+  display: block;
+
+  .ui-text-input {
+    width: 100%;
+    padding-right: 2.2rem;
+  }
+}
+
+// Ojo propio (el nativo del WebView queda escondido abajo).
+.ui-text-reveal {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  padding: 0.3rem;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transition: color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    color: var(--color-text);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Ojos nativos fuera (el campo secreto ya trae el suyo propio).
+.ui-text-input {
+  &::-ms-reveal,
+  &::-ms-clear {
+    display: none;
+  }
+
+  &::-webkit-credentials-auto-fill-button {
+    display: none;
+  }
+}

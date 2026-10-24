@@ -111,6 +111,118 @@ y añadir un ADR nuevo en vez de reescribir historia.
 - **Consecuencias**: paridad de acceso con Ely sin copiar su modelo de
   cuentas; la subida sigue en la web/`api/` (sin `uploadableTextures`).
 
+## ADR-Y10 — Compatibilidad con 1.16 y abajo: skins y capas legacy (2026-10-07)
+
+- **Contexto**: el servicio funcionaba en moderno (1.21+) pero en 1.16 y
+  abajo las skins y capas no cargaban. Investigación con datos reales:
+  spec oficial authlib-injector (`yushijinhun.github.io/authlib-injector`,
+  `Yggdrasil-servidor-técnico` + `README` flags), troubleshooting de
+  Blessing Skin (whitelist, firmas, CDN) y sistema de skins de Ely.by
+  (`/skins`, `/cloaks`, `/textures/{nick}`, `/profile/{nick}`,
+  `?name=` para 1.5.2). Causas encontradas en este servicio:
+  1) `SKIN_DOMAINS` con `https://` (el spec pide solo-host; nunca matchea);
+  2) `GET /` sin `feature.legacy_skin_api` (el injector resolvía legacy en
+  local y nuestra ruta de servidor quedaba muerta);
+  3) sin capa legacy (`MinecraftCloaks`) ni estilo `?name=` (1.5.2);
+  4) `profile/:uuid` ignoraba `?unsigned=` (firmaba siempre, contra spec);
+  5) sin `ELYTRA` duplicada de `CAPE` (1.9+ la pide para la elytra);
+  6) URLs de texturas atadas al host de la petición (cliente y servidor
+  podían verse con hosts distintos y fallar la whitelist);
+  7) búsqueda por lotes case-sensitive (la caja varía según versión).
+- **Decisión**: normalizar `skinDomains` a solo-host (`env.ts`), corregir
+  `wrangler.jsonc` a hosts pelados, publicar flags explícitos en `GET /`
+  (`legacy_skin_api:true`, resto en `false`, versión `0.2.0`), respetar
+  `?unsigned=`, duplicar `CAPE` como `ELYTRA`, origen canónico
+  (`TEXTURES_BASE_URL` o petición), endpoints legacy de capa
+  (`/MinecraftCloaks` en raíz y `/skins`, `?name=` en skins/cloaks),
+  `/textures/:nombre` en JSON (Ely) + `/profile/:nombre`, y lote
+  case-insensitive con fallback `ilike`. Soporte best-effort de `slim`
+  (columna futura o sufijo `_slim` en el path).
+- **Consecuencias**: 1.7.2+ vía injector (login, sesión, skins, capas y
+  elytras) con un solo backend; <1.7.2 sigue fuera de alcance (sin
+  Yggdrasil, requiere parche manual como documenta Ely). Requiere
+  re-despliegue del Worker; los clientes re-descargan metadatos solos
+  (prefetch en el arranque). Sin cambios en `api/` ni `launcher/`.
+
+## ADR-Y11 — Lo que el repo authlib-injector exige al servidor (2026-10-07)
+
+- **Contexto**: la 1.12.2 seguía en Steve tras la 0.2.0. Se clonó
+  `yushijinhun/authlib-injector` (`develop`) y se leyó el camino real:
+  `AuthlibInjector` (filtros/flags), `URLProcessor` + `DefaultURLRedirector`,
+  `YggdrasilClient`/`YggdrasilResponseBuilder`, `YggdrasilKeyTransformUnit`,
+  `SkinWhitelistTransformUnit` (+ `SkinWhitelistTest`), `LegacySkinAPIFilter`,
+  `QueryProfileFilter`, `PublickeysFilter`, `MC52974Workaround` y
+  `MainArgumentsTransformer`. Hallazgos en
+  `contexto/yggdrasil-cliente-mc26.4-snapshot-3.md` §§12–14.
+- **Decisión**: el servidor ya cumple los tres puntos duros que el injector
+  exige (`properties` siempre como arreglo, `?unsigned=false` solo con firma,
+  `skinDomains` solo-host en minúsculas); se mantiene
+  `feature.legacy_skin_api=true` (con ruta de servidor implementada) y solo se
+  pule `GET /skins` y `GET /cloaks` sin `?name=` a `404` (antes `400`).
+  Sin cambios de protocolo: el resto del caso 1.12.2 es diagnóstico con datos
+  (skin subida, perfil 200, firma, whitelist, log del injector, Java 8/TLS,
+  rate-limit), no más código a ciegas.
+- **Consecuencias**: el §14 del contexto es el protocolo oficial ante un Steve;
+  la 0.2.0 sigue vigente sin bump de versión.
+
+## ADR-Y12 — Dominio `step/`: interruptores y amigos para el juego (2026-10-09)
+
+- **Contexto**: el agent necesita por cuenta (a) saber si Realms/Amigos están
+  permitidos y (b) la lista de amigos sin pasar por Microsoft. El juego no tiene
+  sesión de Supabase: solo UUID-MC + token Yggdrasil.
+- **Decisión**: nuevo router `routes/step.ts` (un dominio = un archivo):
+  `GET /step/features?uuid=` lee `profiles.mc_realms_enabled/mc_friends_enabled`
+  (columnas nuevas de `api/`, defecto `true`); `GET /step/friends?uuid=&token=`
+  valida el token vivo con `findLiveToken` y exige que sea del mismo perfil,
+  y sirve `my_friends` + pendientes vía `service_role` (documentado en el código).
+  Nada del protocolo Mojang cambia.
+- **Consecuencias**: el agent hace gating de sus hooks con estos flags y pinta
+  la lista con este grafo. Sin perfil → `204` (el agent lo trata como permitido).
+
+## ADR-Y13 — Amigos y presencia estilo Yggdrasil + reserva de Realms (2026-10-11)
+
+- **Contexto**: el agent en el juego necesita lista de amigos y presencia con
+  base URL configurable, auth `Bearer` y errores con forma Mojang. Las
+  amistades ya existen en la base compartida (`my_friends` + `friend_requests`
+  de `api/`); la presencia en tiempo real exigiría un heartbeat que el agent
+  aún no envía.
+- **Decisión**: nuevo router `routes/friends.ts` (`GET /friends/list`,
+  `GET /friends/presence`) con `Authorization: Bearer <accessToken>` (401 sin
+  token, 403 si no está vivo; reutiliza `findLiveToken` + `fetchFriendGraph`,
+  sin tablas nuevas y sin strings de marca). Presencia best-effort en
+  `fetchFriendsPresence`: `online` = token vivo en `ygg_tokens`, `lastSeen` =
+  actividad máxima entre `ygg_tokens.issued_at` y
+  `ygg_joins.created_at/verified_at` (`0` si no hay registro). Namespace
+  `/realms/*` reservado con stub 501 (`routes/realms.ts`), sin backend.
+- **Consecuencias**: el agent consume amigos/presencia sin sesión de Supabase;
+  `online` puede tardar en apagarse (el token vive 15 días). La presencia
+  exacta queda pendiente de un heartbeat futuro (p. ej.
+  `POST /friends/heartbeat` + tabla propia) cuando el agent lo envíe.
+
+## ADR-Y14 — Heartbeat de presencia en tiempo real (2026-10-11)
+
+- **Contexto**: ADR-Y13 dejó la presencia best-effort (`online` = token vivo
+  de 15 días) y pendiente un heartbeat futuro. El agent en el juego ya puede
+  avisar "sigo online" cada ~60 s; falta dónde guardarlo sin tablas
+  caprichosas y cómo lo lee `GET /friends/presence`.
+- **Decisión**: `POST /friends/heartbeat` (`{ status, ts? }` → `{ ok: true }`,
+  auth `Bearer`, `401` sin token, `403` si no está vivo, `400` cuerpo
+  inválido, rate `account` como el resto de `friends/`). El aviso se guarda
+  sobre el token usado con dos columnas nuevas en `ygg_tokens`
+  (`last_seen_at`, `last_status`, `ALTER … ADD COLUMN IF NOT EXISTS` en
+  `db/01_ygg.sql`, mismo patrón idempotente que `verified_at`/`server_ip`
+  de ADR-Y08; sin tablas nuevas ni cambios de RLS). `status` es vocabulario
+  abierto (se acepta y se guarda en minúsculas; no decide `online`).
+  `fetchFriendsPresence` lee el máximo `last_seen_at` entre los tokens vivos
+  del amigo: `lastSeen` = máximo entre heartbeat, `issued_at` y joins;
+  `online` = actividad reciente (ventana 5 min) o, sin heartbeats del amigo,
+  la regla previa (token vivo) para no apagar a clientes que aún no avisan.
+  Escritura y lectura best-effort: sin columnas aplicadas (SQL sin re-pegar),
+  el heartbeat responde éxito y la presencia degrada al cálculo previo.
+- **Consecuencias**: el apagado pasa de días (expiración del token) a minutos
+  (ventana de 5 min) para clientes que avisan; los que no avisan siguen como
+  antes. Re-pegar `db/01_ygg.sql` (idempotente) para activar el tiempo real.
+
 ## Plantilla para el próximo ADR
 
 ```md

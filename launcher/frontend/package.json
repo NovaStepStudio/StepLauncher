@@ -1,9 +1,11 @@
 {
   "name": "steplauncher",
-  "version": "2.3.1",
   "private": true,
+  "version": "2.5.1",
   "type": "module",
   "homepage": "https://steplauncher.pages.dev",
+  "packageManager": "bun",
+  "author": "NovaStepStudio <https://steplauncher.pages.dev>",
   "repository": {
     "type": "git",
     "url": "https://github.com/NovaStepStudio/StepLauncher.git"
@@ -11,35 +13,29 @@
   "bugs": {
     "url": "https://github.com/NovaStepStudio/StepLauncher/issues"
   },
-  "author": "NovaStepStudio <https://steplauncher.pages.dev>",
   "scripts": {
-    "dev": "vite",
-    "build": "run-p type-check \"build-only {@}\" --",
-    "build:dev": "vite build",
+    "dev": "vite --mode development",
+    "build": "bun run type-check && bun run build-only",
+    "build:dev": "bun run type-check && vite build --mode development",
     "preview": "vite preview",
     "build-only": "vite build",
-    "type-check": "vue-tsc --build",
-    "format": "oxfmt src/"
+    "type-check": "vue-tsc --build"
   },
   "dependencies": {
-    "@wailsio/runtime": "^3.0.0-beta.9",
-    "marked": "^18.0.9",
-    "music-metadata": "^11.14.0",
-    "vue": "^3.5.40"
+    "vue": "^3.5.42"
   },
   "devDependencies": {
-    "@tabler/icons-vue": "^3.46.0",
-    "@tsconfig/node24": "^24.0.4",
+    "@wailsio/runtime": "^3.0.0-beta.30",
+    "@animated-color-icons/lucide-vue": "^1.0.0",
     "@types/node": "^24.13.3",
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
-    "npm-run-all2": "^9.0.2",
-    "oxfmt": "^0.59.0",
     "sass-embedded": "^1.100.0",
-    "typescript": "~6.0.0",
-    "vite": "^8.1.5",
-    "vite-plugin-vue-devtools": "^8.1.5",
-    "vue-tsc": "^3.3.7"
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vite-plugin-vue-devtools": "^8.2.1",
+    "vue-tsc": "^3.3.11"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"

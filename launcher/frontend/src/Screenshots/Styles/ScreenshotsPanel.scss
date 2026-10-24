@@ -1,0 +1,176 @@
+// Estilos de la pantalla completa de capturas (como la de noticias, no modal).
+// Ocupa toda la ventana: barra superior propia + la galería compartida
+// (filtros, rejilla paginada y paginador viven en ShotGallery).
+// Superficies planas con los colores de personalización, sin gradientes.
+.shots-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--sl-modal-bg);
+  color: var(--color-text);
+  overflow: hidden;
+  animation: var(--sl-anim-panel);
+}
+
+// Barra superior a sangre (volver, título, recuento y acciones).
+.shots-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.9rem 1.4rem 0.7rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.shots-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.shots-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.shots-overline {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.shots-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: var(--sl-display-shadow, none);
+  white-space: nowrap;
+}
+
+.shots-count {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.shots-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+// Zona con desplazamiento propio (la barra queda fija arriba).
+.shots-scroll {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+// Entrada animada al cambiar de vista.
+.shots-view {
+  animation: var(--sl-anim-section);
+}
+
+// Columna de contenido centrada.
+.shots-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 1.1rem 1.4rem 1.6rem;
+}
+
+// Esqueleto con la forma de la rejilla (mientras llegan los listados).
+.shots-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.shots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0.8rem;
+}
+
+// Pista tenue de estados (carga, error, vacío).
+.shots-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: auto;
+  padding: 2rem 1.4rem;
+}
+
+.shots-feedback-icon {
+  margin-bottom: 0.2rem;
+  color: var(--color-text-faint);
+}
+
+.shots-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+// Esqueletos con la forma de la rejilla.
+.shots-skel {
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.shots-skel-line {
+  width: 12rem;
+  height: 1.4rem;
+}
+
+.shots-skel-tools {
+  width: min(24rem, 100%);
+  height: 2.4rem;
+}
+
+.shots-skel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shots-skel-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ui-radius-md);
+}
+
+.shots-skel-text {
+  width: 80%;
+  height: 0.9rem;
+}
+
+.shots-skel-text-short {
+  width: 55%;
+  height: 0.9rem;
+}

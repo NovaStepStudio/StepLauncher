@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { IconBox, IconCopy, IconShieldCheck, IconSettings } from '@tabler/icons-vue';
 import { capturaAlAzar } from '@/Common/Composables/capturas';
+import decoAlex from '../../../assets/decorations/Alex.png';
 
 const captura = capturaAlAzar('Instances');
 </script>
 
 <template>
     <div class="Instances" v-reveal>
+        <img class="Deco" :src="decoAlex" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <div class="TextSide">
             <div class="Tag">
                 <IconBox stroke="2" />
@@ -52,6 +54,7 @@ const captura = capturaAlAzar('Instances');
 
 <style scoped lang="scss">
 .Instances{
+    position: relative;
     width: calc(100% - 10rem);
     padding: 4rem 5rem;
     display: flex;
@@ -59,10 +62,25 @@ const captura = capturaAlAzar('Instances');
     align-items: center;
     margin: auto;
     gap: 2rem;
+    overflow: clip;
     div{
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Alex asoma desde el borde derecho, detrás de la captura: el
+    // fondo negro de la imagen se funde con la página (blend screen).
+    .Deco{
+        position: absolute;
+        right: 2rem;
+        bottom: -1rem;
+        height: 19rem;
+        width: auto;
+        opacity: .9;
+        pointer-events: none;
+        user-select: none;
+        filter: drop-shadow(0 0 1rem black);
+        z-index: 5;
     }
     .TextSide{
         width: 45%;
@@ -70,6 +88,8 @@ const captura = capturaAlAzar('Instances');
         align-items:flex-start;
         text-align:left;
         gap: 1rem;
+        position: relative;
+        z-index: 1;
         .Tag{
             gap: .4rem;
             font-size: .7rem;
@@ -141,6 +161,7 @@ const captura = capturaAlAzar('Instances');
     .Image{
         position: relative;
         margin: 5rem;
+        z-index: 1;
         img{
             transform: perspective(120px) rotateY(-1deg);
             border-radius: .5rem;
@@ -178,6 +199,11 @@ const captura = capturaAlAzar('Instances');
         flex-direction:column;
         width: calc(100% - 3rem);
         padding: 3rem 1.5rem;
+        .Deco{
+            right: -1rem;
+            height: 11rem;
+            opacity: .5;
+        }
         .TextSide{
             width: 100%;
             align-items:center;

@@ -6,6 +6,7 @@ import Music from './Components/Music.vue';
 import Performance from './Components/Performance.vue';
 import Customize from './Components/Customize.vue';
 import OpenSource from './Components/OpenSource.vue';
+import DiscordCTA from './Components/DiscordCTA.vue';
 import DownloadCTA from './Components/DownloadCTA.vue';
 import BadApple from './Components/BadApple.vue';
 import { useBadApple } from './Composables/useBadApple';
@@ -23,6 +24,7 @@ const { abierto, cerrar, clicsLogo } = useBadApple();
         <Performance />
         <Customize />
         <OpenSource />
+        <DiscordCTA />
         <DownloadCTA />
         <BadApple v-if="abierto" @cerrar="cerrar" />
     </div>

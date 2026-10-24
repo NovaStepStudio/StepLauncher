@@ -1,0 +1,24 @@
+{
+    "laboratorio": "VirusTotal",
+    "nota": "Análisis públicos del instalador de Windows por SHA-256. Para sumar otro análisis con el tiempo, copiá un bloque de \"analisis\".",
+    "analisis": [
+        {
+            "fecha": "26-09-2026",
+            "archivo": "steplauncher-v2.5.0-windows-amd64.exe",
+            "sha256": "e5f19f39b3c26e0781de5d35c0443a2bcd260f903e60f1ce2c64a1d1aba5e164",
+            "veredicto": "2 de 70 motores con detección heurística (falsos positivos por WebView2 y falta de firma).",
+            "reporte": "https://www.virustotal.com/gui/file/e5f19f39b3c26e0781de5d35c0443a2bcd260f903e60f1ce2c64a1d1aba5e164",
+            "captura": "VirusTotal-StepLauncher-Analize.png",
+            "detecciones": [
+                {
+                    "motor": "Microsoft",
+                    "resultado": "Trojan:Win32/Wacatac.B!ml"
+                },
+                {
+                    "motor": "Trapmine",
+                    "resultado": "Malicious.moderate.ml.score"
+                }
+            ]
+        }
+    ]
+}

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-vue';
+import decoConstructores from '../../../assets/decorations/TwentyTwo.png';
 </script>
 
 <template>
     <div class="OpenSource" id="about" v-reveal>
+        <img class="Deco" :src="decoConstructores" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <div class="CodeCard">
             <div class="CodeHead">
                 <div class="Dots">
@@ -74,6 +76,7 @@ import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-v
 
 <style scoped lang="scss">
 .OpenSource{
+    position: relative;
     width: calc(100% - 10rem);
     display: flex;
     justify-content: space-between;
@@ -84,10 +87,25 @@ import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-v
     background: #ffffff05;
     border-top: 1px solid #ffffff0d;
     border-bottom: 1px solid #ffffff0d;
+    overflow: clip;
     div{
         display:flex;
         justify-content:center;
         align-items:center;
+    }
+    // Constructores: se construye en comunidad, asomando desde
+    // el borde izquierdo tras la tarjeta de terminal.
+    .Deco{
+        position: absolute;
+        left: 2rem;
+        bottom: -1rem;
+        height: 15rem;
+        width: auto;
+        opacity: 1;
+        pointer-events: none;
+        user-select: none;
+        filter: drop-shadow(0 0 1rem black);
+        z-index: 5;
     }
     .CodeCard{
         width: 45%;
@@ -98,6 +116,8 @@ import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-v
         background: #0b0b0d;
         box-shadow: 0 0 15px #000;
         overflow: hidden;
+        position: relative;
+        z-index: 1;
         .CodeHead{
             justify-content:space-between;
             padding: .6rem .9rem;
@@ -183,6 +203,8 @@ import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-v
         align-items:flex-start;
         text-align:left;
         gap: 1rem;
+        position: relative;
+        z-index: 1;
         .Tag{
             gap: .4rem;
             font-size: .7rem;
@@ -294,6 +316,11 @@ import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-v
         flex-direction:column;
         width: calc(100% - 3rem);
         padding: 3rem 1.5rem;
+        .Deco{
+            left: -1rem;
+            height: 10rem;
+            opacity: .45;
+        }
         .CodeCard{
             width: 100%;
             max-width: 34rem;

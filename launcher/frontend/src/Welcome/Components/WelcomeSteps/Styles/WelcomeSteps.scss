@@ -1,0 +1,104 @@
+// Grafo de pasos de la bienvenida: puntos numerados sobre una línea.
+// La línea se dibuja con un pseudo-elemento (sin degradados): el tramo
+// recorrido va en acento y el que falta en superficie de control.
+.welcome-steps {
+  padding: 0.85rem 1.25rem 0.5rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.welcome-steps-track {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-steps-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+
+  // Línea que une el punto con el siguiente (la última no la lleva).
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 0.72rem;
+    left: calc(50% + 1.05rem);
+    width: calc(100% - 2.1rem);
+    height: 2px;
+    background: var(--color-surface-3);
+  }
+
+  // Tramo recorrido: en acento.
+  &:has(.welcome-steps-dot.is-done)::after {
+    background: var(--color-primary);
+  }
+}
+
+.welcome-steps-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease),
+    transform var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-primary) 32%, var(--color-surface-3));
+    color: var(--color-text);
+  }
+
+  // Visitado: accentado.
+  &.is-done {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+
+  // Visible: lleno y un punto más grande (es el ancla de la lectura).
+  &.is-active {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    transform: scale(1.18);
+  }
+
+  // Todavía no alcanzado: se ve, pero no se puede abrir.
+  &.is-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.welcome-steps-label {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-text-faint);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-active {
+    color: var(--color-text);
+    font-weight: 700;
+  }
+}

@@ -1,0 +1,110 @@
+// Estilos del selector de la librería Ui. Desplegable propio, editable a la vista.
+// La lista flota en el body (Teleport): ningún overflow la recorta.
+.ui-select {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 10rem;
+}
+
+.ui-select-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.ui-select-box {
+  position: relative;
+}
+
+.ui-select-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.ui-select-current {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-select-chevron {
+  width: calc(16px * var(--sl-icon-scale));
+  height: calc(16px * var(--sl-icon-scale));
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  transition: transform var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+.ui-select-list {
+  position: fixed;
+  z-index: 100;
+  margin: 0;
+  padding: 0.3rem;
+  list-style: none;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  box-shadow: var(--ui-shadow-md);
+  // El alto máximo lo pone la lógica al medir el hueco real (inline), para no
+  // salirse nunca de la ventana. Aquí solo el respaldo si algo no llegara a medir.
+  max-height: 240px;
+  overflow-y: auto;
+  // La lista tiene su propio scroll: al arrastrar dentro de ella el gesto no
+  // debe propagarse al panel que la contiene.
+  overscroll-behavior: contain;
+  animation: var(--sl-anim-section);
+}
+
+.ui-select-option {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background: var(--color-surface-3);
+  }
+
+  &.is-selected {
+    background: var(--sl-active-bg);
+  }
+}
+
+// Capa invisible para cerrar al hacer clic fuera.
+.ui-select-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: transparent;
+  border: none;
+  cursor: default;
+}

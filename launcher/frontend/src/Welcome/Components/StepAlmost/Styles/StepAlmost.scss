@@ -1,0 +1,108 @@
+// Paso de Casi listos: dos tarjetas de extras opcionales (una versión de
+// Minecraft y una pista de música). Planas, con el estado real de cada cosa
+// (descargando X %, pista puesta) leído de los dominios compartidos.
+.step-almost {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.step-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  svg {
+    color: var(--color-primary);
+  }
+}
+
+.step-card-text {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  line-height: 1.45;
+
+  strong {
+    color: var(--color-text-muted);
+    font-weight: 700;
+  }
+}
+
+// Descarga en marcha: sustituye al botón mientras dura.
+.step-almost-busy {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+}
+
+.step-almost-spinner {
+  flex-shrink: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-primary);
+  animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
+}
+
+.step-almost-busy-text {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// Pista ya puesta: su nombre con un botón para quitarla.
+.step-almost-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.4rem 0.4rem 0.4rem 0.6rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+
+  > svg {
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+}
+
+.step-almost-track-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-almost-skip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.7rem;
+
+  svg {
+    flex-shrink: 0;
+  }
+}

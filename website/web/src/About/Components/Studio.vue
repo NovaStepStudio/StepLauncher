@@ -2,6 +2,7 @@
 import { onMounted } from 'vue';
 import { IconBrandGithub, IconStar, IconGitFork } from '@tabler/icons-vue';
 import { useReleases } from '@/Common/Composables/useReleases';
+import decoDragon from '../../../assets/decorations/SSBU_spirit_Ender_Dragon.png';
 
 const { repo, load } = useReleases();
 
@@ -42,6 +43,9 @@ onMounted(() => load());
                 </div>
             </div>
         </div>
+        <div class="Banner">
+            <img class="DecoCard" :src="decoDragon" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        </div>
     </div>
 </template>
 
@@ -49,11 +53,30 @@ onMounted(() => load());
 .Studio{
     width: calc(100% - 10rem);
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 3rem;
     margin: auto;
     padding: 4rem 5rem;
+    // Banner épico de cierre: enmarcado con el borde del sistema,
+    // con sombra y sin blends ni flotación.
+    .Banner{
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        .DecoCard{
+            position: relative;
+            width: min(100%, 46rem);
+            height: auto;
+            border-radius: .5rem;
+            border: 1px solid #ffffff18;
+            filter: drop-shadow(0 0 1rem #000);
+            pointer-events: none;
+            user-select: none;
+            z-index: 5;
+        }
+    }
     .Brand{
         display: flex;
         flex-direction: column;

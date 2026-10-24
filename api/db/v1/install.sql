@@ -44,6 +44,9 @@ create table if not exists public.profiles (
   mc_uuid uuid,
   banner_url text,
   is_online boolean not null default false,
+  mc_realms_enabled boolean not null default true,
+  mc_friends_enabled boolean not null default true,
+  mc_server_address text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -68,6 +71,15 @@ alter table public.profiles
 alter table public.profiles
   add column if not exists is_online boolean not null default false;
 
+alter table public.profiles
+  add column if not exists mc_realms_enabled boolean not null default true;
+
+alter table public.profiles
+  add column if not exists mc_friends_enabled boolean not null default true;
+
+alter table public.profiles
+  add column if not exists mc_server_address text;
+
 comment on column public.profiles.bio is
   'Descripción pública del jugador (máx 5000 caracteres).';
 comment on column public.profiles.last_mc_version is
@@ -76,6 +88,12 @@ comment on column public.profiles.mc_uuid is
   'UUID de Minecraft: auto-generado (offline) al crear la cuenta; el jugador puede enlazar su premium después. Nunca null tras 07_consolidate.';
 comment on column public.profiles.is_online is
   'Estado en línea del jugador (true = en línea). Lo cambia el dueño desde la API; visible en su perfil, búsquedas, amigos y preview.';
+comment on column public.profiles.mc_realms_enabled is
+  'Interruptor de Minecraft Realms en el juego (true = permitido). Lo cambia el dueño; lo lee el agent.';
+comment on column public.profiles.mc_friends_enabled is
+  'Interruptor de la lista de amigos en el juego (true = permitida). Lo cambia el dueño; lo lee el agent.';
+comment on column public.profiles.mc_server_address is
+  'IP:PUERTO del servidor propio para el Realms del juego (null = sin entrada). Lo cambia el dueño; lo lee el agent.';
 
 create unique index if not exists profiles_username_lower_uq
   on public.profiles (lower(username));

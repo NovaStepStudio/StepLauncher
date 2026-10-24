@@ -1,0 +1,129 @@
+// Tokens globales de StepLauncher.
+// Dark neutro: negros grises sin tinte azul, superficies sólidas.
+// Todo valor visual compartido vive aquí: cambiando esto cambia toda la app.
+
+// Paleta base del launcher (dark neutro).
+:root {
+  // Superficies planas oscuras neutras.
+  --color-background: #0a0a0b;
+  --color-surface: #131315;
+  --color-surface-2: #1c1c20;
+  --color-surface-3: #28282e;
+  --color-border: #2e343d;
+  --color-border-strong: #3a414c;
+
+  // Texto.
+  --color-text: #e8eaf0;
+  --color-text-muted: #9aa1ad;
+  --color-text-faint: #6b7280;
+
+  // Acento principal (blanco neutro, plano).
+  --color-primary: #e8eaf0;
+  --color-primary-contrast: #0b0d11;
+  --color-primary-soft: rgba(232, 234, 240, 0.12);
+
+  // Estados planos.
+  --color-danger: #e05656;
+  --color-warning: #e0a63e;
+  --color-info: #5aa9e6;
+
+  // Tipografías propias (cargadas en base/_fonts.scss).
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Lexend', 'Inter', system-ui, sans-serif;
+
+  // Librería Ui: radios, sombras neutras, foco, movimiento.
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 14px;
+  --ui-radius-xl: 18px;
+  --ui-radius-pill: 999px;
+
+  --ui-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --ui-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ui-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.45);
+
+  --ui-focus-ring: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-primary);
+
+  // Velocidad global de animación (1 = normal, 2 = doble de lento, 0 = instantáneo).
+  --sl-anim-speed: 1;
+  --ui-duration-fast: calc(140ms * var(--sl-anim-speed));
+  --ui-duration-normal: calc(220ms * var(--sl-anim-speed));
+  --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ui-stagger: 40ms;
+
+  // Medidas del menú principal (personalizables, las usa todo el proyecto).
+  --sidebar-width: 60px;
+  --sidebar-radius: 18px;
+  --sidebar-item-height: 2.6rem;
+  --dock-height: 54px;
+  --dock-radius: var(--ui-radius-xl);
+
+  // Personalización global: fondo, paneles e iconos.
+  // Cambiando estas variables cambia toda la app (menú y futuras secciones).
+  // El velo va transparente por defecto: el fondo del usuario se ve tal cual.
+  // Los paneles van opacos (la transparencia vive en cada color, con su alfa).
+  // Bordes personalizados (los pone Apariencia; valen con esquinas en custom).
+  --sl-border-width: 1px;
+  --sl-border-style: solid;
+  --sl-border-radius: 10px;
+  --sl-panel-alpha: 100%;
+  --sl-bg-veil: rgba(5, 7, 10, 0);
+  --sl-panel-alpha: 100%;
+  --sl-panel-bg: color-mix(in srgb, var(--color-surface) var(--sl-panel-alpha), transparent);
+  --sl-panel-hover: color-mix(in srgb, var(--color-surface-2) var(--sl-panel-alpha), transparent);
+  // Fondos por zona (los pone Apariencia; por defecto siguen al panel genérico).
+  --sl-sidebar-bg: var(--sl-panel-bg);
+  --sl-dock-bg: var(--sl-panel-bg);
+  --sl-modal-bg: var(--color-surface);
+  // Tamaños base de iconos + escala global (todos los iconos obedecen la escala).
+  --sl-icon-scale: 1;
+  --sl-icon-nav: 17px;
+  --sl-icon-dock: 18px;
+  --sl-icon-slot: 18px;
+  --sl-active-bg: var(--color-primary-soft);
+
+  // Animaciones globales (modal + secciones + campos + avisos).
+  // Para desactivarlas todas: poner las cuatro en `none`.
+  --sl-anim-overlay: sl-fade-in var(--ui-duration-fast) var(--ui-ease);
+  --sl-anim-panel: sl-panel-in var(--ui-duration-normal) var(--ui-ease);
+  --sl-anim-section: sl-section-in var(--ui-duration-normal) var(--ui-ease);
+  --sl-anim-field: sl-rise-in var(--ui-duration-normal) var(--ui-ease);
+  --sl-anim-toast-in: sl-toast-in-down var(--ui-duration-normal) var(--ui-ease);
+  --sl-anim-toast-out: sl-toast-out var(--ui-duration-fast) var(--ui-ease);
+  // Personalización (panel Apariencia): estos atributos los pone el frontend
+  // en la raíz y cambian toda la app sin tocar componentes.
+  // Sin sombras: las tres elevaciones se apagan (el foco visible no se toca).
+  &[data-shadows='off'] {
+    --ui-shadow-sm: none;
+    --ui-shadow-md: none;
+    --ui-shadow-lg: none;
+  }
+
+  // Esquinas cuadradas: radios mínimos (los pill quedan como píldoras chicas).
+  &[data-rounded='square'] {
+    --ui-radius-sm: 3px;
+    --ui-radius-md: 5px;
+    --ui-radius-lg: 7px;
+    --ui-radius-xl: 9px;
+    --ui-radius-pill: 6px;
+  }
+
+  // Esquinas redondas: radios grandes en todo.
+  &[data-rounded='round'] {
+    --ui-radius-sm: 12px;
+    --ui-radius-md: 16px;
+    --ui-radius-lg: 22px;
+    --ui-radius-xl: 28px;
+    --ui-radius-pill: 999px;
+  }
+
+  // Esquinas personalizadas: radios desde el redondeado elegido (las píldoras
+  // siguen siendo píldoras para no romper interruptores ni deslizadores).
+  &[data-rounded='custom'] {
+    --ui-radius-sm: max(0px, calc(var(--sl-border-radius) - 2px));
+    --ui-radius-md: var(--sl-border-radius);
+    --ui-radius-lg: calc(var(--sl-border-radius) + 4px);
+    --ui-radius-xl: calc(var(--sl-border-radius) + 8px);
+    --ui-radius-pill: 999px;
+  }
+}

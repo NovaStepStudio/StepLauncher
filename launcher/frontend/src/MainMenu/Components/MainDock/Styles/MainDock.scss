@@ -1,0 +1,145 @@
+// Estilos del Dock: barra de lanzamiento horizontal compacta, estilo desktop.
+// Sin estado activo persistente: solo hover.
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+  padding: 0.45rem 0.3rem;
+  border: none;
+  border-radius: var(--dock-radius);
+  background: var(--sl-dock-bg);
+  box-shadow: var(--ui-shadow-md);
+}
+
+// Zonas laterales elásticas: empujan el Jugar justo al centro,
+// mida lo que mida cada lado.
+.dock-zone {
+  display: flex;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+
+.dock-zone-left {
+  flex: 1 1 0;
+  justify-content: flex-start;
+}
+
+.dock-zone-right {
+  flex: 1 1 0;
+  justify-content: flex-end;
+}
+
+// Botón principal Jugar: ancho protagonista, icono + texto en fila.
+.dock-play {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--dock-height);
+  padding: 0 1.4rem;
+  border: none;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  cursor: pointer;
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-primary) 88%, black);
+  }
+
+  // Ocupado (abriendo o en el minuto posterior): sin clics ni hover.
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+
+    &:hover {
+      background: var(--color-primary);
+    }
+  }
+}
+
+.dock-play-icon {
+  width: calc(var(--sl-icon-dock) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-dock) * var(--sl-icon-scale));
+}
+
+.dock-play-label {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: var(--sl-display-shadow, none);
+  // Las fases del arranque (descargando/verificando N/M) alargan el texto:
+  // se corta con puntos para no romper el dock.
+  max-width: 16rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Acciones secundarias: icono + mini texto.
+.dock-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 3.6rem;
+  min-height: var(--dock-height);
+  padding: 0.4rem 0.5rem;
+  border: none;
+  border-radius: var(--ui-radius-lg);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--sl-panel-hover);
+    color: var(--color-text);
+  }
+
+  // Sin conexión: el botón no abre nada, así que icono y texto se apagan. El
+  // badge de la esquina y el tooltip siguen a la vista (ahí está el porqué).
+  &:disabled {
+    cursor: not-allowed;
+
+    .dock-icon,
+    .dock-avatar,
+    .dock-label {
+      opacity: 0.35;
+    }
+
+    &:hover {
+      background: transparent;
+      color: var(--color-text-muted);
+    }
+  }
+}
+
+.dock-icon {
+  width: calc(var(--sl-icon-dock) * var(--sl-icon-scale));
+  height: calc(var(--sl-icon-dock) * var(--sl-icon-scale));
+}
+
+// Avatar de la cuenta del jugador (el botón de cuenta en vez de icono).
+.dock-avatar {
+  width: calc((var(--sl-icon-dock) + 4px) * var(--sl-icon-scale));
+  height: calc((var(--sl-icon-dock) + 4px) * var(--sl-icon-scale));
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dock-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1;
+}

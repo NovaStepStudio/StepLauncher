@@ -1,6 +1,8 @@
 // Cabecera compacta de las páginas de cuenta (login, registro, panel).
 // Sigue el patrón FirstPrew de Download/Changelog con el fondo 1.webp.
 <script setup lang="ts">
+import decoDragon from '../../../assets/decorations/ender_dragon.png';
+
 defineProps<{
     titulo: string;
     subtitulo: string;
@@ -11,6 +13,7 @@ defineProps<{
 
 <template>
     <div class="FirstPrew">
+        <img class="DecoCard" :src="decoDragon" alt="" aria-hidden="true" loading="eager" decoding="async">
         <div class="TextAndButtons">
             <div class="AppName sl-enter" style="--sl-delay: 0s">
                 <img class="sl-float" src="../../../assets/logo-step-white.png" alt="StepLauncher" loading="eager" decoding="async" fetchpriority="high">
@@ -37,6 +40,7 @@ defineProps<{
     justify-content: space-between;
     align-items: center;
     padding-top: 4rem;
+    overflow: clip;
     z-index: 1;
     &::after{
         content: '';
@@ -54,6 +58,20 @@ defineProps<{
         display: flex;
         justify-content: center;
         align-items: center;
+    }
+    // Guardián de la cuenta: tarjeta enmarcada a la derecha,
+    // con sombra y sin blends ni flotación. Solo escritorio.
+    .DecoCard{
+        position: absolute;
+        left: calc(50% - 10rem);
+        transform: translateX(-50%);
+        bottom: 4rem;
+        height: 13rem;
+        width: auto;
+        filter: drop-shadow(0 0 1rem #000);
+        pointer-events: none;
+        user-select: none;
+        z-index: -1;
     }
     .TextAndButtons{
         width: 100%;
@@ -107,6 +125,13 @@ defineProps<{
                 line-height: 1.6;
                 opacity: .65;
             }
+        }
+    }
+}
+@media (max-width: 1000px){
+    .FirstPrew{
+        .DecoCard{
+            display: none;
         }
     }
 }

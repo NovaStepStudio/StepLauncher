@@ -1,0 +1,262 @@
+// Estilos del campo de color de la librería Ui.
+// Fila compacta (etiqueta + muestra) + popup con el selector completo.
+// Nota: el damero de transparencia es funcional (sin él no se lee el alfa).
+// Los espectros viven en los canvas (los pinta el .ts); aquí solo forma.
+// La forma usa los tokens de radio, borde, sombra y foco como el resto.
+.ui-color {
+  position: relative;
+}
+
+// Fila: etiqueta a la izquierda y muestra a la derecha, como cualquier ajuste.
+// La fila no abre nada: solo la muestra es botón.
+.ui-color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.ui-color-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+// Muestra del color actual: el único botón que abre el popup.
+.ui-color-swatch-btn {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Muestra del color actual (damero + color encima).
+.ui-color-chip {
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  border-radius: var(--ui-radius-sm);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+  background:
+    linear-gradient(var(--alpha-color, #fff), var(--alpha-color, #fff)),
+    repeating-conic-gradient(var(--color-text-faint) 0 25%, var(--color-surface-3) 0 50%) 0 0 / 0.8rem 0.8rem;
+}
+
+// Popup fijo junto a la fila (no lo recorta ningún scroll).
+.ui-color-pop {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 13rem;
+  height: max-content;
+  padding: 0.7rem;
+  border-radius: var(--ui-radius-lg);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface-2);
+  box-shadow: var(--ui-shadow-lg);
+}
+
+// Área de saturación (→) y brillo (↑): el lienzo la pinta entera.
+.ui-color-area {
+  position: relative;
+  border-radius: var(--ui-radius-md);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+  cursor: crosshair;
+  touch-action: none;
+
+  &:focus-visible {
+    box-shadow: var(--ui-focus-ring);
+    outline: none;
+  }
+}
+
+.ui-color-area-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: inherit;
+}
+
+// Punto que marca el color dentro del área.
+.ui-color-dot {
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+// Tira a todo ancho con su nombre arriba (el tono no se esconde).
+.ui-color-striprow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.ui-color-caption {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.ui-color-track {
+  position: relative;
+  height: 0.9rem;
+  border-radius: var(--ui-radius-pill);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+}
+
+// Damero bajo el fundido de transparencia.
+.ui-color-track-alpha {
+  background: repeating-conic-gradient(
+    var(--color-text-faint) 0 25%,
+    var(--color-surface-3) 0 50%
+  ) 0 0 / 0.9rem 0.9rem;
+}
+
+// Lienzo de cada tira (arcoíris o fundido): rellena la pista.
+.ui-color-strip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  display: block;
+}
+
+// Entrada invisible que conserva arrastre, teclado y foco.
+.ui-color-input {
+  position: absolute;
+  inset: -0.3rem 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &::-webkit-slider-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    appearance: none;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  &::-moz-range-thumb {
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  }
+
+  &::-moz-range-track {
+    background: transparent;
+  }
+}
+
+// HEX editable a todo el ancho del popup.
+.ui-color-hexinput {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--ui-radius-sm);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-border-strong);
+  }
+
+  &:focus-visible {
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-invalid {
+    border-color: var(--color-danger);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+}
+
+// Paleta rápida: hasta 10 muestras.
+.ui-color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ui-color-swatch {
+  width: 1.4rem;
+  height: 1.4rem;
+  padding: 0;
+  border-radius: var(--ui-radius-sm);
+  // El grosor y el tipo de línea los pone Apariencia (modo Custom).
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-current {
+    border-color: var(--color-text);
+    box-shadow: 0 0 0 1px var(--color-text);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}

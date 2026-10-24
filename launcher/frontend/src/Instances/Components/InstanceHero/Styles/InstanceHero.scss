@@ -1,0 +1,258 @@
+// Estilos del héroe de una instancia: franja con el fondo, identidad y
+// el editor único de datos (nombre visible, descripción, grupo, etiquetas,
+// marcas, icono y fondo). Usa los bloques compartidos del dominio para no
+// repetir voz visual. Superficies planas, sin gradientes.
+@use '../../../Styles/blocks';
+
+.instance-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+// Franja con el fondo de la instancia.
+.instance-hero-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.instance-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.instance-hero-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.5);
+}
+
+// Marcas y editor, arriba a la derecha. El contenedor va por encima del
+// banner (z-index) y cada botón descansa sobre una pastilla opaca: sobre una
+// imagen el icono solo no se distingue y el clic parece perderse.
+.instance-hero-flags {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.instance-hero-flag {
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-radius-pill);
+  background: rgba(10, 11, 13, 0.75);
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: rgba(10, 11, 13, 0.95);
+  }
+
+  &.is-on {
+    background: var(--color-primary);
+
+    :deep(svg) {
+      color: var(--color-primary-contrast);
+    }
+  }
+}
+
+// Identidad y acciones, abajo del fondo.
+.instance-hero-bottom {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  min-height: 16rem;
+  padding: 1.3rem 1.3rem 1.2rem;
+}
+
+.instance-hero-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.instance-hero-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.instance-hero-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 0.25rem;
+}
+
+.instance-hero-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.instance-hero-sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.instance-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+.instance-hero-chip {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--ui-radius-pill);
+  background: rgba(4, 6, 9, 0.55);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.instance-hero-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.instance-hero-play {
+  white-space: nowrap;
+}
+
+.instance-hero-description {
+  margin: 0;
+  padding: 0 0.2rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+// Editor único: bloque plano con las mismas voces que el resto del dominio.
+.instance-hero-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+  animation: var(--sl-anim-section);
+}
+
+.instance-hero-editor-key {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  word-break: break-all;
+
+  code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--color-text);
+  }
+}
+
+// Interruptores de marcas, en fila dentro de la rejilla.
+.instance-hero-flags-form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.15rem;
+}
+
+// Icono y fondo: miniatura + texto + botón.
+.instance-hero-assets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.6rem;
+}
+
+.instance-hero-asset {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.35rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-hover);
+}
+
+.instance-hero-asset-preview {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &.is-wide {
+    width: 4.6rem;
+  }
+}
+
+.instance-hero-asset-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+
+  strong {
+    font-size: 0.82rem;
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+  }
+}
+
+// En estrecho el héroe apila identidad y acciones.
+@media (max-width: 640px) {
+  .instance-hero-bottom {
+    flex-wrap: wrap;
+    min-height: 13rem;
+  }
+
+  .instance-hero-actions {
+    width: 100%;
+  }
+
+  .instance-hero-asset {
+    flex-wrap: wrap;
+  }
+}

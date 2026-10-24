@@ -14,6 +14,7 @@ import bg7 from '../../../assets/background/7.webp';
 import bg8 from '../../../assets/background/8.webp';
 import bg9 from '../../../assets/background/9.webp';
 import bg10 from '../../../assets/background/10.webp';
+import duoVolando from '../../../assets/decorations/steve_and_alex.png';
 
 // Imports estáticos del 1 al 10: Vite los incluye en el bundle final.
 const fondos: string[] = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8, bg9, bg10];
@@ -96,6 +97,7 @@ onUnmounted(() => {
 <template>
     <div class="FirstPrew" id="home">
         <div class="Bg" :class="{ on: encendido }" :style="{ backgroundImage: fondo ? `url(${fondo})` : undefined }" aria-hidden="true"></div>
+        <img class="DecoDuo sl-float" :src="duoVolando" alt="" aria-hidden="true" loading="eager" decoding="async">
         <div class="TextAndButtons">
             <div class="AppName sl-enter" style="--sl-delay: 0s">
                 <img class="sl-float LogoBtn" src="../../../assets/logo-step-white.png" alt="StepLauncher" loading="eager" decoding="async" fetchpriority="high" @click="emite('clicLogo')">
@@ -145,6 +147,7 @@ onUnmounted(() => {
     justify-content: space-between;
     align-items: center;
     background: #000;
+    overflow: clip;
     z-index: 1;
     .Bg{
         position: absolute;
@@ -170,6 +173,21 @@ onUnmounted(() => {
         justify-content:center;
         align-items:center;
     }
+    // Dúo con élitros: fondo negro puro que se funde con la página
+    // gracias al blend screen; flota en la esquina superior derecha.
+    .DecoDuo{
+        position: absolute;
+        top: 4.5rem;
+        right: 2rem;
+        width: 15rem;
+        max-width: 38vw;
+        height: auto;
+        mix-blend-mode: screen;
+        opacity: .9;
+        pointer-events: none;
+        user-select: none;
+        z-index: 0;
+    }
     .TextAndButtons{
         width: 50%;
         flex-direction:column;
@@ -177,6 +195,8 @@ onUnmounted(() => {
         text-align:left;
         padding-left: 6rem;
         gap: 1rem;
+        position: relative;
+        z-index: 1;
         .AppName{
             gap: .5rem;
             font-family: 'Lexend';
@@ -277,6 +297,7 @@ onUnmounted(() => {
     .Image {
         position: relative;
         margin: 5rem;
+        z-index: 1;
         img{
             transform: perspective(120px) rotateY(-2deg);
             border-radius: .5rem;
@@ -314,6 +335,12 @@ onUnmounted(() => {
         justify-content:center;
         gap: 1rem;
         padding: 5rem 1.5rem 2rem 1.5rem;
+        .DecoDuo{
+            top: 4rem;
+            right: 1rem;
+            width: 10rem;
+            opacity: .7;
+        }
         .TextAndButtons{
             width: 100%;
             padding-left: 0;
@@ -358,6 +385,10 @@ onUnmounted(() => {
 @media (max-width: 600px){
     .FirstPrew{
         padding: 4.5rem 1rem 1.5rem 1rem;
+        .DecoDuo{
+            width: 7.5rem;
+            opacity: .55;
+        }
         .TextAndButtons{
             .AppName{
                 img{

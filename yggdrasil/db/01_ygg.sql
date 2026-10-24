@@ -70,6 +70,22 @@ comment on column public.ygg_joins.verified_at is
 comment on column public.ygg_joins.server_ip is
   'IP del servidor Minecraft que verificó la sesión (sirve para ver dónde juegan tus usuarios).';
 
+-- Presencia en tiempo real: último aviso "sigo online" del juego por token.
+-- Lo escribe `POST /friends/heartbeat` y lo lee `GET /friends/presence`
+-- (ver ADR-Y14). Mismo patrón que la auditoría de joins: columnas propias
+-- sobre una tabla ya existente, sin tablas nuevas. Best-effort: si faltan
+-- por no re-pegar el SQL, el heartbeat igual responde éxito y la presencia
+-- degrada al cálculo previo (token vivo + joins).
+alter table public.ygg_tokens
+  add column if not exists last_seen_at timestamptz;
+alter table public.ygg_tokens
+  add column if not exists last_status text;
+
+comment on column public.ygg_tokens.last_seen_at is
+  'Último heartbeat del juego con este token (null = el juego aún no avisó).';
+comment on column public.ygg_tokens.last_status is
+  'Estado abierto del juego en el último heartbeat (online, menu, playing, …).';
+
 -- Mapa hash → textura para `GET /textures/:hash` (caché de escritura).
 -- El hash es el SHA-256 del PNG: el cliente lo usa como clave de caché y la
 -- URL es estable. Se rellena solo al servir perfiles (write-through); las

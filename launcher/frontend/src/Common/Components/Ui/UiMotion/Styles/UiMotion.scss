@@ -1,0 +1,12 @@
+// Estilos del motion global. Entrada de abajo hacia arriba, escalonada.
+// Solo anima al verse (la clase la pone el observador).
+.ui-motion {
+  opacity: 0;
+}
+
+.ui-motion.is-visible {
+  opacity: 1;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+  animation-delay: calc(var(--ui-stagger) * var(--index, 0));
+}

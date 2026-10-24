@@ -1,0 +1,148 @@
+// Layout del menú principal: fondo visible + rail flotante + islas propias.
+// El centro queda vacío para que se vea el fondo del usuario.
+// El fondo vive en una capa propia (::before) para poder desenfocarlo sin
+// tocar el contenido: todos los hijos son posicionados y pintan encima.
+.main-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  // 100 % (no 100vh): con el zoom global las unidades de viewport se
+  // encogen y el menú quedaba más bajo que la ventana (bandas negras).
+  height: 100%;
+  width: 100%;
+  padding: 1.5rem;
+  overflow: hidden;
+  // Crea su propio contexto: el fondo queda detrás de todo el contenido.
+  isolation: isolate;
+  color: var(--color-text);
+  background: var(--color-background);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sl-bg-image, url('../../../assets/background/bg.webp')) center / cover no-repeat;
+
+    // Desenfoque solo si la zona elegida incluye el fondo del launcher.
+    [data-blur='on'][data-blur-target='background'] &,
+    [data-blur='on'][data-blur-target='both'] & {
+      filter: blur(14px);
+      transform: scale(1.05);
+    }
+  }
+}
+
+// Velo de oscurecimiento del fondo ("Oscurecer fondo"). Vive en su propia
+// capa, por encima de la imagen y del video: antes iba dentro del ::before
+// (la capa de la imagen) y el video animado, que se pinta después, tapaba
+// el velo y el fondo animado nunca se oscurecía.
+.main-menu-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sl-bg-veil);
+  pointer-events: none;
+}
+
+// Puerta de entrada: montado tras el bootstrap, las entradas esperan a
+// menu-entered para correr con la app ya visible (nada anima tras el panel).
+.main-menu:not(.menu-entered) .ui-motion,
+.main-menu:not(.menu-entered) [data-enter],
+.main-menu:not(.menu-entered) [data-menu-enter] {
+  opacity: 0;
+  animation: none;
+}
+
+// Entrada escalonada del menú: cada pieza entra con movimiento real,
+// una tras otra (el --index lo pone la plantilla). Tiempos y curva de
+// los tokens; el apagado global ([data-anim='off']) la mata sola.
+.menu-entered [data-menu-enter] {
+  opacity: 1;
+  animation-duration: var(--ui-duration-normal);
+  animation-timing-function: var(--ui-ease);
+  animation-fill-mode: backwards;
+  animation-delay: calc(120ms + var(--ui-stagger) * var(--index, 0) * 2);
+}
+
+// Rail lateral: entra deslizándose desde la izquierda.
+.menu-entered [data-menu-enter='left'] {
+  animation-name: sl-menu-left-in;
+}
+
+// Isla de cuenta y dock: entran subiendo desde abajo.
+.menu-entered [data-menu-enter='up'] {
+  animation-name: sl-menu-up-in;
+}
+
+// Video de fondo: capa propia detrás del contenido.
+.main-menu-video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+
+  // Desenfoque como la imagen (misma zona elegida, mismo recorte).
+  [data-blur='on'][data-blur-target='background'] &,
+  [data-blur='on'][data-blur-target='both'] & {
+    filter: blur(14px);
+    transform: scale(1.05);
+  }
+}
+
+// Cambio de fondo: la imagen y el video funden a la vista (el apagado
+// global [data-anim='off'] mata la animación solo).
+.main-menu.bg-swapping::before,
+.main-menu.bg-swapping .main-menu-video {
+  animation: sl-fade-in var(--ui-duration-normal) var(--ui-ease);
+}
+
+// Carga del fondo pesado: pastilla centrada que no bloquea clics y queda
+// entre el fondo y el contenido (transitoria, solo con archivos grandes).
+.main-menu-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.main-menu-loader-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+  box-shadow: var(--ui-shadow-md);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+// Giro continuo del loader (plano, sin gradientes).
+.main-menu-loader-spinner {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--ui-radius-pill);
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-text);
+  animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
+}
+
+// Isla propia de la cuenta: abajo a la izquierda, fuera del sidebar.
+.user-island {
+  position: absolute;
+  left: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.4rem;
+  border: none;
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+  box-shadow: var(--ui-shadow-md);
+}

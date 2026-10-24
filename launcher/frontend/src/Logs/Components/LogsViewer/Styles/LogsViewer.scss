@@ -1,0 +1,64 @@
+// Visor de registros: superficie plana a sangre (sin burbuja ni marco
+// redondeado), monoespaciado y con su propio scroll. El texto va a 13 px
+// fijos: el tamaño no se personaliza.
+.logs-viewer {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--color-surface);
+  border-radius: var(--ui-radius-lg);
+  margin: 0.75rem;
+  box-shadow: var(--sl-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.logs-viewer-text {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 1rem 1.15rem;
+  overflow: auto;
+  user-select: text;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-background);
+  border: none;
+  border-radius: 0;
+  tab-size: 4;
+}
+
+// Cada línea es un elemento para poder colorear su texto sin marcar todo el
+// bloque. Colores planos del sistema, sin sombras ni glows: la salida normal
+// (INFO) no cambia de color a propósito, para no saturar el log.
+.logs-viewer-line {
+  &.is-error {
+    color: var(--color-danger);
+  }
+  &.is-warn {
+    color: var(--color-warning);
+  }
+  &.is-debug {
+    color: var(--color-text-faint);
+  }
+  // El informe de arranque del launcher dentro del log del juego va tenue.
+  &.is-launcher {
+    color: var(--color-text-muted);
+  }
+}
+
+.logs-viewer-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  margin: 0;
+  padding: 2rem 1.5rem;
+  font-size: 0.88rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
