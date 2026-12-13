@@ -12,9 +12,9 @@ func (m *Manager) UpdateMinecraft(mc MinecraftConfig) error {
 	m.cfg.MinecraftConfig = mc
 	m.sanitize()
 	m.mu.Unlock()
-	m.logf("Configuracion Minecraft actualizada: javaMode=%s javaCustom=%s window=%dx%d fullscreen=%v offline=%v compat=%v customAgent=%v path=%s customClient=%v deobfuscate=%v",
+	m.logf("Configuracion Minecraft actualizada: javaMode=%s javaCustom=%s window=%dx%d fullscreen=%v offline=%v compat=%v customAgent=%v path=%s",
 		mc.JavaMode, mc.JavaCustomPath, mc.WindowWidth, mc.WindowHeight, mc.Fullscreen, mc.OfflineMode, mc.CompatMode,
-		mc.CustomAgentEnabled, mc.CustomAgentPath, mc.CustomClientEnabled, mc.DeobfuscateClient)
+		mc.CustomAgentEnabled, mc.CustomAgentPath)
 	return m.Save()
 }
 

@@ -1,0 +1,32 @@
+{
+  "name": "lwjgl-pojav",
+  "version": "3.3.3-snapshot",
+  "descripcion": "JAR de LWJGL/GLFW exactamente iguales a los que usa PojavLauncher. Son la base de natives y clases que StepRuntime necesita para ejecutar Minecraft Java.",
+  "origen": {
+    "repositorio": "https://github.com/PojavLauncherTeam/PojavLauncher",
+    "commit": "b12ad048157b3aa255d078c235dd4571e1900309",
+    "ruta": "jre_lwjgl3glfw/libs",
+    "clon_local": "research/02-pojav-launcher",
+    "licencia": "BSD-3-Clause (LWJGL); jsr305 bajo Apache-2.0"
+  },
+  "archivos": [
+    "jsr305.jar",
+    "lwjgl-freetype.jar",
+    "lwjgl-glfw.jar",
+    "lwjgl-jemalloc.jar",
+    "lwjgl-lwjglx.jar",
+    "lwjgl-nanovg.jar",
+    "lwjgl-openal.jar",
+    "lwjgl-opengl.jar",
+    "lwjgl-stb.jar",
+    "lwjgl-tinyfd.jar",
+    "lwjgl.jar"
+  ],
+  "checksums": "SHA256SUMS",
+  "verificacion": "cd runtime/lwjgl && sha256sum -c SHA256SUMS",
+  "notas": [
+    "Se copiaron sin modificar desde el clon de solo lectura.",
+    "Las clases parcheadas de GLFW/CallbackBridge viven en jre_lwjgl3glfw/src/main/java del clon; no se han copiado todavía.",
+    "Estos JAR son de escritorio/Java estándar; el soporte Android depende además del JRE ARM64 y de los natives compilados."
+  ]
+}

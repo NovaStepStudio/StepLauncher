@@ -57,9 +57,9 @@ const mostrar = computed(() => !ctx || ctx.consulta.value.trim() === '' || visib
             height: 2.5rem;
             flex-shrink: 0;
             border-radius: .7rem;
-            border: 1px solid #ffffff25;
-            background: #fff;
-            color: #000;
+            border: 1px solid #ffffff16;
+            background: #ffffff08;
+            color: #fff;
             svg{
                 width: 1.25rem;
                 height: 1.25rem;

@@ -1,8 +1,7 @@
-// Validaciones de cliente, espejo de la API v1. La API tiene la última palabra.
+// Validaciones de cliente, espejo de la API v3. La API tiene la última palabra.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const USERNAME_RE = /^[A-Za-z0-9._-]+$/;
-const DISPLAY_RE = /^[\p{L}\p{N} _-]+$/u;
 
 export function validarEmail(valor: string): string {
     const email = valor.trim().toLowerCase();
@@ -21,15 +20,6 @@ export function validarUsername(valor: string): string {
     return '';
 }
 
-export function validarDisplayName(valor: string): string {
-    const nombre = valor.trim();
-    if (!nombre) return 'Elegí un nombre visible.';
-    if (nombre.length < 3) return 'Mínimo 3 caracteres.';
-    if (nombre.length > 32) return 'Máximo 32 caracteres.';
-    if (!DISPLAY_RE.test(nombre)) return 'Solo letras, números, espacios y guiones.';
-    return '';
-}
-
 export function validarPassword(valor: string): string {
     if (!valor) return 'Ingresá una contraseña.';
     if (valor.length < 8) return 'Mínimo 8 caracteres.';
@@ -37,9 +27,9 @@ export function validarPassword(valor: string): string {
     return '';
 }
 
-// Bio libre hasta 5000 caracteres; vacía significa sin bio (la API la borra).
+// Descripción libre hasta 250 caracteres; vacía significa sin bio (la API la borra).
 export function validarBio(valor: string): string {
-    if (valor.length > 5000) return 'Máximo 5000 caracteres.';
+    if (valor.length > 250) return 'Máximo 250 caracteres.';
     return '';
 }
 
@@ -49,11 +39,4 @@ export function validarIdentificador(valor: string): string {
     return '';
 }
 
-// Código de verificación del correo (OTP de 6 dígitos o hash del enlace).
-export function validarCodigo(valor: string): string {
-    const codigo = valor.trim();
-    if (!codigo) return 'Ingresá el código que te llegó por correo.';
-    if (codigo.length < 6) return 'Ese código es demasiado corto.';
-    if (codigo.length > 4096) return 'Ese código es demasiado largo.';
-    return '';
-}
+

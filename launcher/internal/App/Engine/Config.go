@@ -80,6 +80,9 @@ func (e *Engine) SetConcurrentDownloads(n int) {
 // SetDownloadJava activa o desactiva la descarga del Java oficial de Mojang
 // en vivo (las descargas nuevas lo respetan).
 func (e *Engine) SetDownloadJava(v bool) {
+	if platform.IsAndroid() {
+		v = false
+	}
 	cfg := e.config.Get()
 	cfg.DownloadJavaRuntime = &v
 	e.config.UpdateConfig(cfg)

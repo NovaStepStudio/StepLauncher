@@ -11,9 +11,18 @@
   width: 100%;
 }
 
-// Incrustada dentro de un panel: menos aire y rejilla algo más apretada.
+// Incrustada dentro de un panel (pestaña Galería del detalle del mod):
+// menos aire, ancho acotado (la rejilla no se estira a lo ancho de la
+// ventana) y NADA rebasa al panel que la aloja. La rejilla incrustada no
+// usa motion: sin cascada ni solapes en la entrada.
 .shot-gallery.is-embedded {
-  gap: 0.8rem;
+  gap: 0.7rem;
+  min-width: 0;
+  width: 100%;
+  max-width: 54rem;
+  // Centrada dentro del anfitrión (no queda pegada a la izquierda con
+  // la mitad del panel vacía).
+  margin-inline: auto;
 }
 
 // Barra: títulos a la izquierda + herramientas a la derecha.
@@ -68,8 +77,16 @@
 }
 
 .is-embedded .shot-gallery-grid {
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: 0.6rem;
+  // Grilla fija de 4 columnas (8 por página = dos filas de 4): nunca una
+  // sola fila estirada ni columnas imposibles de encoger.
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+// Las celdas (UiMotion en normal, div plano en incrustada) siempre pueden
+// encoger: la rejilla nunca desborda a su contenedor.
+.shot-gallery-cell {
+  min-width: 0;
 }
 
 // Tarjeta de captura: miniatura arriba y ficha abajo.
@@ -148,6 +165,33 @@
   color: var(--color-text-muted);
 }
 
+// En incrustada la tipografía y los aires bajan: la galería debe respetar
+// al panel que la aloja y no reventar su contenedor.
+.is-embedded .shot-gallery-bar {
+  gap: 0.4rem;
+}
+
+.is-embedded .shot-gallery-subtitle {
+  font-size: 0.85rem;
+}
+
+.is-embedded .shot-gallery-tools {
+  gap: 0.4rem;
+}
+
+.is-embedded .shot-gallery-card-body {
+  padding: 0.45rem 0.55rem 0.55rem;
+  gap: 0.1rem;
+}
+
+.is-embedded .shot-gallery-card-name {
+  font-size: 0.72rem;
+}
+
+.is-embedded .shot-gallery-card-meta {
+  font-size: 0.64rem;
+}
+
 // Paginador centrado bajo la rejilla.
 .shot-gallery-pager {
   display: flex;
@@ -184,10 +228,15 @@
   color: var(--color-text-muted);
 }
 
-// En estrecho las herramientas bajan a su propia fila.
+// En estrecho las herramientas bajan a su propia fila y la rejilla
+// incrustada pasa a dos columnas.
 @media (max-width: 640px) {
   .shot-gallery-tools {
     grid-template-columns: minmax(0, 1fr);
     max-width: none;
+  }
+
+  .is-embedded .shot-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

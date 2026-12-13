@@ -150,7 +150,7 @@
 // Cifras sueltas en fila (sin cajas).
 .instance-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
   gap: 0.6rem 1rem;
 }
 
@@ -179,6 +179,22 @@
 .instance-armed {
   background: color-mix(in srgb, var(--color-danger) 18%, transparent);
   color: var(--color-danger);
+}
+
+// En estrecho las cabeceras y las filas se acomodan sin recortes.
+@media (max-width: 700px) {
+  .instance-block-head {
+    flex-wrap: wrap;
+
+    .instance-block-title {
+      flex: 1 1 100%;
+    }
+  }
+
+  .instance-row {
+    flex-wrap: wrap;
+    padding-right: 0.5rem;
+  }
 }
 
 // En estrecho los bloques de dos campos caen a una columna.

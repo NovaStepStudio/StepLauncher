@@ -27,7 +27,7 @@
           <StepIntro v-else-if="step.id === 'intro'" />
           <StepPersonalize v-else-if="step.id === 'personalize'" />
           <StepConfigure v-else-if="step.id === 'configure'" />
-          <StepAccount v-else-if="step.id === 'account'" />
+          <StepAccount v-else-if="step.id === 'account'" @completed="next" />
           <StepAlmost v-else-if="step.id === 'almost'" />
           <StepDone v-else-if="step.id === 'done'" @finish="finish" @jump="goToId" />
         </div>

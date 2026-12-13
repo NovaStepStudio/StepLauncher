@@ -15,7 +15,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -23,9 +25,9 @@ import (
 	"StepLauncher/internal/Game/Accounts/Auth"
 	downloads "StepLauncher/internal/Game/Downloads"
 	"StepLauncher/internal/Game/History"
+	platform "StepLauncher/internal/System/Platform"
 	globalutils "StepLauncher/internal/System/Utils"
 
-	deobfuscate "StepLauncher/internal/Game/Deobfuscate"
 	gamelog "StepLauncher/internal/Game/Gamelog"
 	launch "StepLauncher/internal/Game/Launch"
 	utils "StepLauncher/internal/Game/Process"
@@ -175,7 +177,9 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 	useOfficial := adv.UseOfficialJava
 	if component == "" {
 		component = "jre-legacy"
-		if !useOfficial && adv.JavaExec == "" {
+		// En Android nunca se auto-conmuta al Java oficial: StepRuntime usa
+		// el Java configurado por el usuario (del sistema, gestionado o manual).
+		if !platform.IsAndroid() && !useOfficial && adv.JavaExec == "" {
 			// Auto-conmutación: si el Java del sistema es >= 17, los modloaders
 			// antiguos (Forge 1.12.2, etc.) no arrancan. Se usa el Java 8
 			// oficial automáticamente, igual que hace el launcher oficial.
@@ -195,6 +199,8 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 		}
 	}
 
+	l.log("Resolviendo Java: oficial=%t, ruta configurada=%q, runtimeDir=%q",
+		useOfficial, adv.JavaExec, adv.RuntimeDir)
 	javaPath, err := launch.ResolveJava(
 		component,
 		adv.RuntimeDir,
@@ -202,8 +208,10 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 		adv.JavaExec,
 	)
 	if err != nil {
+		l.log("ERROR: no se pudo resolver Java: %v", err)
 		return nil, fmt.Errorf("resolve java: %w", err)
 	}
+	l.log("Java resuelto: %s", javaPath)
 	logName := l.cfg.LauncherName
 	if l.cfg.InstanceName != "" {
 		logName = l.cfg.InstanceName
@@ -215,6 +223,9 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 		Limit:        adv.GameLogLines,
 		KeepDays:     adv.LogKeepDays,
 		MaxFiles:     adv.LogMaxFiles,
+		// Solo en Android los registros se agrupan por versión en
+		// <LogDir>/<version>/ con nombre fijo; en escritorio no cambia nada.
+		AndroidLayout: runtime.GOOS == "android",
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create game log: %w", err)
@@ -265,21 +276,25 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 		nativesDir = launch.NativesDir(adv.NativesBaseDir, baseVer)
 	}
 
-	// Desofuscación del cliente (experimental): se genera una copia con
-	// nombres legibles del jar de Mojang y el juego arranca con esa copia
-	// en lugar del original. El original NO se borra ni se toca.
-	clientJar := filepath.Join(adv.VersionsDir, clientJarVer, clientJarVer+".jar")
-	if adv.DeobfuscateClient {
-		remapped, err := l.ensureDeobfuscatedClient(clientJar, clientJarVer, javaPath)
-		if err != nil {
-			// No es fatal: se sigue con el jar original y se avisa en el log
-			// (el juego arranca igual, solo que sin desofuscar).
-			l.log("WARN: no se pudo desofuscar el cliente de %s: %v", clientJarVer, err)
+	// Precarga de la JVM en paralelo con la descarga/extracción de nativos:
+	// dejar cargados libpojavexec, libjli y las dependencias del JRE antes de
+	// crear la ventana evita que el arranque pague ese I/O y detecta fallos
+	// del runtime antes de montar el modo reposo.
+	warmJVM := make(chan error, 1)
+	if runtime.GOOS == "android" {
+		if _, _, engineNatives := utils.StepRuntimePaths(adv.RuntimeDir); engineNatives != "" {
+			l.log("Precargando el entorno de la JVM en paralelo a la extracción de nativos…")
+			go func() {
+				warmJVM <- utils.WarmStepRuntimeJava(javaPath, engineNatives)
+			}()
 		} else {
-			clientJar = remapped
-			l.log("Cliente desofuscado en uso: %s", remapped)
+			warmJVM <- nil
 		}
+	} else {
+		warmJVM <- nil
 	}
+
+	clientJar := filepath.Join(adv.VersionsDir, clientJarVer, clientJarVer+".jar")
 
 	classpath, cpEntries := launch.BuildClasspathWithClient(
 		l.ver.Libraries,
@@ -374,6 +389,13 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 	)
 
 	jvmArgs := l.buildJVMArgs(javaPath, vars, adv)
+	// Configuración oficial de log4j (la declara version.json). Sin esto,
+	// Minecraft usa su configuración interna y los "logs detallados" no
+	// hacían nada: los argumentos --log-level/--log-config no existen.
+	if loggingConfig := l.ensureLoggingConfig(adv); loggingConfig != "" {
+		jvmArgs = append(jvmArgs, "-Dlog4j.configurationFile="+loggingConfig)
+		l.log("Configuración de registros: %s", loggingConfig)
+	}
 	gameArgs := l.buildGameArgs(vars, adv)
 	mainClass := effectiveMain
 	if adv.ExecutionPlan != nil {
@@ -385,6 +407,16 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 		for _, a := range adv.ExecutionPlan.AdditionalGameArgs {
 			gameArgs = append(gameArgs, launch.SubstituteVars(a, vars))
 		}
+	}
+
+	// Minecraft no interpreta -D después de la clase principal: la JVM los
+	// ignora aunque el usuario los escriba en "argumentos del juego". Se
+	// mueven a los argumentos de la JVM para que surtan efecto (por ejemplo
+	// -Dorg.lwjgl.util.Debug=true, que activa los avisos de LWJGL).
+	if props, rest := splitGameSystemProperties(gameArgs); len(props) > 0 {
+		jvmArgs = append(jvmArgs, props...)
+		gameArgs = rest
+		l.log("Propiedades -D del juego movidas a la JVM: %d", len(props))
 	}
 
 	assetIndexVirtual := "unset"
@@ -439,19 +471,141 @@ func (l *Launcher) Launch() (*GameInstance, error) {
 	logPath := l.gameLog.GetLogPath()
 
 	procEnv := make(map[string]string)
-	for k, v := range launch.GPUEnvVars(adv.GPUPreference) {
+	device := adv.GPUDevice
+	preference := adv.GPUPreference
+	deviceVendor := ""
+	// "off" desactiva la fijación por completo: sin detección, sin preferencia
+	// heredada de gpuType y sin variables PRIME de dispositivo.
+	if strings.EqualFold(device, "off") {
+		device = ""
+		preference = ""
+	}
+	// El fabricante decide si las variables PRIME de NVIDIA tienen sentido.
+	// Solo se consulta la detección si hay una GPU elegida o una preferencia
+	// heredada (gpuType), para no arrancar PowerShell en cada partida.
+	if (device != "" && !strings.EqualFold(device, "auto")) || preference != "" {
+		gpus := platform.DetectGPUs()
+		if device != "" && !strings.EqualFold(device, "auto") {
+			found := false
+			for _, gpu := range gpus {
+				if gpu.ID == device {
+					deviceVendor = gpu.Vendor
+					found = true
+					break
+				}
+			}
+			// La GPU guardada ya no existe (o no se pudo detectar): mejor no
+			// forzar una dirección PCI inexistente.
+			if !found {
+				device = "auto"
+			}
+		}
+		if deviceVendor == "" && preference != "" {
+			wanted := ""
+			switch preference {
+			case "dgpu":
+				wanted = "dedicated"
+			case "igpu":
+				wanted = "integrated"
+			}
+			matched := false
+			for _, gpu := range gpus {
+				if gpu.Type == wanted {
+					deviceVendor = gpu.Vendor
+					matched = true
+					break
+				}
+			}
+			// Preferencia heredada que ya no encaja con el hardware (por
+			// ejemplo "dedicada" en un equipo solo con integrada).
+			if !matched {
+				preference = ""
+			}
+		}
+		if deviceVendor == "" {
+			for _, gpu := range gpus {
+				if gpu.IsDefault {
+					deviceVendor = gpu.Vendor
+					break
+				}
+			}
+		}
+	}
+	graphicsEnv := launch.GraphicsEnv(launch.GraphicsOptions{
+		Preference:          preference,
+		Device:              device,
+		DeviceVendor:        deviceVendor,
+		Backend:             adv.GPUBackend,
+		Preset:              adv.GPUPreset,
+		ShaderCacheDisabled: adv.GPUShaderCacheDisabled,
+		Threading:           adv.GPUThreadingEnabled(),
+		VsyncOff:            adv.GPUVsyncOff,
+	})
+	for k, v := range graphicsEnv {
 		procEnv[k] = v
 	}
 	for k, v := range adv.EnvironmentVars {
 		procEnv[k] = v
 	}
+	if len(graphicsEnv) > 0 {
+		// Se registran los valores para poder comprobar qué recibió el juego.
+		keys := make([]string, 0, len(graphicsEnv))
+		for k := range graphicsEnv {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		detail := make([]string, 0, len(keys))
+		for _, k := range keys {
+			detail = append(detail, k+"="+procEnv[k])
+		}
+		l.log("Gráficos aplicados: %s", strings.Join(detail, " "))
+	}
 	if len(procEnv) > 0 {
-		l.log("Setting %d environment variable(s) for game process", len(procEnv))
+		keys := make([]string, 0, len(procEnv))
+		for k := range procEnv {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		l.log("Variables de entorno del juego: %s", strings.Join(keys, ", "))
 	}
 
-	cmd, mcLogFile, outWriter, err := utils.LaunchProcess(
+	// Decisión explícita: StepRuntime solo existe en Android. En escritorio
+	// no se comprueba ni se invoca; el lanzamiento sigue siendo directo.
+	if runtime.GOOS == "android" && utils.StepRuntimeAvailable(adv.RuntimeDir) {
+		bin, jars, _ := utils.StepRuntimePaths(adv.RuntimeDir)
+		info, err := os.Stat(bin)
+		if err != nil {
+			l.log("StepRuntime: motor disponible pero no se puede inspeccionar %s: %v", bin, err)
+		} else {
+			l.log("StepRuntime: motor disponible; binario=%s modo=%o jars=%s", bin, info.Mode().Perm(), jars)
+		}
+		l.log("StepRuntime: delegando el lanzamiento")
+	} else if runtime.GOOS == "android" {
+		l.log("StepRuntime: motor no desplegado; lanzamiento directo de Java")
+	} else {
+		l.log("StepRuntime: no aplica en escritorio; lanzamiento directo de Java")
+	}
+
+	// La precarga corre en paralelo con la extracción de nativos; antes de
+	// crear la JVM se espera su resultado (sin bloquear si ya terminó).
+	if err := <-warmJVM; err != nil {
+		l.log("WARN: precarga de la JVM: %v (el lanzamiento la repetirá)", err)
+	}
+
+	// La versión base es la que decide si los shaders son antiguos (GLSL 120);
+	// en instancias modificadas el ID del version.json puede ser un nombre
+	// propio, así que se prefiere inheritsFrom cuando existe.
+	mcVersion := adv.BaseVersion
+	if mcVersion == "" {
+		mcVersion = l.ver.ID
+	}
+	renderer := adv.AndroidRenderer
+	if renderer == "" {
+		renderer = adv.Renderer
+	}
+	cmd, mcLogFile, outWriter, err := utils.LaunchProcessForRuntime(
 		javaPath, mainClass, adv.GameDir, logPath,
-		jvmArgs, gameArgs, procEnv,
+		jvmArgs, gameArgs, procEnv, adv.RuntimeDir, renderer, adv.LwjglStack, mcVersion,
 	)
 	if err != nil {
 		l.log("ERROR: Launch failed: %v", err)
@@ -704,6 +858,22 @@ func (l *Launcher) buildJVMArgs(javaPath string, vars map[string]string, adv Adv
 	return result
 }
 
+// splitGameSystemProperties separa las propiedades -D del resto de argumentos
+// del juego. La JVM solo reconoce -D antes de la clase principal; si llegan
+// detrás (como los escribía el usuario en la configuración) no hacen nada.
+// Solo se mueven las que tienen forma -Dclave=valor para no confundirlas con
+// el valor de otro argumento.
+func splitGameSystemProperties(args []string) (props, rest []string) {
+	for _, a := range args {
+		if strings.HasPrefix(a, "-D") && strings.Contains(a, "=") {
+			props = append(props, a)
+			continue
+		}
+		rest = append(rest, a)
+	}
+	return props, rest
+}
+
 func (l *Launcher) buildGameArgs(vars map[string]string, adv AdvancedConfig) []string {
 	features := launch.BuildFeaturesMap(adv.DemoUser, adv.CustomResolution)
 
@@ -715,7 +885,14 @@ func (l *Launcher) buildGameArgs(vars map[string]string, adv AdvancedConfig) []s
 		raw = l.ver.Arguments.Game
 	}
 
-	result := launch.BuildGameArgs(raw, mcArgs, vars, features, adv.Fullscreen)
+	// Android siempre arranca el juego a pantalla completa: se añade
+	// --fullscreen aunque la configuración del launcher ya lo resolviera.
+	fullscreen := adv.Fullscreen
+	if runtime.GOOS == "android" {
+		fullscreen = true
+	}
+
+	result := launch.BuildGameArgs(raw, mcArgs, vars, features, fullscreen)
 
 	if adv.ServerAddress != "" {
 		result = append(result, "--server", adv.ServerAddress)
@@ -730,20 +907,9 @@ func (l *Launcher) buildGameArgs(vars map[string]string, adv AdvancedConfig) []s
 		result = append(result, "--quickPlayPath", adv.QuickPlayPath)
 	}
 
-	// Logs detallados de la instancia: si no hay un nivel de log explícito, se
-	// fuerza el nivel debug del juego para que el registro sea más verboso.
-	if adv.DetailedLogs && adv.LogLevel == "" {
-		result = append(result, "--log-level", "debug")
-	}
-
-	if adv.LogLevel != "" {
-		result = append(result, "--log-level", adv.LogLevel)
-	}
-
-	if adv.MinecraftLogConfig != "" {
-		result = append(result, "--log-config", adv.MinecraftLogConfig)
-	}
-
+	// El nivel y el archivo de registros NO son argumentos del juego: se
+	// aplican con -Dlog4j.configurationFile (ver ensureLoggingConfig). Los
+	// antiguos --log-level/--log-config los ignoraba Minecraft.
 	if adv.AllowServerList != nil {
 		result = append(result, "--server-list-allowed", fmt.Sprintf("%t", *adv.AllowServerList))
 	}
@@ -772,6 +938,83 @@ func (l *Launcher) buildGameArgs(vars map[string]string, adv AdvancedConfig) []s
 	return result
 }
 
+var logLevelAttrRE = regexp.MustCompile(`(?i)(level\s*=\s*["'])(trace|debug|info|warn|warning|error|fatal|off)(["'])`)
+
+// ensureLoggingConfig prepara la configuración oficial de log4j declarada en
+// version.json y devuelve la ruta que debe recibir la JVM. Con registros
+// detallados genera una copia con nivel debug (o el nivel elegido por el
+// usuario). Vacío = el juego usa su configuración interna.
+func (l *Launcher) ensureLoggingConfig(adv AdvancedConfig) string {
+	if l.ver == nil || l.ver.Logging == nil || l.ver.Logging.Client == nil {
+		return ""
+	}
+	client := l.ver.Logging.Client
+	if client.File.ID == "" || client.File.URL == "" {
+		return ""
+	}
+	// Un archivo propio del usuario manda sobre el oficial.
+	if custom := strings.TrimSpace(adv.MinecraftLogConfig); custom != "" {
+		if st, err := os.Stat(custom); err == nil && !st.IsDir() {
+			return l.logConfigForLevel(adv, custom)
+		}
+		l.log("WARN: la configuración de registros indicada no existe: %s", custom)
+	}
+	dir := filepath.Join(adv.AssetsDir, "log_configs")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		return ""
+	}
+	dest := filepath.Join(dir, filepath.Base(client.File.ID))
+	if _, err := os.Stat(dest); err != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		task := downloads.DownloadTask{
+			URL:  client.File.URL,
+			Dest: dest,
+			SHA1: client.File.SHA1,
+			Size: client.File.Size,
+		}
+		l.log("Descargando configuración de registros: %s", client.File.ID)
+		if err := downloads.DownloadFile(ctx, task, downloads.DefaultHTTPClient(), 3, nil, 30000, 3); err != nil {
+			l.log("WARN: no se pudo descargar la configuración de registros: %v", err)
+			return ""
+		}
+	}
+	return l.logConfigForLevel(adv, dest)
+}
+
+// logConfigForLevel devuelve el archivo original o una copia con el nivel de
+// registro pedido. Los logs detallados usan debug; sin ellos, el oficial.
+func (l *Launcher) logConfigForLevel(adv AdvancedConfig, base string) string {
+	level := strings.ToLower(strings.TrimSpace(adv.LogLevel))
+	if level == "" {
+		if !adv.DetailedLogs {
+			return base
+		}
+		level = "debug"
+	}
+	switch level {
+	case "trace", "debug", "info", "warn", "warning", "error", "fatal", "off":
+	default:
+		level = "debug"
+	}
+	data, err := os.ReadFile(base)
+	if err != nil {
+		return base
+	}
+	updated := logLevelAttrRE.ReplaceAllString(string(data), "${1}"+level+"${3}")
+	if updated == string(data) {
+		return base
+	}
+	ext := filepath.Ext(base)
+	name := strings.TrimSuffix(filepath.Base(base), ext)
+	dest := filepath.Join(filepath.Dir(base), name+"-"+level+ext)
+	if err := os.WriteFile(dest, []byte(updated), 0644); err != nil {
+		l.log("WARN: no se pudo escribir la configuración de registros: %v", err)
+		return base
+	}
+	return dest
+}
+
 func (l *Launcher) isHWAccelDisabled() bool {
 	adv := l.adv()
 	if adv.HardwareAcceleration != nil {
@@ -790,6 +1033,11 @@ func (l *Launcher) initPaths() error {
 }
 
 func (l *Launcher) ensureOfficialJava() error {
+	// En Android no se descarga el runtime oficial de Mojang bajo ningún
+	// concepto (ni al lanzar): se usa el Java que el usuario haya elegido.
+	if platform.IsAndroid() {
+		return fmt.Errorf("Java oficial no disponible en Android; elige un Java del sistema o gestionado")
+	}
 	adv := l.adv()
 	component := l.ver.JavaVersion.Component
 	// Las versiones antiguas (pre-1.17) no declaran componente: se usa
@@ -968,13 +1216,7 @@ func (l *Launcher) downloadMissingLibraries(cpEntries *[]launch.ClasspathEntry, 
 
 	for i, m := range missing {
 		l.prepareEmit("libraries", i+1, total, filepath.Base(m.path), "", false)
-		// La copia desofuscada del cliente es un artefacto local: no se
-		// descarga de Mojang (eso pondría el jar ofuscado en su lugar). Se
-		// salta y se regenera en el próximo arranque.
-		if m.path == classpathClientJar && classpathClientJar != clientJar {
-			l.log("WARN [%d/%d] falta la copia desofuscada del cliente (%s): se regenerará en el próximo arranque", i+1, total, filepath.Base(m.path))
-			continue
-		}
+
 		if m.path == clientJar && l.ver.Downloads.Client.URL != "" {
 			label := "client jar: " + filepath.Base(m.path)
 			l.log("Downloading [%d/%d] %s", i+1, total, label)
@@ -1297,9 +1539,9 @@ func (l *Launcher) waitForExit(instance *GameInstance, mcLogFile *os.File, outWr
 
 	defer func() {
 		if outWriter != nil {
-			// Vacía la última línea y cualquier evento XML que quedara abierto
-			// antes de cerrar el archivo del log del juego.
-			outWriter.Flush()
+			// Vacía la última línea, cualquier evento XML que quedara abierto
+			// y cierra el registro nativo antes de cerrar el del juego.
+			outWriter.Close()
 		}
 		if mcLogFile != nil {
 			mcLogFile.Close()
@@ -1308,6 +1550,13 @@ func (l *Launcher) waitForExit(instance *GameInstance, mcLogFile *os.File, outWr
 	}()
 
 	err := instance.cmd.Wait()
+	// La salida de la JVM llega por un pipe: se vacía antes de leer el
+	// registro, porque las últimas líneas (incluido el marcador de cierre
+	// "Stopping!") pueden seguir en el buffer y decidirían mal si fue crash.
+	if outWriter != nil {
+		_ = outWriter.Close()
+		outWriter = nil
+	}
 	instance.mu.Lock()
 
 	stoppedByUser := instance.Status == GameStopped
@@ -1318,6 +1567,12 @@ func (l *Launcher) waitForExit(instance *GameInstance, mcLogFile *os.File, outWr
 	if err != nil {
 		if exitErr, ok := err.(interface{ ExitCode() int }); ok {
 			exitCode = exitErr.ExitCode()
+		} else {
+			// Sin código real (el proceso ya no era hijo nuestro) no se puede
+			// dar el cierre por bueno: antes se asumía 0 y el launcher decía
+			// "el juego salió bien" aunque la JVM no hubiera llegado a arrancar.
+			exitCode = -1
+			l.log("No se pudo leer el código de salida del juego: %v", err)
 		}
 	}
 
@@ -1810,60 +2065,6 @@ func ensureClientJarCopy(versionsDir, baseVer, launchVer string) error {
 		return err
 	}
 	return os.WriteFile(dst, data, 0644)
-}
-
-// ensureDeobfuscatedClient deja lista la copia desofuscada del jar del
-// cliente y devuelve su ruta. Si ya existe (de un arranque anterior) se
-// reutiliza tal cual: la desofuscación solo se hace una vez por versión.
-// El jar original de Mojang se conserva siempre en disco: lo único que
-// cambia es el jar que entra en el classpath.
-func (l *Launcher) ensureDeobfuscatedClient(clientJar, versionID, javaPath string) (string, error) {
-	adv := l.adv()
-	outJar := filepath.Join(filepath.Dir(clientJar), deobfuscate.RemappedJarName(versionID))
-	toolsDir := adv.ToolsDir
-	if toolsDir == "" {
-		toolsDir = filepath.Join(filepath.Dir(adv.VersionsDir), "cache", "tools")
-	}
-
-	// Sin el cliente original no hay nada que desofuscar (y el juego no
-	// podría arrancar tampoco): se baja antes de intentarlo.
-	if _, err := os.Stat(clientJar); err != nil {
-		if err := l.downloadClientJar(clientJar); err != nil {
-			return "", err
-		}
-	}
-
-	// Los modloaders (Forge, Fabric...) buscan el código ofuscado dentro
-	// del jar del cliente: con la copia desofuscada el juego no arranca.
-	if adv.ExecutionPlan != nil {
-		l.log("WARN: hay un modloader instalado y la desofuscación del cliente está activa: el juego probablemente fallará (el modloader busca el código ofuscado)")
-	}
-
-	l.prepareEmit("deobfuscate", 0, 0, "", "Desofuscando el cliente…", false)
-	res, err := deobfuscate.Ensure(context.Background(), deobfuscate.Options{
-		VersionID:    versionID,
-		ClientJar:    clientJar,
-		OutJar:       outJar,
-		ToolsDir:     toolsDir,
-		JavaPath:     javaPath,
-		MappingsURL:  l.ver.Downloads.ClientMappings.URL,
-		MappingsSHA1: l.ver.Downloads.ClientMappings.SHA1,
-		MappingsSize: l.ver.Downloads.ClientMappings.Size,
-		Log:          l.log,
-		Progress: func(msg string) {
-			l.prepareEmit("deobfuscate", 0, 0, "", msg, false)
-		},
-	})
-	l.prepareEmit("deobfuscate", 0, 0, "", "", true)
-	if err != nil {
-		return "", err
-	}
-	if res.Created {
-		l.log("Cliente desofuscado creado: %s (%d clases legibles, motor %s)", res.Path, res.Classes, res.Engine)
-	} else {
-		l.log("Cliente desofuscado reutilizado: %s", res.Path)
-	}
-	return res.Path, nil
 }
 
 // downloadClientJar baja el jar del cliente de Mojang (solo si falta).

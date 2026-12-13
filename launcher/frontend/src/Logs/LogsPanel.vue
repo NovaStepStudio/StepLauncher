@@ -7,23 +7,20 @@
           <BackIcon :size="18" :stroke-width="2" aria-hidden="true" />
         </UiButton>
         <div class="logs-titles">
-          <p class="logs-overline">Registros del launcher</p>
+          <p class="logs-overline">{{ tabLabel }}</p>
           <h2 class="logs-title">Registros</h2>
+          <p class="logs-meta">{{ summaryText }}</p>
         </div>
       </div>
       <div class="logs-topbar-actions">
         <UiButton variant="icon" aria-label="Actualizar registros" title="Actualizar" @click="refresh">
           <RefreshIcon :size="18" :stroke-width="2" aria-hidden="true" />
         </UiButton>
-        <UiButton variant="icon" aria-label="Abrir registro" title="Abrir" :disabled="!canOpenFile" @click="openCurrentFile">
+        <UiButton v-if="!isAndroid" variant="icon" aria-label="Abrir registro" title="Abrir" :disabled="!canOpenFile" @click="openCurrentFile">
           <FileTextIcon :size="18" :stroke-width="2" aria-hidden="true" />
         </UiButton>
-        <UiButton variant="icon" aria-label="Abrir carpeta del registro" title="Abrir carpeta" :disabled="!canOpenFile" @click="openCurrentFolder">
+        <UiButton v-if="!isAndroid" variant="icon" aria-label="Abrir carpeta del registro" title="Abrir carpeta" :disabled="!canOpenFile" @click="openCurrentFolder">
           <FolderOpenIcon :size="18" :stroke-width="2" aria-hidden="true" />
-        </UiButton>
-
-        <UiButton variant="icon" aria-label="Configuración de registros" title="Configuración" @click="configOpen = true">
-          <SettingsIcon :size="18" :stroke-width="2" aria-hidden="true" />
         </UiButton>
         <UiButton variant="icon" aria-label="Borrar todos los registros" title="Borrar todos" @click="removeAllLogs">
           <TrashIcon :size="18" :stroke-width="2" aria-hidden="true" />
@@ -34,12 +31,26 @@
       </div>
     </header>
 
+    <!-- Ajustes de la vista: preferencias de la sesión (no se guardan) -->
+    <div class="logs-toolbar" role="group" aria-label="Vista de los registros">
+      <UiSwitch :model-value="autoScroll" label="Autoscroll" @update:model-value="setAutoScroll" />
+      <UiSwitch
+        v-if="tab !== 'launcher'"
+        :model-value="showLauncherLines"
+        label="Líneas del launcher"
+        @update:model-value="setShowLauncherLines"
+      />
+      <p class="logs-toolbar-hint">La retención y la limpieza están en Ajustes › Almacenamiento › Registros.</p>
+    </div>
+
     <!-- Pestañas: procesos, juego y launcher nunca se mezclan -->
     <LogsTabs
       :tab="tab"
       :running-count="liveGames.length"
       :game-count="gameLogs.length"
       :launcher-count="launcherLogs.length"
+      :step-runtime-count="stepRuntimeLogs.length"
+      :show-step-runtime="isAndroid"
       @select="selectTab"
     />
 
@@ -96,6 +107,20 @@
             </section>
           </template>
 
+          <!-- Pestaña de StepRuntime: registros del motor, uno por ejecución.
+               En escritorio no se muestra: StepRuntime es solo de Android. -->
+          <template v-else-if="isAndroid && tab === 'stepruntime'">
+            <section class="logs-section">
+              <p class="logs-section-title">Registros de StepRuntime</p>
+              <LogsFiles
+                :files="stepRuntimeLogs"
+                :active-id="stepRuntimeSelectionId"
+                empty-text="No hay registros de StepRuntime guardados."
+                @select="selectStepRuntimeLog"
+              />
+            </section>
+          </template>
+
           <!-- Pestaña del launcher: sus registros (uno por día) -->
           <template v-else>
             <section class="logs-section">
@@ -128,34 +153,6 @@
         <LogsViewer :lines="contentLines" :auto-scroll="autoScroll" :empty-text="emptyText" />
       </section>
     </div>
-
-    <!-- Subpanel de configuración de los registros -->
-    <div v-if="configOpen" class="logs-config-backdrop" @click.self="configOpen = false">
-      <div class="logs-config-panel" role="dialog" aria-modal="true" aria-label="Configuración de registros">
-        <header class="logs-config-head">
-          <h3 class="logs-config-title">Configuración</h3>
-          <UiButton variant="icon" aria-label="Cerrar configuración" @click="configOpen = false">
-            <XIcon :size="16" :stroke-width="2" aria-hidden="true" />
-          </UiButton>
-        </header>
-        <div class="logs-config-body">
-          <UiSwitch :model-value="autoScroll" label="Autoscroll" @update:model-value="setAutoScroll" />
-          <UiSwitch v-if="tab !== 'launcher'" :model-value="showLauncherLines" label="Líneas del launcher" @update:model-value="setShowLauncherLines" />
-          <UiSwitch :model-value="settings.openOnCrash" label="Abrir al caerse" @update:model-value="setOpenOnCrash" />
-          <label class="logs-config-field">
-            <span class="logs-config-label">Líneas máximas del visor</span>
-            <input
-              type="number"
-              class="logs-config-input"
-              :value="settings.maxLines"
-              min="100"
-              step="100"
-              @change="setMaxLines(Number(($event.target as HTMLInputElement).value))"
-            />
-          </label>
-        </div>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -167,8 +164,8 @@ import RefreshIcon from '@animated-color-icons/lucide-vue/RotateCcw.vue'
 import FileTextIcon from '@animated-color-icons/lucide-vue/FileText.vue'
 import FolderOpenIcon from '@animated-color-icons/lucide-vue/FolderOpen.vue'
 import TrashIcon from '@animated-color-icons/lucide-vue/Trash2.vue'
-import SettingsIcon from '@animated-color-icons/lucide-vue/Settings.vue'
 import { UiButton, UiSwitch } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import LogsTabs from './Components/LogsTabs/LogsTabs.vue'
 import LogsProcesses from './Components/LogsProcesses/LogsProcesses.vue'
 import LogsFiles from './Components/LogsFiles/LogsFiles.vue'
@@ -184,16 +181,19 @@ const emit = defineEmits<{
 const {
   state,
   errorMessage,
-  settings,
   liveGames,
   gameLogs,
   launcherLogs,
+  stepRuntimeLogs,
   tab,
+  tabLabel,
+  summaryText,
   autoScroll,
   showLauncherLines,
   liveSelectionId,
   gameSelectionId,
   launcherSelectionId,
+  stepRuntimeSelectionId,
   contentLines,
   emptyText,
   refresh,
@@ -201,24 +201,22 @@ const {
   selectLive,
   selectGameLog,
   selectLauncherLog,
+  selectStepRuntimeLog,
   selectTab,
   forceStopGame,
   setAutoScroll,
   setShowLauncherLines,
-  setOpenOnCrash,
   openCurrentFile,
   openCurrentFolder,
   removeAllLogs,
   canOpenFile,
   requestClose,
-  setMaxLines,
 } = useLogsPanel(() => emit('close'))
 
 // Estado local de la UI del panel.
 import { ref, computed, onBeforeUnmount } from 'vue'
 const sideCollapsed = ref<boolean>(false)
 const sideWidth = ref<number>(23 * 16)
-const configOpen = ref<boolean>(false)
 const sideStyle = computed<Record<string, string>>(() => ({
   width: sideCollapsed.value ? '0px' : `${sideWidth.value}px`,
 }))

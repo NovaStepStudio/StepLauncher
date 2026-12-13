@@ -2,8 +2,10 @@ package engine
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -29,8 +31,16 @@ type ModContentRequest struct {
 	HashSHA1    string `json:"hashSha1,omitempty"`
 	HashSHA512  string `json:"hashSha512,omitempty"`
 	IconURL     string `json:"iconUrl,omitempty"`
-	Destination string `json:"destination"`
-	Instance    string `json:"instance,omitempty"`
+	// Metadatos de Modrinth (opcionales). Se guardan junto al archivo para
+	// poder consultarse offline.
+	ProjectID       string   `json:"projectId,omitempty"`
+	Slug            string   `json:"slug,omitempty"`
+	Description     string   `json:"description,omitempty"`
+	Categories      []string `json:"categories,omitempty"`
+	ModrinthLoader  string   `json:"modrinthLoader,omitempty"`
+	ModrinthVersion string   `json:"modrinthVersion,omitempty"`
+	Destination     string   `json:"destination"`
+	Instance        string   `json:"instance,omitempty"`
 }
 
 // ModpackInstallRequest pide instalar un modpack .mrpack. Destination elige
@@ -192,6 +202,16 @@ func (e *Engine) InstallModContent(req ModContentRequest) (*ModContentResult, er
 		}
 		// Icono del proyecto para los mods sin icono embebido (best-effort).
 		coremods.CacheProjectIcon(e.config.Get().CacheDir, fileName, strings.TrimSpace(req.IconURL))
+		// Metadatos completos de Modrinth para consulta offline (best-effort).
+		_ = coremods.SaveContentMetadata(gameDir, req.ProjectType, fileName, coremods.ContentMetadata{
+			Title:           strings.TrimSpace(req.Title),
+			ProjectID:       strings.TrimSpace(req.ProjectID),
+			Slug:            strings.TrimSpace(req.Slug),
+			Description:     strings.TrimSpace(req.Description),
+			Categories:      req.Categories,
+			ModrinthLoader:  strings.TrimSpace(req.ModrinthLoader),
+			ModrinthVersion: strings.TrimSpace(req.ModrinthVersion),
+		})
 		e.log.Info("[Mods] Contenido instalado: %s -> %s", title, dest)
 		e.emitModEvent("modcontent_installed", coremods.InstalledContentEvent(sessionID, title, filepath.Join(subdir, fileName)))
 	}()
@@ -251,6 +271,20 @@ func (e *Engine) MoveInstalledContent(srcDestination, srcInstance, kind, name, d
 		return err
 	}
 	return coremods.MoveInstalledContent(srcDir, dstDir, kind, name)
+}
+
+// CopyInstalledContent duplica un archivo instalado dentro del mismo destino o
+// entre destinos. Devuelve el nombre final (puede variar si se renombró).
+func (e *Engine) CopyInstalledContent(srcDestination, srcInstance, kind, name, dstDestination, dstInstance string) (string, error) {
+	srcDir, _, err := e.resolveContentGameDir(srcDestination, srcInstance)
+	if err != nil {
+		return "", err
+	}
+	dstDir, _, err := e.resolveContentGameDir(dstDestination, dstInstance)
+	if err != nil {
+		return "", err
+	}
+	return coremods.CopyInstalledContent(srcDir, dstDir, kind, name)
 }
 
 // RevealInstalledContent abre el explorador con el archivo instalado.
@@ -501,6 +535,33 @@ func (e *Engine) runModpackInstall(ctx context.Context, sessionID string, req Mo
 		if err := coremods.DownloadToFile(ctx, e.downloader.HTTPClient(), f.Downloads[0], dest, f.SHA1(), f.SHA512(), f.FileSize); err != nil {
 			return failHere(instName, fmt.Errorf("descargar %s: %w", rel, err))
 		}
+		// Guarda los metadatos de Modrinth (icon, galería, descripción…)
+		// para poder consultarlos offline. Best-effort: no aborta la instalación.
+		func() {
+			hash := f.SHA1()
+			if hash == "" {
+				if computed, err := coremods.HashFileSHA1(dest); err == nil {
+					hash = computed
+				}
+			}
+			info, err := coremods.FetchModInfoByFileHash(ctx, e.downloader.HTTPClient(), hash, f.SHA512())
+			if err != nil {
+				return
+			}
+			if info.Type == "" {
+				info.Type = "mod"
+			}
+			_ = coremods.SaveModInfo(filepath.Join(e.config.Get().WorkDir, "launcher"), e.downloader.HTTPClient(), info)
+			_ = coremods.SaveContentMetadata(gameDir, info.Type, filepath.Base(rel), coremods.ContentMetadata{
+				Title:           info.Title,
+				ProjectID:       info.ProjectID,
+				Slug:            info.Slug,
+				Description:     info.Summary,
+				Categories:      info.Categories,
+				ModrinthLoader:  info.ModrinthLoader,
+				ModrinthVersion: info.ModrinthVersion,
+			})
+		}()
 	}
 
 	os.Remove(mrpackPath)
@@ -518,6 +579,105 @@ func loaderWarningSuffix(warning string) string {
 		return ""
 	}
 	return " | " + warning
+}
+
+// ModInfoRequest recoge los datos de un mod de Modrinth para persistirlos
+// offline en launcher/mods/<projectId>/ (sin historial ni versiones).
+type ModInfoRequest struct {
+	ProjectID       string   `json:"projectId"`
+	Slug            string   `json:"slug"`
+	Title           string   `json:"title"`
+	Summary         string   `json:"summary"`
+	Body            string   `json:"body"`
+	Category        string   `json:"category"`
+	Type            string   `json:"type"`
+	Loaders         []string `json:"loaders"`
+	GameVersions    []string `json:"gameVersions"`
+	Categories      []string `json:"categories"`
+	Downloads       int64    `json:"downloads"`
+	Followers       int64    `json:"followers"`
+	LicenseName     string   `json:"licenseName"`
+	LicenseURL      string   `json:"licenseUrl"`
+	Published       string   `json:"published"`
+	Updated         string   `json:"updated"`
+	ClientSide      string   `json:"clientSide"`
+	ServerSide      string   `json:"serverSide"`
+	SourceURL       string   `json:"sourceUrl"`
+	IssuesURL       string   `json:"issuesUrl"`
+	WikiURL         string   `json:"wikiUrl"`
+	DiscordURL      string   `json:"discordUrl"`
+	ModrinthLoader  string   `json:"modrinthLoader"`
+	ModrinthVersion string   `json:"modrinthVersion"`
+	IconURL         string   `json:"iconUrl"`
+	Gallery         []struct {
+		Title       string `json:"title"`
+		Description string `json:"description"`
+		Featured    bool   `json:"featured"`
+		Created     string `json:"created"`
+		URL         string `json:"url"`
+	} `json:"gallery"`
+}
+
+// SaveModInfo persiste la información principal/secundaria del mod en
+// launcher/mods/<projectId>/ (index.json + markdown.md + icon + galería).
+func (e *Engine) SaveModInfo(req ModInfoRequest) error {
+	info := coremods.ModInfo{
+		ProjectID:       req.ProjectID,
+		Slug:            req.Slug,
+		Title:           req.Title,
+		Summary:         req.Summary,
+		Markdown:        req.Body,
+		Category:        req.Category,
+		Type:            req.Type,
+		Loaders:         req.Loaders,
+		GameVersions:    req.GameVersions,
+		Categories:      req.Categories,
+		Downloads:       req.Downloads,
+		Followers:       req.Followers,
+		LicenseName:     req.LicenseName,
+		LicenseURL:      req.LicenseURL,
+		Published:       req.Published,
+		Updated:         req.Updated,
+		ClientSide:      req.ClientSide,
+		ServerSide:      req.ServerSide,
+		SourceURL:       req.SourceURL,
+		IssuesURL:       req.IssuesURL,
+		WikiURL:         req.WikiURL,
+		DiscordURL:      req.DiscordURL,
+		ModrinthLoader:  req.ModrinthLoader,
+		ModrinthVersion: req.ModrinthVersion,
+		IconURL:         req.IconURL,
+	}
+	for _, g := range req.Gallery {
+		info.Gallery = append(info.Gallery, coremods.ModInfoGalleryImage{
+			Title:       g.Title,
+			Description: g.Description,
+			Featured:    g.Featured,
+			Created:     g.Created,
+			URL:         g.URL,
+		})
+	}
+	return coremods.SaveModInfo(filepath.Join(e.config.Get().WorkDir, "launcher"), e.downloader.HTTPClient(), info)
+}
+
+// GetContentIconData devuelve el icono de un contenido instalado como data URL
+// (base64). Vacío si no tiene icono o no se pudo leer. La UI lo usa directamente
+// en un <img src> sin depender del esquema local del WebView.
+func (e *Engine) GetContentIconData(destination, instance, kind, name string) string {
+	rel := e.GetContentIcon(destination, instance, kind, name)
+	if rel == "" {
+		return ""
+	}
+	path := filepath.Join(e.config.Get().WorkDir, filepath.FromSlash(rel))
+	data, err := os.ReadFile(path)
+	if err != nil || len(data) == 0 {
+		return ""
+	}
+	mime := http.DetectContentType(data)
+	if mime == "" {
+		mime = "image/png"
+	}
+	return "data:" + mime + ";base64," + base64.StdEncoding.EncodeToString(data)
 }
 
 func destLabel(instName string) string {

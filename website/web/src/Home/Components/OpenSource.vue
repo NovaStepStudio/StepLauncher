@@ -1,339 +1,461 @@
 <script setup lang="ts">
-import { IconBrandGithub, IconScale, IconStar, IconUsers } from '@tabler/icons-vue';
-import decoConstructores from '../../../assets/decorations/TwentyTwo.png';
+import { computed, onMounted } from 'vue';
+import {
+    IconArrowUpRight,
+    IconBrandGithub,
+    IconCircleCheck,
+    IconGitFork,
+    IconScale,
+    IconStar,
+    IconTerminal2,
+    IconUsers,
+} from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+import { useReleases } from '@/Common/Composables/useReleases';
+
+const { repo, downloads, load } = useReleases();
+
+const formato = new Intl.NumberFormat('es-AR');
+const estrellas = computed(() => (repo.value.stars > 0 ? formato.format(repo.value.stars) : '—'));
+const descargas = computed(() =>
+    typeof downloads.value === 'number' && downloads.value > 0 ? formato.format(downloads.value) : '—',
+);
+
+const comandos = [
+    'git clone https://github.com/NovaStepStudio/StepLauncher.git',
+    'cd StepLauncher/launcher',
+    '# desarrollo',
+    'wails3 dev',
+    '# compilar',
+    'wails3 build',
+];
+
+const pilares = [
+    {
+        icono: IconScale,
+        titulo: 'Licencia GPL-3.0',
+        texto: 'Libre para usar, estudiar, modificar y compartir mejoras.',
+    },
+    {
+        icono: IconTerminal2,
+        titulo: 'Sin cajas negras',
+        texto: 'Go + Vue + Wails v3 en un monorepo de cuatro subproyectos.',
+    },
+    {
+        icono: IconUsers,
+        titulo: 'Desarrollo público',
+        texto: 'Releases, changelog y decisiones del proyecto a la vista.',
+    },
+];
+
+onMounted(() => load());
 </script>
 
 <template>
-    <div class="OpenSource" id="about" v-reveal>
-        <img class="Deco" :src="decoConstructores" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        <div class="CodeCard">
-            <div class="CodeHead">
-                <div class="Dots">
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                </div>
-                <small>terminal</small>
-            </div>
-            <div class="CodeBody sl-stagger">
-                <span><em>$</em> git clone https://github.com/NovaStepStudio/StepLauncher.git</span>
-                <span><em>$</em> cd StepLauncher/launcher</span>
-                <span><em>$</em> go build ./...</span>
-            </div>
-            <div class="CodeFoot">
-                <img src="../../../assets/logo-step-white.png" alt="StepLauncher" loading="lazy" decoding="async">
-                <div class="CodeFootTxt">
-                    <b>NovaStepStudio / StepLauncher</b>
-                    <small>GPL-3.0 • Go + Vue + Wails v3</small>
-                </div>
-                <span class="BadgeMain">Open Source</span>
-            </div>
-        </div>
-        <div class="TextSide">
-            <div class="Tag">
-                <IconBrandGithub stroke="2" />
-                <span>Open Source</span>
-            </div>
-            <div class="Description">
-                <h2>Código abierto, sin letra chica.</h2>
-                <p>StepLauncher es gratis y de código abierto bajo licencia GPL-3.0. El repo es un monorepo de cuatro piezas: la app vive en <code>launcher/</code>, esta web en <code>website/</code>, la API en <code>api/</code> y la autenticación pública con Yggdrasil. Podés ver el código, reportar issues y seguir cada release en GitHub.</p>
-            </div>
-            <div class="Points sl-stagger">
-                <div class="Point">
-                    <IconScale stroke="2" />
-                    <div class="PointTxt">
-                        <b>Licencia GPL-3.0</b>
-                        <small>Libre para usar, estudiar y mejorar</small>
-                    </div>
-                </div>
-                <div class="Point">
-                    <IconStar stroke="2" />
-                    <div class="PointTxt">
-                        <b>Desarrollo público</b>
-                        <small>Releases, changelog y roadmap a la vista</small>
-                    </div>
-                </div>
-                <div class="Point">
-                    <IconUsers stroke="2" />
-                    <div class="PointTxt">
-                        <b>Hecho por la comunidad</b>
-                        <small>NovaStepStudio + contribuidores</small>
-                    </div>
-                </div>
-            </div>
-            <div class="Buttons">
-                <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
+    <section class="OpenSource" id="about">
+        <div class="Container">
+            <div class="Head">
+                <span class="Tag">
                     <IconBrandGithub stroke="2" />
-                    Ver código
-                </a>
-                <RouterLink class="Btn" to="/about">
-                    Cómo funciona
-                </RouterLink>
+                    Open Source
+                </span>
+                <h2>Código abierto, sin letra chica.</h2>
+                <p>
+                    StepLauncher es gratis y de código abierto bajo GPL-3.0. La app, la web, la API y el servidor
+                    Yggdrasil viven en el mismo repositorio: podés leerlos, compilarlos y abrir un issue cuando algo
+                    no cierra.
+                </p>
+            </div>
+
+            <div class="Layout">
+                <motion.div
+                    class="Repo"
+                    :initial="{ opacity: 0, y: 22 }"
+                    :while-in-view="{ opacity: 1, y: 0 }"
+                    :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                    :transition="{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <div class="RepoHead">
+                        <span class="RepoIcon"><IconBrandGithub stroke="2" /></span>
+                        <div class="RepoName">
+                            <b>NovaStepStudio / StepLauncher</b>
+                            <small>Repositorio público · GPL-3.0</small>
+                        </div>
+                        <span class="RepoState">Público</span>
+                    </div>
+
+                    <div class="RepoMeta">
+                        <span><IconStar stroke="2" /> {{ estrellas }} estrellas</span>
+                        <span><IconGitFork stroke="2" /> Go + Vue + Wails v3</span>
+                        <span class="SoloEscritorio"><IconCircleCheck stroke="2" /> {{ descargas }} descargas</span>
+                    </div>
+
+                    <div class="Code">
+                        <div class="CodeHead">
+                            <IconTerminal2 stroke="2" />
+                            <span>ejecutar desde el código</span>
+                        </div>
+                        <div class="CodeBody">
+                            <span v-for="(linea, i) in comandos" :key="linea">
+                                <em>{{ i + 1 }}</em>
+                                <code :class="{ Comentario: linea.startsWith('#') }">{{ linea }}</code>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="RepoFoot">
+                        <a class="RepoLink" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
+                            Ver repositorio
+                            <IconArrowUpRight stroke="2" />
+                        </a>
+                        <small>Cuatro subproyectos: launcher, website, api y yggdrasil.</small>
+                    </div>
+                </motion.div>
+
+                <div class="Side">
+                    <motion.article
+                        v-for="(pilar, i) in pilares"
+                        :key="pilar.titulo"
+                        class="Pilar"
+                        :initial="{ opacity: 0, x: 18 }"
+                        :while-in-view="{ opacity: 1, x: 0 }"
+                        :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                        :transition="{ duration: 0.45, delay: i * 0.06, ease: [0.22, 0.61, 0.36, 1] }"
+                    >
+                        <span class="PilarIcon"><component :is="pilar.icono" stroke="2" /></span>
+                        <div class="PilarTxt">
+                            <b>{{ pilar.titulo }}</b>
+                            <small>{{ pilar.texto }}</small>
+                        </div>
+                    </motion.article>
+
+                    <div class="Buttons">
+                        <RouterLink class="BtnPrimary" to="/about">
+                            Cómo funciona
+                        </RouterLink>
+                        <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
+                            <IconBrandGithub stroke="2" />
+                            GitHub
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
+@use '../Styles/Home' as *;
+
 .OpenSource{
-    position: relative;
-    width: calc(100% - 10rem);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4rem 5rem;
-    margin: auto;
-    gap: 2rem;
-    background: #ffffff05;
-    border-top: 1px solid #ffffff0d;
-    border-bottom: 1px solid #ffffff0d;
-    overflow: clip;
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
+    @include seccion;
+    background: #000;
+    border-top: 1px solid #ffffff08;
+    .Container{
+        @include contenedor;
+        display: flex;
+        flex-direction: column;
+        gap: 2.4rem;
     }
-    // Constructores: se construye en comunidad, asomando desde
-    // el borde izquierdo tras la tarjeta de terminal.
-    .Deco{
-        position: absolute;
-        left: 2rem;
-        bottom: -1rem;
-        height: 15rem;
-        width: auto;
-        opacity: 1;
-        pointer-events: none;
-        user-select: none;
-        filter: drop-shadow(0 0 1rem black);
-        z-index: 5;
+    .Head{
+        @include cabecera;
+        max-width: 42rem;
     }
-    .CodeCard{
-        width: 45%;
-        flex-direction:column;
-        align-items:stretch;
-        border-radius: .7rem;
-        border: 1px solid #ffffff14;
-        background: #0b0b0d;
-        box-shadow: 0 0 15px #000;
+    .Layout{
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        align-items: start;
+        gap: clamp(1.4rem, 3.5vw, 2.8rem);
+    }
+    .Repo{
+        @include tarjeta;
+        display: flex;
+        flex-direction: column;
+        background: #070708;
         overflow: hidden;
-        position: relative;
-        z-index: 1;
-        .CodeHead{
-            justify-content:space-between;
-            padding: .6rem .9rem;
-            border-bottom: 1px solid #ffffff10;
-            .Dots{
-                gap: .35rem;
-                i{
-                    width: .6rem;
-                    height: .6rem;
-                    border-radius: 99rem;
-                    background: #ffffff25;
-                    &:first-child{
-                        background: #ff5f57;
-                    }
-                    &:nth-child(2){
-                        background: #febc2e;
-                    }
-                    &:nth-child(3){
-                        background: #28c840;
-                    }
-                }
+    }
+    .RepoHead{
+        display: flex;
+        align-items: center;
+        gap: .7rem;
+        padding: 1rem 1.1rem;
+        border-bottom: 1px solid #ffffff10;
+        .RepoIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: .55rem;
+            border: 1px solid #ffffff14;
+            background: #ffffff07;
+            flex-shrink: 0;
+            svg{
+                width: 1.1rem;
+                height: 1.1rem;
+                opacity: .85;
+            }
+        }
+        .RepoName{
+            display: flex;
+            flex-direction: column;
+            gap: .1rem;
+            min-width: 0;
+            b{
+                font-family: 'Lexend';
+                font-size: .84rem;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
             small{
                 font-size: .68rem;
-                opacity: .4;
+                color: #ffffff5e;
             }
         }
-        .CodeBody{
-            flex-direction:column;
-            align-items:flex-start;
-            gap: .45rem;
-            padding: 1.1rem 1rem;
-            font-family: monospace;
-            font-size: .78rem;
-            span{
-                opacity: .75;
-                em{
-                    font-style: normal;
-                    opacity: .5;
-                    margin-right: .5rem;
-                }
+        .RepoState{
+            margin-left: auto;
+            padding: .2rem .55rem;
+            border-radius: 99rem;
+            border: 1px solid #ffffff1c;
+            background: #ffffff07;
+            font-size: .62rem;
+            color: #ffffff8c;
+            flex-shrink: 0;
+        }
+    }
+    .RepoMeta{
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem .9rem;
+        padding: .7rem 1.1rem;
+        border-bottom: 1px solid #ffffff10;
+        span{
+            display: flex;
+            align-items: center;
+            gap: .3rem;
+            font-size: .68rem;
+            color: #ffffff70;
+            svg{
+                width: .9rem;
+                height: .9rem;
+                opacity: .65;
             }
         }
-        .CodeFoot{
-            justify-content:flex-start;
-            gap: .6rem;
-            padding: .8rem .9rem;
-            border-top: 1px solid #ffffff10;
-            background: #ffffff05;
-            img{
-                width: 2rem;
-                height: 2rem;
-                object-fit: contain;
+        .SoloEscritorio{
+            color: #ffffff8c;
+        }
+    }
+    .Code{
+        margin: .9rem 1.1rem 0 1.1rem;
+        border: 1px solid #ffffff10;
+        border-radius: .6rem;
+        background: #000;
+        overflow: hidden;
+    }
+    .CodeHead{
+        display: flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .5rem .75rem;
+        border-bottom: 1px solid #ffffff0f;
+        font-size: .62rem;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: #ffffff4f;
+        svg{
+            width: .85rem;
+            height: .85rem;
+            opacity: .7;
+        }
+    }
+    .CodeBody{
+        display: flex;
+        flex-direction: column;
+        gap: .1rem;
+        padding: .75rem;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        span{
+            display: flex;
+            align-items: baseline;
+            gap: .7rem;
+            font-size: .74rem;
+            line-height: 1.7;
+            white-space: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            &::-webkit-scrollbar{
+                display: none;
             }
-            .CodeFootTxt{
-                flex-direction:column;
-                align-items:flex-start;
-                gap: .1rem;
-                b{
-                    font-size: .75rem;
-                    font-family: 'Lexend';
-                }
-                small{
-                    font-size: .65rem;
-                    opacity: .5;
-                }
+            em{
+                font-style: normal;
+                color: #ffffff2e;
+                user-select: none;
             }
-            .BadgeMain{
-                margin-left: auto;
-                font-size: .65rem;
-                font-weight: 700;
-                padding: .25rem .6rem;
-                border-radius: 99rem;
-                background: #fff;
-                color: #000;
-                border: 1px solid #fff;
+            code{
+                color: #ffffffa6;
+                &.Comentario{
+                    color: #ffffff45;
+                }
             }
         }
     }
-    .TextSide{
-        width: 45%;
-        flex-direction:column;
-        align-items:flex-start;
-        text-align:left;
-        gap: 1rem;
-        position: relative;
-        z-index: 1;
-        .Tag{
-            gap: .4rem;
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
+    .RepoFoot{
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1rem;
+        padding: 1rem 1.1rem;
+        small{
+            font-size: .66rem;
+            color: #ffffff4f;
+        }
+        .RepoLink{
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .78rem;
+            font-weight: 600;
+            color: #ffffffb8;
+            text-decoration: none;
+            transition: color 150ms, gap 150ms;
             svg{
                 width: .95rem;
                 height: .95rem;
             }
-        }
-        .Description{
-            flex-direction:column;
-            align-items:flex-start;
-            gap: .5rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-                max-width: 27rem;
-                code{
-                    font-family: monospace;
-                    font-size: .8rem;
-                    padding: .1rem .35rem;
-                    border-radius: .3rem;
-                    border: 1px solid #ffffff20;
-                    background: #ffffff10;
-                    opacity: 1;
-                }
-            }
-        }
-        .Points{
-            flex-direction:column;
-            align-items:stretch;
-            gap: .6rem;
-            width: 100%;
-            max-width: 27rem;
-            .Point{
-                justify-content:flex-start;
-                gap: .7rem;
-                padding: .75rem .85rem;
-                border-radius: .7rem;
-                border: 1px solid #ffffff14;
-                background: #ffffff08;
-                svg{
-                    width: 1.2rem;
-                    height: 1.2rem;
-                    flex-shrink: 0;
-                    opacity: .8;
-                }
-                .PointTxt{
-                    flex-direction:column;
-                    align-items:flex-start;
-                    gap: .1rem;
-                    b{
-                        font-size: .82rem;
-                        font-family: 'Lexend';
-                    }
-                    small{
-                        font-size: .7rem;
-                        opacity: .55;
-                    }
-                }
-            }
-        }
-        .Buttons{
-            gap: .6rem;
-            a{
-                display:flex;
-                justify-content:center;
-                align-items:center;
-                gap: .45rem;
-                padding: .6rem 1.3rem;
-                border-radius: .5rem;
-                font-size: .85rem;
-                font-weight: 600;
-                text-decoration: none;
-                transition: filter 150ms, background 150ms, transform 150ms;
-                svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
-                }
-            }
-            .Btn{
-                background: #ffffff10;
+            &:hover{
                 color: #fff;
-                border: 1px solid #ffffff25;
-                &:hover{
-                    background: #ffffff1c;
-                    transform: translateY(-1px);
-                }
+                gap: .55rem;
+            }
+        }
+    }
+    .Side{
+        display: flex;
+        flex-direction: column;
+        gap: .6rem;
+    }
+    .Pilar{
+        @include tarjeta;
+        display: flex;
+        align-items: flex-start;
+        gap: .7rem;
+        padding: .85rem .9rem;
+        background: #ffffff04;
+        .PilarIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1.9rem;
+            height: 1.9rem;
+            border-radius: .5rem;
+            border: 1px solid #ffffff14;
+            background: #ffffff07;
+            flex-shrink: 0;
+            svg{
+                width: .95rem;
+                height: .95rem;
+                opacity: .82;
+            }
+        }
+        .PilarTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .12rem;
+            b{
+                font-family: 'Lexend';
+                font-size: .82rem;
+                font-weight: 600;
+            }
+            small{
+                font-size: .72rem;
+                line-height: 1.55;
+                color: #ffffff76;
+            }
+        }
+    }
+    .Buttons{
+        display: flex;
+        flex-wrap: wrap;
+        gap: .55rem;
+        margin-top: .35rem;
+        a{
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: .4rem;
+            padding: .62rem 1.2rem;
+            border-radius: .55rem;
+            border: 1px solid transparent;
+            font-size: .82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 150ms, border-color 150ms, transform 150ms;
+            svg{
+                width: 1.05rem;
+                height: 1.05rem;
+            }
+            &:hover{
+                transform: translateY(-1px);
+            }
+        }
+        .BtnPrimary{
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            &:hover{
+                background: #e6e6e6;
+            }
+        }
+        .Btn{
+            background: #ffffff0a;
+            color: #fff;
+            border-color: #ffffff22;
+            &:hover{
+                background: #ffffff16;
             }
         }
     }
 }
-@media (max-width: 1000px){
+@include movil(1000px){
     .OpenSource{
-        flex-direction:column;
-        width: calc(100% - 3rem);
-        padding: 3rem 1.5rem;
-        .Deco{
-            left: -1rem;
-            height: 10rem;
-            opacity: .45;
+        .Layout{
+            grid-template-columns: 1fr;
         }
-        .CodeCard{
-            width: 100%;
-            max-width: 34rem;
-        }
-        .TextSide{
-            width: 100%;
-            align-items:center;
-            text-align:center;
-            .Description{
-                align-items:center;
+        .RepoFoot{
+            small{
+                order: 2;
             }
-            .Point{
-                text-align:left;
+        }
+    }
+}
+@include movil(600px){
+    .OpenSource{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 1.8rem;
+        }
+        .RepoHead{
+            padding: .85rem .9rem;
+        }
+        .RepoMeta{
+            padding: .6rem .9rem;
+            gap: .35rem .7rem;
+        }
+        .Code{
+            margin: .8rem .9rem 0 .9rem;
+        }
+        .CodeBody span{
+            font-size: .68rem;
+        }
+        .RepoFoot{
+            padding: .85rem .9rem;
+        }
+        .Buttons{
+            a{
+                flex: 1 1 auto;
             }
         }
     }

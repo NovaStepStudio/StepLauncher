@@ -5,7 +5,7 @@
 
 // Pestaña del panel: los procesos en marcha, el juego o el launcher (nunca
 // mezclados).
-export type LogsTab = 'processes' | 'game' | 'launcher'
+export type LogsTab = 'processes' | 'game' | 'launcher' | 'stepruntime'
 
 // Nivel de una línea del log (de qué stream salió).
 export type GameLogLevel = 'launcher' | 'game' | 'stdout' | 'stderr'

@@ -89,6 +89,18 @@
   }
 }
 
+// Con el rail a la derecha el nombre sale a la izquierda, hacia dentro.
+[data-sidebar-position='center-right'] .sidebar-item::after {
+  left: auto;
+  right: calc(100% + 0.9rem);
+  transform: translateY(-50%) translateX(6px);
+}
+
+[data-sidebar-position='center-right'] .sidebar-item:hover::after,
+[data-sidebar-position='center-right'] .sidebar-item:focus-visible::after {
+  transform: translateY(-50%) translateX(0);
+}
+
 .sidebar-icon {
   width: calc(var(--sl-icon-nav) * var(--sl-icon-scale));
   height: calc(var(--sl-icon-nav) * var(--sl-icon-scale));

@@ -12,7 +12,9 @@ import { ref } from 'vue'
 import '@/Common/Composables/Shortcuts'
 import { startConnectivityWatch } from '@/Common/Composables/Connectivity'
 import { startOfflineAccountGuard } from '@/Accounts/OfflineGuard'
-import { getFirstLaunch } from '@/Common/NativeWails/Index'
+import { useDirectoryMigration } from '@/Common/Composables/DirectoryMigration'
+import { useGameSession } from '@/Common/Composables/GameSession'
+import { getFirstLaunch, resumePendingGame } from '@/Common/NativeWails/Index'
 
 // Nombre visible en la cáscara (se usa como atributo en la plantilla).
 export function useAppShell() {
@@ -27,6 +29,11 @@ export function useAppShell() {
   const bootstrapped = ref<boolean>(false)
   // La bienvenida está montada encima (solo si es el primer arranque).
   const welcomeVisible = ref<boolean>(false)
+  // La mudanza de carpeta reutiliza el bootstrap como pausa. No se toca
+  // bootstrapped ni menuMounted: el menú sigue ahí, sin reanimarse.
+  const migration = useDirectoryMigration()
+  // Partida en marcha: desmonta el menú y deja el modo reposo detrás del juego.
+  const { activeGame } = useGameSession()
 
   // Monta el menú detrás del panel (lo llama el bootstrap al aplicar).
   function mountMenu(): void {
@@ -42,6 +49,9 @@ export function useAppShell() {
     // La bienvenida se consulta con la app ya pintada (si se montara durante
     // el arranque, aparecería detrás del panel y sus entradas no se verían).
     void checkWelcome()
+    // Si el arranque viene de un reinicio para jugar otra partida, se retoma
+    // aquí (Android: una JVM por proceso).
+    void resumePendingGame()
   }
 
   // Pregunta al backend si es el primer arranque. Sin binding o sin backend
@@ -66,6 +76,9 @@ export function useAppShell() {
     menuMounted,
     bootstrapped,
     welcomeVisible,
+    activeGame,
+    migrationActive: migration.active,
+    clearMigration: migration.clear,
     mountMenu,
     markBootstrapped,
     hideWelcome,

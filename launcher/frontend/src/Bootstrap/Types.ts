@@ -14,3 +14,6 @@ export interface BootstrapReelCell {
 
 // Fase visible del bootstrap (intro, carga, aplicado real y salida).
 export type BootstrapPhase = 'intro' | 'loading' | 'applying' | 'leaving'
+
+// El mismo panel se usa al arrancar y como pausa mientras se mueve la carpeta.
+export type BootstrapMode = 'startup' | 'migration'

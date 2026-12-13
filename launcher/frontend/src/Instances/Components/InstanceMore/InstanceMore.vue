@@ -4,7 +4,7 @@
     <section class="instance-block" aria-label="Mantenimiento">
       <p class="instance-block-title">Mantenimiento</p>
       <div class="instance-actions">
-        <UiButton variant="ghost" @click="$emit('open-folder')">
+        <UiButton v-if="!isAndroid" variant="ghost" @click="$emit('open-folder')">
           <FolderIcon :size="16" :stroke-width="2" aria-hidden="true" />
           Carpeta
         </UiButton>
@@ -79,6 +79,39 @@
       </ul>
     </section>
 
+    <!-- Respaldo automático -->
+    <section class="instance-block" aria-label="Respaldo automático">
+      <p class="instance-block-title">Respaldo automático</p>
+      <p class="instance-hint">
+        Copia automática al finalizar sesión o cada intervalo. Desactivado = solo copias manuales.
+      </p>
+      <div class="instance-grid">
+        <UiSelect
+          :model-value="backupSchedule"
+          :options="[
+            { value: 'off', label: 'Desactivado' },
+            { value: 'session', label: 'Al terminar una sesión' },
+            { value: 'hours', label: 'Cada X horas' },
+            { value: 'days', label: 'Cada X días' },
+          ]"
+          label="Plan"
+          @update:model-value="backupSchedule = $event"
+        />
+        <UiTextInput
+          v-if="backupSchedule === 'hours' || backupSchedule === 'days'"
+          :model-value="backupInterval"
+          label="Intervalo"
+          placeholder="24"
+          @update:model-value="backupInterval = $event"
+        />
+      </div>
+      <div class="instance-row-actions">
+        <UiButton variant="ghost" :disabled="savingBackupSchedule" @click="saveBackupSchedule">
+          {{ savingBackupSchedule ? 'Guardando…' : 'Guardar respaldo automático' }}
+        </UiButton>
+      </div>
+    </section>
+
     <!-- Zona de peligro -->
     <section class="instance-block is-danger" aria-label="Zona de peligro">
       <p class="instance-block-title">Zona de peligro</p>
@@ -109,7 +142,8 @@ import FolderIcon from '@animated-color-icons/lucide-vue/FolderOpen.vue'
 import ShieldIcon from '@animated-color-icons/lucide-vue/Shield.vue'
 import TrashIcon from '@animated-color-icons/lucide-vue/Trash2.vue'
 import XIcon from '@animated-color-icons/lucide-vue/X.vue'
-import { UiButton, UiSwitch, UiTextInput } from '@/Common/Components/Ui/Index'
+import { UiButton, UiSelect, UiSwitch, UiTextInput } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import { useInstanceMore, type InstanceMoreProps } from './InstanceMore'
 
 // Cableado mínimo: nombre de la instancia y avisos hacia el detalle.
@@ -122,6 +156,9 @@ const emit = defineEmits<{
 const {
   backingUp,
   backupPath,
+  backupSchedule,
+  backupInterval,
+  savingBackupSchedule,
   cloneOpen,
   cloneName,
   cloneCopyVersions,
@@ -138,6 +175,7 @@ const {
   openClone,
   cancelClone,
   submitClone,
+  saveBackupSchedule,
   startVerify,
   cancelVerify,
   remove,

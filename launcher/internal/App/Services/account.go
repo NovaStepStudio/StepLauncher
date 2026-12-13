@@ -3,7 +3,11 @@ package services
 import (
 	"StepLauncher/internal/App"
 	engine "StepLauncher/internal/App/Engine"
+	"StepLauncher/internal/Game/Accounts/Auth"
+	"context"
 	"errors"
+	"strings"
+	"time"
 )
 
 // AccountService gestiona cuentas, perfiles y Rich Presence.
@@ -194,9 +198,60 @@ func (s *AccountService) UpdateAccount(id string, req engine.CreateAccountReq) (
 	return s.engine.UpdateAccount(id, req)
 }
 
+func (s *AccountService) SetAccountCustomProperty(id, key, value string) error {
+	if s.engine == nil {
+		return errors.New("engine no disponible")
+	}
+	return s.engine.SetAccountCustomProperty(id, key, value)
+}
+
 func (s *AccountService) UpdateProfile(name string, p *engine.Profile) error {
 	if s.engine == nil {
 		return errors.New("engine no disponible")
 	}
 	return s.engine.UpdateProfile(name, p)
+}
+
+// AccountCosmetics agrupa las URLs de skin y capa firmadas de un jugador, más
+// el modelo de brazos de la skin (classic/slim), para que el frontend pueda
+// previsualizarlas en 3D sin tener que sortear CORS del servidor Yggdrasil.
+type AccountCosmetics struct {
+	SkinUrl string `json:"skinUrl"`
+	CapeUrl string `json:"capeUrl"`
+	Model   string `json:"model"`
+}
+
+// GetAccountCosmetics obtiene (a través del backend, evitando CORS) la skin y
+// la capa equipadas en un servidor Yggdrasil a partir del UUID del jugador.
+// Devuelve URLs vacías si el perfil no tiene texturas, sin error.
+func (s *AccountService) GetAccountCosmetics(uuid, authServerUrl string) (*AccountCosmetics, error) {
+	uuid = strings.TrimSpace(uuid)
+	if uuid == "" {
+		return nil, errors.New("el UUID del jugador es obligatorio")
+	}
+	client, err := auth.New(authServerUrl)
+	if err != nil {
+		return nil, err
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	profile, err := client.Profile(ctx, uuid)
+	if err != nil {
+		return nil, err
+	}
+	out := &AccountCosmetics{Model: "classic"}
+	payload, err := profile.Textures()
+	if err != nil {
+		// Sin texturas no es un error: la cuenta puede no tener skin.
+		return out, nil
+	}
+	out.SkinUrl = strings.TrimSpace(payload.Textures.SKIN.URL)
+	out.CapeUrl = strings.TrimSpace(payload.Textures.CAPE.URL)
+	if payload.Textures.SKIN.Metadata != nil && strings.TrimSpace(payload.Textures.SKIN.Metadata.Model) != "" {
+		out.Model = strings.ToLower(strings.TrimSpace(payload.Textures.SKIN.Metadata.Model))
+	}
+	if out.Model != "slim" {
+		out.Model = "classic"
+	}
+	return out, nil
 }

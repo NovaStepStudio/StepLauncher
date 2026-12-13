@@ -3,6 +3,7 @@ package launch
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -48,7 +49,16 @@ func resolveOfficialJava(component, runtimeDir string) (string, error) {
 		return "", fmt.Errorf("official Java not found at %s", javaPath)
 	}
 
-	return javaPath, nil
+	// En Unix los archivos descargados llegan con modo 0644 (sin +x); si no se
+	// marca el binario como ejecutable, el sistema operativo impide lanzarlo.
+	// Se asegura el permiso sobre todos los ejecutables de la carpeta bin
+	// (incluido jspawnhelper) para evitar fallos silenciosos al arrancar.
+	ensureJavaExecutable(javaPath)
+
+	// En Android el Java oficial vive dentro del WorkDir, que suele estar en
+	// almacenamiento compartido (montado sin exec). Se aplica el mismo
+	// staging que a los Javas elegidos a mano.
+	return stageAndroidJava(javaPath)
 }
 
 func resolveCustomJava(javaExec string) (string, error) {
@@ -88,11 +98,53 @@ func resolveCustomJava(javaExec string) (string, error) {
 	if javaExec == "" {
 		javaExec = "java"
 	}
+
+	// Las rutas absolutas (modo gestionado/manual) se comprueban directamente.
+	// exec.LookPath exige el bit de ejecución y devuelve un error opaco cuando
+	// el binario llegó con 0644 desde Syncthing, SAF o un ZIP: antes eso se
+	// informaba como "Java not found" aunque el archivo sí existiera.
+	if filepath.IsAbs(javaExec) {
+		info, err := os.Stat(javaExec)
+		if err != nil {
+			return "", fmt.Errorf("Java not found: %s (%v)", javaExec, err)
+		}
+		if info.IsDir() {
+			return "", fmt.Errorf("Java not found: %s es una carpeta", javaExec)
+		}
+		// Corrige el modo 0644 con el que llegan estos binarios en Android.
+		ensureJavaExecutable(javaExec)
+
+		// En Android el almacenamiento compartido se monta sin exec: aunque el
+		// permiso esté bien, fork/exec devuelve "permission denied". Copiar el
+		// JRE al directorio privado de la app antes de lanzarlo.
+		return stageAndroidJava(javaExec)
+	}
+
 	path, err := exec.LookPath(javaExec)
 	if err != nil {
-		return "", fmt.Errorf("Java not found: %s", javaExec)
+		return "", fmt.Errorf("Java not found: %s (%v)", javaExec, err)
 	}
 	return path, nil
+}
+
+// stageAndroidJava devuelve un Java realmente ejecutable. En Android, si el
+// JRE está en almacenamiento compartido (/sdcard, microSD…), se copia una vez
+// a la carpeta privada de la app; en escritorio devuelve la ruta tal cual.
+func stageAndroidJava(javaPath string) (string, error) {
+	if runtime.GOOS != "android" {
+		return javaPath, nil
+	}
+	jreHome := filepath.Dir(filepath.Dir(javaPath))
+	stagedRoot, err := StageAndroidExecutable(jreHome, filepath.Base(jreHome))
+	if err != nil {
+		return "", err
+	}
+	if stagedRoot != filepath.Clean(jreHome) {
+		stagedJava := filepath.Join(stagedRoot, "bin", filepath.Base(javaPath))
+		log.Printf("[StepRuntime] Java ejecutable preparado: %s", stagedJava)
+		return stagedJava, nil
+	}
+	return javaPath, nil
 }
 
 func GetJavaVersion(javaPath string) (string, error) {
@@ -169,4 +221,27 @@ func ResolveMinecraftJava(runtimeDir, instancePath, mcVersion string) (string, e
 		return "", fmt.Errorf("runtime dir not configured")
 	}
 	return ResolveJava(ver.JavaVersion.Component, runtimeDir, true, "")
+}
+
+// ensureJavaExecutable marca como ejecutable el Java descargado por el launcher
+// y el resto de binarios auxiliares de su carpeta bin. En Windows no hace nada
+// (el permiso de ejecución se gestiona por extensión); en Unix corrige el modo
+// 0644 con el que llegan los archivos del runtime oficial de Mojang, que si no
+// provocan "permission denied" al intentar lanzar Minecraft.
+func ensureJavaExecutable(javaPath string) {
+	if runtime.GOOS == "windows" {
+		return
+	}
+	binDir := filepath.Dir(javaPath)
+	entries, err := os.ReadDir(binDir)
+	if err != nil {
+		_ = os.Chmod(javaPath, 0755)
+		return
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		_ = os.Chmod(filepath.Join(binDir, entry.Name()), 0755)
+	}
 }

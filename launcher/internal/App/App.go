@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	goruntime "runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -17,6 +16,7 @@ import (
 	"StepLauncher/internal/Config"
 	assets "StepLauncher/internal/Media/Assets"
 	news "StepLauncher/internal/System/News"
+	platform "StepLauncher/internal/System/Platform"
 	"StepLauncher/internal/System/Presence"
 )
 
@@ -76,7 +76,24 @@ func NewApp(eng *engine.Engine, configPath string) *App {
 		a.logf(f, args...)
 	})
 	a.initAssets(rootDir)
+	a.applyLogRetention()
 	return a
+}
+
+// applyLogRetention aplica los topes de registros guardados en la config
+// (0 = sin límite). Se llama al arrancar y cada vez que se guardan los
+// ajustes: recorta la carpeta sin esperar a la siguiente apertura.
+func (a *App) applyLogRetention() {
+	if a.engine == nil || a.config == nil {
+		return
+	}
+	applied := a.config.Get().GameLogs.GameLogsConfigValue()
+	if logger := a.engine.Logger(); logger != nil {
+		logger.SetRetention(applied.KeepDays, 0)
+	}
+	if applied.KeepDays > 0 || applied.MaxSizeMB > 0 {
+		a.engine.PruneLogs(applied.KeepDays, applied.MaxSizeMB)
+	}
 }
 
 func (a *App) logf(format string, args ...interface{}) {
@@ -137,8 +154,27 @@ func (a *App) Startup() {
 		return
 	}
 	cfg := a.config.Get()
+	// Los Java de proveedor viven ahora en runtime/. Si la config guardada
+	// todavía apunta a la carpeta java/ vieja, se reescribe antes de aplicar
+	// el modo de Java para que el lanzamiento no pierda el binario elegido.
+	if a.engine.ConfigManager() != nil {
+		workDir := a.engine.ConfigManager().RootDir()
+		mc := cfg.MinecraftConfig
+		updated := mc
+		updated.JavaManagedPath = rewriteLegacyJavaPath(mc.JavaManagedPath, workDir)
+		updated.JavaCustomPath = rewriteLegacyJavaPath(mc.JavaCustomPath, workDir)
+		updated.JavaSystemPath = rewriteLegacyJavaPath(mc.JavaSystemPath, workDir)
+		if updated.JavaManagedPath != mc.JavaManagedPath ||
+			updated.JavaCustomPath != mc.JavaCustomPath ||
+			updated.JavaSystemPath != mc.JavaSystemPath {
+			if err := a.config.UpdateMinecraft(updated); err == nil {
+				cfg = a.config.Get()
+			}
+		}
+	}
 	a.engine.SetMaxRAM(cfg.Launcher.MaxRAMGB)
 	a.engine.SetMaxMbps(cfg.Launcher.MaxMbps)
+	a.engine.SetDownloadJava(cfg.Launcher.DownloadJavaEnabled())
 	a.engine.SetMinMbps(cfg.Launcher.MinMbps)
 	a.engine.SetConcurrentDownloads(cfg.Launcher.ConcurrentDownloads)
 	a.engine.SetVerifyIntegrity(cfg.Launcher.VerifyEnabled())
@@ -160,6 +196,11 @@ func (a *App) Startup() {
 
 func (a *App) applyRichPresence(cfg config.Config) {
 	if a.rp == nil {
+		return
+	}
+	// Android no tiene cliente de Discord IPC: estado desactivado siempre.
+	if platform.IsAndroid() {
+		a.rp.SetEnabled(false)
 		return
 	}
 	a.rp.SetEnabled(cfg.Launcher.RichPresenceEnabled())
@@ -297,6 +338,7 @@ const (
 	presenceSectionNews        = "news"
 	presenceSectionSettings    = "settings"
 	presenceSectionScreenshots = "screenshots"
+	presenceSectionMods        = "mods"
 )
 
 // presenceSectionState traduce la sección de la interfaz al texto de la
@@ -326,6 +368,8 @@ func presenceSectionState(section, target string) string {
 		return "Ajustando el launcher"
 	case presenceSectionScreenshots:
 		return "Viendo capturas"
+	case presenceSectionMods:
+		return "Gestionando mods"
 	default:
 		return "Navegando por el menú"
 	}
@@ -389,7 +433,9 @@ func presenceVersionMentions(lowerVersion, token string) bool {
 // applyHideLauncher oculta la ventana al empezar a jugar y la restaura al
 // salir, solo si el ajuste está activo y no queda otra partida en marcha.
 func (a *App) applyHideLauncher(eventType string) {
-	if a.runtime == nil || a.config == nil || a.engine == nil {
+	// En Android no hay ventana del launcher que ocultar: el juego corre en su
+	// propia actividad y el launcher sigue visible en segundo plano.
+	if platform.IsAndroid() || a.runtime == nil || a.config == nil || a.engine == nil {
 		return
 	}
 	if !a.config.Get().Launcher.HideLauncherOnLaunch {
@@ -464,12 +510,6 @@ func (a *App) SetRichPresenceEnabled(v bool) {
 	}
 }
 
-func (a *App) CheckForUpdates() {
-	if a.engine != nil {
-		a.engine.CheckForUpdates()
-	}
-}
-
 // IsNewsEnabled dice si las noticias están activadas (defecto true).
 func (a *App) IsNewsEnabled() bool {
 	if a.config == nil {
@@ -537,55 +577,6 @@ func (a *App) ClearMojangCache() error {
 		return fmt.Errorf("noticias no disponibles")
 	}
 	return a.news.ClearMojangCache()
-}
-
-func (a *App) ApplyUpdate() error {
-	if a.engine == nil {
-		return fmt.Errorf("motor no disponible")
-	}
-	info := a.engine.LastUpdateInfo()
-	if info == nil || !info.HasUpdate {
-		return fmt.Errorf("no hay actualización disponible")
-	}
-
-	if goruntime.GOOS == "windows" {
-		if info.UpdaterURL == "" {
-			if a.runtime != nil {
-				a.runtime.BrowserOpenURL(info.ReleaseURL)
-			}
-			return nil
-		}
-		path, err := a.engine.DownloadUpdater(info.UpdaterURL)
-		if err != nil {
-			return err
-		}
-		if err := a.engine.LaunchUpdater(path); err != nil {
-			return err
-		}
-		if a.runtime != nil {
-			a.runtime.Quit()
-		}
-		return nil
-	}
-
-	if a.runtime != nil {
-		a.runtime.BrowserOpenURL(info.ReleaseURL)
-	}
-	return nil
-}
-
-func (a *App) GetCheckForUpdatesOnStart() bool {
-	if a.config == nil {
-		return false
-	}
-	return a.config.Get().Launcher.CheckForUpdatesOnStart
-}
-
-func (a *App) SetCheckForUpdatesOnStart(v bool) {
-	if a.config == nil {
-		return
-	}
-	a.config.SetCheckForUpdatesOnStart(v)
 }
 
 func (a *App) SetLaunchAfterInstall(v bool) {
@@ -717,6 +708,11 @@ func (a *App) SetDownloadJavaRuntime(v bool) {
 	if a.config == nil {
 		return
 	}
+	// En Android el Java oficial nunca se descarga, venga de donde venga el
+	// cambio (panel, preset o config guardada).
+	if platform.IsAndroid() {
+		v = false
+	}
 	a.config.SetDownloadJavaRuntime(v)
 	if a.engine != nil {
 		a.engine.SetDownloadJava(v)
@@ -725,6 +721,9 @@ func (a *App) SetDownloadJavaRuntime(v bool) {
 
 // GetDownloadJavaRuntime indica si se descarga el Java oficial de Mojang.
 func (a *App) GetDownloadJavaRuntime() bool {
+	if platform.IsAndroid() {
+		return false
+	}
 	if a.config == nil {
 		return true
 	}
@@ -771,12 +770,17 @@ func (a *App) SetCacheTTLs(manifest, assets, versions, modloader, java string) {
 	}
 }
 
-// SetGameLogsConfig guarda los ajustes del panel de registros del juego.
+// SetGameLogsConfig guarda los ajustes del panel de registros del juego y
+// aplica la retención al instante: al guardar se borra lo que supere los días
+// o el tamaño configurados.
 func (a *App) SetGameLogsConfig(cfg config.GameLogsConfig) {
 	if a.config == nil {
 		return
 	}
-	a.config.SetGameLogsConfig(cfg)
+	if err := a.config.SetGameLogsConfig(cfg); err != nil {
+		return
+	}
+	a.applyLogRetention()
 }
 
 func (a *App) SetVerifyBeforeLaunch(v bool) {
@@ -1203,9 +1207,9 @@ func (a *App) PickInstanceAssetFile() (string, error) {
 	})
 }
 
-// Peso máximo del fondo animado (85 MB: un MP4 a 1080p pesa eso).
-const maxBackgroundVideoBytes = 85 * 1024 * 1024
-
+// ImportBackground copia un fondo elegido a cache/backgrounds/ y devuelve su
+// ruta relativa. No se limita ni el peso ni la resolución: el usuario decide
+// qué quiere poner de fondo.
 func (a *App) ImportBackground(src, kind string) (string, error) {
 	if a.engine == nil {
 		return "", fmt.Errorf("engine no disponible")
@@ -1218,15 +1222,8 @@ func (a *App) ImportBackground(src, kind string) (string, error) {
 		return "", fmt.Errorf("el fondo animado debe ser MP4, GIF o WEBM")
 	}
 
-	info, err := os.Stat(src)
-	if err != nil {
+	if _, err := os.Stat(src); err != nil {
 		return "", fmt.Errorf("no se pudo leer el archivo: %v", err)
-	}
-	if kind == "video" && info.Size() > int64(maxBackgroundVideoBytes) {
-		return "", fmt.Errorf("el fondo animado no debe pesar mas de 85MB")
-	}
-	if err := checkResolution(src, kind); err != nil {
-		return "", err
 	}
 
 	destDir := filepath.Join(a.engine.ConfigManager().RootDir(), "cache", "backgrounds")
@@ -1265,6 +1262,7 @@ func (a *App) ResetConfig() error {
 	cfg := a.config.Get()
 	a.engine.SetMaxRAM(cfg.Launcher.MaxRAMGB)
 	a.engine.SetMaxMbps(cfg.Launcher.MaxMbps)
+	a.engine.SetDownloadJava(cfg.Launcher.DownloadJavaEnabled())
 	a.engine.SetConcurrentDownloads(cfg.Launcher.ConcurrentDownloads)
 	a.engine.SetVerifyIntegrity(cfg.Launcher.VerifyEnabled())
 	a.engine.SetVerifyBeforeLaunch(cfg.Launcher.VerifyBeforeLaunchEnabled())
@@ -1398,33 +1396,41 @@ func (a *App) applyMinecraft(mc config.MinecraftConfig) {
 	}
 	cur := a.engine.GetConfig()
 	a.engine.UpdateMinecraftConfig(engine.MinecraftConfig{
-		HardwareEnabled:      mc.HardwareEnabled,
-		HardwareAcceleration: mc.HardwareAcceleration,
-		GPUType:              mc.GPUType,
-		GPUPreset:            mc.GPUPreset,
-		JavaMode:             mc.JavaMode,
-		JavaCustomPath:       mc.JavaCustomPath,
-		JavaSystemPath:       mc.JavaSystemPath,
-		ProxyEnabled:         mc.ProxyEnabled,
-		ProxyHost:            mc.ProxyHost,
-		ProxyPort:            mc.ProxyPort,
-		ProxyUser:            mc.ProxyUser,
-		ProxyPass:            mc.ProxyPass,
-		AuthVerify:           mc.AuthVerify,
-		WindowWidth:          mc.WindowWidth,
-		WindowHeight:         mc.WindowHeight,
-		Fullscreen:           mc.Fullscreen,
-		JavaArgs:             mc.JavaArgs,
-		GameArgs:             mc.GameArgs,
-		OfflineMode:          mc.OfflineMode,
-		CompatMode:           mc.CompatMode,
-		DetailedLogs:         mc.DetailedLogs,
-		CustomAgentEnabled:   mc.CustomAgentEnabled,
-		CustomAgentPath:      mc.CustomAgentPath,
-		CustomAgentArgs:      mc.CustomAgentArgs,
-		ConcurrentDownloads:  cur.ConcurrentDownloads,
-		SeparateGameDir:      mc.SeparateGameDir,
-		DeobfuscateClient:    mc.DeobfuscateClient,
+		HardwareEnabled:        mc.HardwareEnabled,
+		HardwareAcceleration:   mc.HardwareAcceleration,
+		GPUType:                mc.GPUType,
+		GPUPreset:              mc.GPUPreset,
+		GPUDevice:              mc.GPUDevice,
+		GPUBackend:             mc.GPUBackend,
+		AndroidRenderer:        mc.AndroidRenderer,
+		LwjglStack:             mc.LwjglStack,
+		AndroidSdlMode:         mc.AndroidSdlMode,
+		GPUShaderCacheDisabled: mc.GPUShaderCacheDisabled,
+		GPUThreading:           mc.GPUThreading,
+		GPUVsyncOff:            mc.GPUVsyncOff,
+		JavaMode:               mc.JavaMode,
+		JavaCustomPath:         mc.JavaCustomPath,
+		JavaSystemPath:         mc.JavaSystemPath,
+		JavaManagedPath:        mc.JavaManagedPath,
+		ProxyEnabled:           mc.ProxyEnabled,
+		ProxyHost:              mc.ProxyHost,
+		ProxyPort:              mc.ProxyPort,
+		ProxyUser:              mc.ProxyUser,
+		ProxyPass:              mc.ProxyPass,
+		AuthVerify:             mc.AuthVerify,
+		WindowWidth:            mc.WindowWidth,
+		WindowHeight:           mc.WindowHeight,
+		Fullscreen:             mc.Fullscreen,
+		JavaArgs:               mc.JavaArgs,
+		GameArgs:               mc.GameArgs,
+		OfflineMode:            mc.OfflineMode,
+		CompatMode:             mc.CompatMode,
+		DetailedLogs:           mc.DetailedLogs,
+		CustomAgentEnabled:     mc.CustomAgentEnabled,
+		CustomAgentPath:        mc.CustomAgentPath,
+		CustomAgentArgs:        mc.CustomAgentArgs,
+		ConcurrentDownloads:    cur.ConcurrentDownloads,
+		SeparateGameDir:        mc.SeparateGameDir,
 	})
 }
 

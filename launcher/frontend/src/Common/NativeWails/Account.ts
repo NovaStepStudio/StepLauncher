@@ -172,6 +172,7 @@ export type RichPresenceSection =
   | 'news'
   | 'settings'
   | 'screenshots'
+  | 'mods'
 
 // Avisa al backend de la sección abierta y del elemento que haya dentro
 // (target: el título de una noticia, el nombre de una instancia; vacío si la
@@ -352,6 +353,8 @@ export interface PlayerAccount {
   // Creación y último uso (texto del backend, pueden venir vacíos).
   createdAt: string
   lastUsed: string
+  // Propiedades personalizadas (favorito, fijado, etc.).
+  custom: Record<string, string>
 }
 
 // Fila del backend → cuenta visible (sin nulos).
@@ -368,6 +371,25 @@ function toPlayerAccount(raw: AccountInfo): PlayerAccount {
     sessionValid: raw.sessionValid === true,
     createdAt: cleanText(raw.createdAt),
     lastUsed: cleanText(raw.lastUsed),
+    custom: (raw.customProperties && typeof raw.customProperties === 'object' ? raw.customProperties : {}) as Record<string, string>,
+  }
+}
+
+// Guarda un par clave/valor en las propiedades personalizadas de una cuenta.
+// Sin backend devuelve false.
+export async function setAccountCustomProperty(
+  id: string,
+  key: string,
+  value: string,
+): Promise<boolean> {
+  const mod = AccountBindings as unknown as Record<string, unknown>
+  const fn = mod['SetAccountCustomProperty']
+  if (typeof fn !== 'function') return false
+  try {
+    await (fn as (id: string, key: string, value: string) => Promise<void>)(id, key, value)
+    return true
+  } catch {
+    return false
   }
 }
 

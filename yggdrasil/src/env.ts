@@ -7,8 +7,11 @@ import type { YggBindings, YggEnv } from "./types/app";
 
 export interface YggEnvSafe {
   supabaseUrl: string;
-  supabaseAnonKey: string;
-  supabaseServiceRoleKey: string;
+  supabasePublishableKey: string;
+  supabaseSecretKey: string;
+  /** Base de la API principal (`/v1/service/*`); sin token, el puente queda apagado. */
+  stepApiUrl: string;
+  stepApiToken: string;
   signPrivateKeyPem: string;
   apiEnv: string;
   serverName: string;
@@ -23,21 +26,48 @@ export function getEnv(c: Context<YggEnv>): YggEnvSafe {
   const raw = c.env as YggBindings;
 
   const supabaseUrl = raw.SUPABASE_URL?.trim();
-  const supabaseAnonKey = raw.SUPABASE_ANON_KEY?.trim();
-  const supabaseServiceRoleKey = raw.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabasePublishableKey = raw.SUPABASE_PUBLISHABLE_KEY?.trim();
+  const supabaseSecretKey = raw.SUPABASE_SECRET_KEY?.trim();
   const signPrivateKeyPem = raw.YGG_SIGN_PRIVATE_KEY?.trim();
 
   // Sin estos cuatro no hay login ni firmas: servicio no disponible.
-  if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey || !signPrivateKeyPem) {
-    throw new Error("server_misconfigured");
+  // El detalle (solo NOMBRES de variables, jamás valores) va a los logs del
+  // operador y, en local, al mensaje visible: sin esto, depurar es adivinar.
+  const apiEnv = (raw.API_ENV ?? "production").trim() || "production";
+  const faltan: string[] = [];
+  if (!supabaseUrl) faltan.push("SUPABASE_URL");
+  if (!supabasePublishableKey) faltan.push("SUPABASE_PUBLISHABLE_KEY");
+  if (!supabaseSecretKey) faltan.push("SUPABASE_SECRET_KEY");
+  // La RSA solo es obligatoria fuera de local: en desarrollo se puede correr
+  // sin ella (las texturas van sin firmar y el log lo avisa), pero en
+  // producción su ausencia es un error de configuración ruidoso.
+  if (!signPrivateKeyPem && apiEnv !== "local") faltan.push("YGG_SIGN_PRIVATE_KEY");
+  if (!signPrivateKeyPem && apiEnv === "local") {
+    console.error("[env] aviso: YGG_SIGN_PRIVATE_KEY ausente en local: las texturas irán sin firmar");
+  }
+  if (faltan.length > 0) {
+    console.error(`[env] faltan variables: ${faltan.join(", ")}`);
+    throw new Error(`server_misconfigured: ${faltan.join(", ")}`);
+  }
+
+  const stepApiToken = (raw.SERVICE_TOKEN_API ?? "").trim();
+  // Sin token el puente con la API queda apagado EN SILENCIO: el login sigue
+  // contra Supabase directo, pero la actividad/presencia del launcher jamás
+  // llega a la API y el panel web muestra todo vacío. Que se note en logs.
+  if (!stepApiToken && apiEnv !== "local") {
+    console.error(
+      "[env] aviso: SERVICE_TOKEN_API ausente fuera de local: el puente con la API está apagado (sin actividad ni presencia del launcher)",
+    );
   }
 
   return {
     supabaseUrl,
-    supabaseAnonKey,
-    supabaseServiceRoleKey,
+    supabasePublishableKey,
+    supabaseSecretKey,
+    stepApiUrl: (raw.STEP_API_URL ?? "http://localhost:8787").trim().replace(/\/+$/, ""),
+    stepApiToken,
     signPrivateKeyPem,
-    apiEnv: (raw.API_ENV ?? "production").trim() || "production",
+    apiEnv,
     serverName: (raw.SERVER_NAME ?? "StepLauncher Yggdrasil").trim() || "StepLauncher Yggdrasil",
     skinDomains: parseList(raw.SKIN_DOMAINS),
     texturesBaseUrl: (raw.TEXTURES_BASE_URL ?? "").trim().replace(/\/+$/, ""),

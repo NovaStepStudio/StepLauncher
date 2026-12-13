@@ -1,0 +1,95 @@
+// Cénit: STEP sobre una línea con dos remates, y la marca completa debajo.
+// Todo plano: la línea y los remates comparten el acento de la intro.
+.intro-cenit {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  pointer-events: none;
+}
+
+.intro-cenit-overline {
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 600ms var(--ui-ease),
+    transform 600ms var(--ui-ease);
+  transition-delay: 120ms;
+}
+
+.intro-cenit.is-ready .intro-cenit-overline {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-cenit-word {
+  color: var(--color-text);
+  font-family: var(--sl-intro-font, var(--font-display));
+  font-size: calc(clamp(1.8rem, 5.5vw, 3rem) * var(--sl-intro-scale, 1));
+  font-weight: var(--sl-intro-weight, 700);
+  letter-spacing: var(--sl-intro-spacing, 0);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 700ms var(--ui-ease),
+    transform 700ms var(--ui-ease);
+  transition-delay: 220ms;
+}
+
+.intro-cenit.is-ready .intro-cenit-word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-cenit-line {
+  position: relative;
+  width: min(22rem, 70vw);
+  height: 1px;
+  background: var(--sl-intro-accent, var(--color-primary));
+  opacity: 0.7;
+  transform: scaleX(0);
+  transition: transform 800ms var(--ui-ease);
+  transition-delay: 300ms;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    width: 5px;
+    height: 5px;
+    background: var(--sl-intro-accent, var(--color-primary));
+  }
+
+  &::before { left: 0; }
+  &::after { right: 0; }
+}
+
+.intro-cenit.is-ready .intro-cenit-line {
+  transform: scaleX(1);
+}
+
+.intro-cenit-caption {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  opacity: 0;
+  transition: opacity 600ms var(--ui-ease);
+  transition-delay: 660ms;
+}
+
+.intro-cenit.is-ready .intro-cenit-caption {
+  opacity: 1;
+}

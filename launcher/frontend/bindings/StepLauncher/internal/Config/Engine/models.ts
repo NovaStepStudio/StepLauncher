@@ -25,6 +25,14 @@ export interface Config {
     "hardwareAcceleration": boolean;
     "gpuType": string;
     "gpuPreset": string;
+    "gpuDevice": string;
+    "gpuBackend": string;
+    "androidRenderer": string;
+    "lwjglStack": string;
+    "androidSdlMode"?: boolean;
+    "gpuShaderCacheDisabled": boolean;
+    "gpuThreading"?: boolean | null;
+    "gpuVsyncOff": boolean;
     "javaMode": string;
     "javaCustomPath": string;
 
@@ -33,6 +41,12 @@ export interface Config {
      * automático por PATH).
      */
     "javaSystemPath": string;
+
+    /**
+     * JavaManagedPath es el binario de un Java descargado por el launcher
+     * (modo managed).
+     */
+    "javaManagedPath": string;
     "proxyEnabled": boolean;
     "proxyHost": string;
     "proxyPort": number;
@@ -64,12 +78,6 @@ export interface Config {
      * a mano y se añaden tal cual tras "-javaagent:ruta=").
      */
     "customAgentArgs": string;
-
-    /**
-     * DeobfuscateClient genera una copia desofuscada del jar del cliente
-     * (Experimental) y arranca el juego con ella en lugar del original.
-     */
-    "deobfuscateClient": boolean;
     "concurrentDownloads": number;
 
     /**

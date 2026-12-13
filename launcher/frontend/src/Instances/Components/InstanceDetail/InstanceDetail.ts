@@ -1,5 +1,5 @@
 // Lógica del detalle de una instancia: carga la ficha y la compone con sus
-// pestañas (Jugar, Versiones, Contenido, Capturas, Ajustes y Más).
+// pestañas (Jugar, Versiones, Contenido, Capturas, Lanzamiento y Mantenimiento).
 // Cada bloque es una pieza por sí mismo: el héroe con el editor de datos
 // (InstanceHero), la versión a jugar y el reparto de disco (InstanceOverview),
 // las versiones (InstanceVersions), el contenido instalado (InstanceMods),
@@ -48,8 +48,7 @@ const TAB_META: { id: InstanceDetailTab; label: string }[] = [
   { id: 'versions', label: 'Versiones' },
   { id: 'mods', label: 'Contenido' },
   { id: 'shots', label: 'Capturas' },
-  { id: 'settings', label: 'Ajustes' },
-  { id: 'more', label: 'Más' },
+  { id: 'settings', label: 'Configuración' },
 ]
 
 // Pestañas con contador (el número lo pone el detalle al pintar).
@@ -302,6 +301,8 @@ export function useInstanceDetail(props: InstanceDetailProps) {
       serverAddress: settings.serverAddress,
       serverPort: settings.serverPort,
       detailedLogs: settings.detailedLogs,
+      backupSchedule: settings.backupSchedule,
+      backupInterval: settings.backupInterval,
     }
   }
 

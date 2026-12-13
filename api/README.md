@@ -12,7 +12,7 @@
 
 Cloudflare Workers + **Hono** + **Supabase** &nbsp;·&nbsp; rápida (edge), versionada y segura por defecto
 
-> 🌐 **La consumen:** la app de escritorio ([`launcher/`](../launcher/)) y la web pública ([`website/`](../website/) en [steplauncher.pages.dev](https://steplauncher.pages.dev)) — registro, sesiones, perfil, cosméticos, amigos y notificaciones.
+> 🌐 **La consumen:** la app de escritorio ([`launcher/`](../launcher/)) y la web pública ([`website/`](../website/) en [steplauncher.pages.dev](https://steplauncher.pages.dev)) — registro, sesiones y perfil.
 
 [![API v1](https://img.shields.io/badge/API-v1-31b3ff?style=for-the-badge&logo=cloudflare&logoColor=white)](docs/api/v1/README.md)
 [![Hono](https://img.shields.io/badge/Hono-4.6-E36002?style=for-the-badge&logo=hono&logoColor=white)](https://hono.dev)
@@ -38,21 +38,16 @@ Reglas IA del subproyecto: [`AGENTS.md`](AGENTS.md). Memoria obligatoria: [`docs
 | Dominio | Rutas | Qué hace |
 |---|---|---|
 | 🩺 Salud | `GET /v1/health` | Sonda de salud y versión (rate-limit `public`) |
-| 🔑 Auth | `POST /v1/auth/register\|login\|refresh\|logout\|resend\|recover\|confirm\|reset-password\|recovery-password` | Registro con confirmación por correo, login, renovación y cierre de sesión, reenvío y recupero (rate-limit `sensitive`) |
-| 👤 Cuenta | `GET\|PATCH /v1/accounts/me` + presencia, email, contraseña, avatar, banner, cosméticos, privacidad | Perfil propio, `is_online`, cambio de email/contraseña, subida de avatar (2 MB) y banner (8 MB, máx. 1920×1080), equipar cosméticos |
-| 📁 Archivos | `POST /v1/files/skin\|cape`, `GET /v1/files`, `GET /v1/files/:id/url`, `DELETE /v1/files/:id` | Skins y capas privadas (1 MB, firma mágica verificada, URLs firmadas de 1 h, cuota de 10/día) |
-| 🔔 Notificaciones | `GET /v1/notifications`, `PATCH …/:id/read`, `POST …/read-all`, `DELETE …/:id` | Bandeja propia paginada (`?limit=` defecto 20, máx. 50) |
-| 🤝 Amigos | `/v1/friends` (solicitudes, amistades, `blocks`) | Enviar/aceptar/rechazar/retirar solicitudes, romper amistad, lista negra |
-| 🔎 Usuarios | `GET /v1/users/search` | Búsqueda pública de jugadores (máx. 20) |
-| 🌍 Comunidad | `GET /v1/community/profiles/:identifier` | Previsualización pública del perfil + relación (solo cosméticos equipados) |
+| 🔑 Auth | `POST /v1/auth/register\|login\|refresh\|logout` | Registro **sin confirmación de correo**, login, renovación y cierre de sesión (rate-limit `sensitive`) |
+| 👤 Cuenta | `GET\|PATCH /v1/accounts/me`, `POST /v1/accounts/me/avatar` | Perfil propio: username, bio (≤250) y avatar (cuadrado 128–512, ≤5 MB). Email/contraseña solo por ticket en Discord |
 
-Contrato HTTP exacto por dominio: [`docs/api/v1/`](docs/api/v1/README.md) (`health.md`, `auth.md`, `cuentas.md`, `archivos.md`, `notificaciones.md`, `amigos.md`, `usuarios.md`, `comunidad.md`).
+Contrato HTTP exacto por dominio: [`docs/api/v1/`](docs/api/v1/README.md) (`health.md`, `auth.md`, `cuentas.md`).
 
 ## 🔐 Seguridad (no negociable en endpoints de cuenta)
 
 Todo endpoint que lea o modifique datos del usuario cumple, por orden:
 
-1. `rateLimit(preset)` — `account` (30/min) por defecto, `sensitive` (20/10 min) en login/registro/recupero.
+1. `rateLimit(preset)` — `account` (30/min) por defecto, `sensitive` (20/10 min) en login/registro/refresh.
 2. `requireAuth()` — el dueño sale de `c.get("user").id` (Bearer validado en Supabase). **Prohibido** aceptar `userId`/`email` del cliente como identidad.
 3. `validateJson` / `validateQuery` con Zod (`.strict()` donde aplique).
 4. `supabaseForUser()` (RLS activo). `supabaseAdmin()` solo si es imprescindible, documentando el porqué, jamás devolviendo su resultado crudo.
@@ -96,18 +91,17 @@ api/
 │   ├── index.ts              # Entrada: tubería global + router versionado (/v1)
 │   ├── env.ts                # getEnv(): lectura y validación (prohibido c.env directo)
 │   ├── lib/                  # respond.ts (ok/fail), supabase.ts (user/admin), images.ts
-│   ├── middleware/           # auth, cors, rate-limit, request-id, security-headers, upload-quota, validate
-│   ├── routes/v1/            # health, auth, accounts, files, notifications, friends, users, community + index.ts
-│   ├── schemas/v1/           # account, auth, community, cosmetics, files, friends, notifications, privacy
+│   ├── middleware/           # auth, cors, rate-limit, request-id, security-headers, validate
+│   ├── routes/v1/            # health, auth, accounts + index.ts
+│   ├── schemas/v1/           # account, auth
 │   └── types/                # app.ts (Bindings, AuthUser, AppEnv)
 ├── docs/                     # memoria obligatoria (ver docs/README.md)
 │   ├── arquitectura/         # decisiones (ADRs), estructura, versionado, seguridad, secretos-y-entorno
 │   ├── oauth/                # sesiones, tokens, PKCE, launcher desktop
-│   ├── cuentas/              # modelo de cuenta, perfil y vida social
-│   └── api/v1/               # contrato HTTP exacto v1 (v2 será carpeta nueva)
+│   ├── cuentas/              # modelo de cuenta y perfil
+│   └── api/v1/               # contrato HTTP exacto v1
 ├── db/
-│   ├── v1/                   # 01–07 (partes) + install.sql (GENERADO) + verify.sql
-│   └── migrations/           # 0001–0008 congelado como historial (no se toca)
+│   └── v1/                   # 01–02 (partes) + install.sql (GENERADO) + verify.sql
 ├── scripts/                  # build-db-bundle.ts (bun run db:build)
 ├── wrangler.jsonc            # solo config NO secreta (vars: API_ENV, ALLOWED_ORIGINS, SITE_URL)
 ├── .dev.vars.example         # plantilla local (el real .dev.vars está en .gitignore)
@@ -128,8 +122,8 @@ Detalle: [`db/v1/README.md`](db/v1/README.md) y [`db/README.md`](db/README.md).
 | Qué | Dónde | Ejemplo |
 |---|---|---|
 | Config NO secreta | `vars` en `wrangler.jsonc` | `API_ENV`, `ALLOWED_ORIGINS`, `SITE_URL` |
-| Secreto en producción | `wrangler secret put` | `SUPABASE_SERVICE_ROLE_KEY` |
-| Secreto en local | `.dev.vars` (gitignored, copiar de `.dev.vars.example`) | `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Secreto en producción | `wrangler secret put` | `SUPABASE_SECRET_KEY` |
+| Secreto en local | `.dev.vars` (gitignored, copiar de `.dev.vars.example`) | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` |
 
 Si ves un token en un `.ts`, es un bug crítico. Revisión obligatoria antes de cada `commit`/`pull`: `git diff --cached` + buscar `service_role|secret|token\s*=\s*['"]` en `src` y `wrangler.jsonc`. Si aparece un valor real: parar, mover a secreto y **rotarlo**. Detalle: [`docs/arquitectura/secretos-y-entorno.md`](docs/arquitectura/secretos-y-entorno.md).
 

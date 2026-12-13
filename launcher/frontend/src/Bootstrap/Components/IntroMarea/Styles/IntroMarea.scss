@@ -1,0 +1,64 @@
+// Marea: líneas concéntricas que se abren arriba y abajo del nombre, como
+// ondas que llegan a la orilla. Todo con el acento y las curvas de los tokens.
+.intro-marea {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  pointer-events: none;
+}
+
+.intro-marea-ripple {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: min(24rem, 72vw);
+
+  i {
+    height: 1px;
+    background: var(--sl-intro-accent, var(--color-primary));
+    opacity: 0.22;
+    animation: sl-fade-in var(--ui-duration-normal) var(--ui-ease) backwards;
+    animation-delay: calc(var(--ui-stagger) * 2 * var(--index, 0));
+
+    &:nth-child(1) { width: 45%; }
+    &:nth-child(2) { width: 70%; opacity: 0.32; }
+    &:nth-child(3) { width: 90%; opacity: 0.42; }
+    &:nth-child(4) { width: 100%; opacity: 0.5; }
+  }
+
+  &.is-bottom {
+    flex-direction: column-reverse;
+  }
+}
+
+.intro-marea-word {
+  display: flex;
+  gap: 0.12rem;
+  font-family: var(--sl-intro-font, var(--font-display));
+}
+
+.intro-marea-letter {
+  color: var(--sl-intro-accent, var(--color-text));
+  font-size: calc(clamp(1.1rem, 3.4vw, 2rem) * var(--sl-intro-scale, 1));
+  font-weight: var(--sl-intro-weight, 700);
+  letter-spacing: var(--sl-intro-spacing, 0);
+  line-height: 1;
+  animation: sl-rise-in var(--ui-duration-normal) var(--ui-ease) backwards;
+  animation-delay: calc(180ms + var(--ui-stagger) * 2 * var(--index, 0));
+}
+
+.intro-marea-caption {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  animation: sl-fade-in var(--ui-duration-normal) var(--ui-ease) backwards;
+  animation-delay: 640ms;
+}

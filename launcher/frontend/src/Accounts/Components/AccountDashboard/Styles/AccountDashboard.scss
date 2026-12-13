@@ -1,0 +1,691 @@
+// Estilos del panel de la cuenta oficial: menú lateral de secciones + columna
+// de contenido con tarjetas. Superficies planas, sin gradientes ni blur.
+.account-dashboard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.account-dashboard-layout {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+}
+
+// Menú lateral de secciones (queda fijo mientras el contenido se desplaza).
+.account-dashboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 0;
+  padding: 1rem 0.85rem;
+  border-right: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--sl-panel-bg);
+}
+
+.account-dashboard-sidebar-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-bottom: 0.4rem;
+  padding: 0 0.55rem 0.75rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.account-dashboard-sidebar-kicker {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.account-dashboard-sidebar-title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-dashboard-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.account-dashboard-sidebar-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  // Marca de la sección activa (barra a la izquierda).
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    width: 0.18rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scaleY(0.3);
+    transition:
+      opacity var(--ui-duration-fast) var(--ui-ease),
+      transform var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  &:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-weight: 700;
+
+    &::before {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.account-dashboard-sidebar-icon {
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.account-dashboard-sidebar-foot {
+  display: flex;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.account-dashboard-scroll {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.account-dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: min(46rem, 100%);
+  margin: 0 auto;
+  padding: 1.15rem 1.4rem 1.6rem;
+  animation: var(--sl-anim-section);
+}
+
+// Cabecera de la cuenta: avatar, nombre, servidor y estado.
+.account-dashboard-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+}
+
+.account-dashboard-avatar-wrap {
+  flex-shrink: 0;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-3);
+}
+
+.account-dashboard-avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.account-dashboard-avatar-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.account-dashboard-head-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.account-dashboard-overline {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.account-dashboard-name {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-dashboard-sub {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+// Estado como pastilla con punto (nunca texto suelto sin jerarquía).
+.account-dashboard-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.25rem 0.65rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+  font-size: 0.7rem;
+  font-weight: 800;
+
+  &.is-online {
+    color: var(--color-text);
+  }
+
+  &.is-offline {
+    color: var(--color-text-muted);
+  }
+}
+
+.account-dashboard-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+
+  &.is-online {
+    color: var(--color-text);
+  }
+
+  &.is-offline {
+    color: var(--color-text-muted);
+  }
+}
+
+.account-dashboard-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-text-faint);
+
+  .is-online & {
+    background: var(--color-primary);
+  }
+}
+
+// Tarjetas de sección (entran en cascada al montarse).
+.account-dashboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1rem 1.1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
+  animation: var(--sl-anim-field);
+}
+
+.account-dashboard-card.is-danger {
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+}
+
+.account-dashboard-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.account-dashboard-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--color-text);
+}
+
+.account-dashboard-card-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+// Filas de datos separadas por líneas sutiles (como una ficha).
+.account-dashboard-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.account-dashboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  font-size: 0.84rem;
+
+  & + & {
+    border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  }
+}
+
+.account-dashboard-label {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.account-dashboard-value {
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  text-align: right;
+  color: var(--color-text);
+}
+
+.account-dashboard-switch-row {
+  padding: 0;
+}
+
+.account-dashboard-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.account-dashboard-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.account-dashboard-error {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  color: var(--color-danger);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+// Estados de carga y error.
+.account-dashboard-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
+}
+
+.account-dashboard-skel {
+  display: block;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.account-dashboard-skel-avatar {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: var(--ui-radius-lg);
+}
+
+.account-dashboard-skel-line {
+  width: 60%;
+  height: 0.8rem;
+
+  &.is-short {
+    width: 35%;
+  }
+}
+
+.account-dashboard-cosmetics-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.4rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--ui-radius-xl);
+  background: var(--color-surface);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.account-dashboard-cosmetics-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.account-dashboard-cosmetics-head p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.account-dashboard-skin-empty-icon {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.account-dashboard-cape-preview-area {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.account-dashboard-cape-equipped {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+// Cosméticos: skin y capa en dos columnas.
+.account-dashboard-cosmetics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.account-dashboard-skin-frame {
+  display: grid;
+  place-items: center;
+  min-height: 22rem;
+  padding: 1rem;
+  border-radius: var(--ui-radius-xl);
+  background: var(--color-surface-2);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  box-shadow: var(--ui-shadow-md);
+}
+
+.account-dashboard-skin-canvas {
+  display: block;
+  width: 220px;
+  height: 320px;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: var(--ui-radius-sm);
+  image-rendering: pixelated;
+}
+
+.account-dashboard-skin-empty {
+  margin: 0;
+  font-size: 0.8rem;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.account-dashboard-cape-frame {
+  display: grid;
+  place-items: center;
+  min-height: 20rem;
+  padding: 0.6rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  text-align: center;
+}
+
+.account-dashboard-cape-image {
+  width: 6rem;
+  height: auto;
+  border-radius: var(--ui-radius-sm);
+  image-rendering: pixelated;
+}
+
+.account-dashboard-file {
+  display: none;
+}
+
+// Edición en línea del nombre: input y botones al lado del título.
+.account-dashboard-name-edit {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.account-dashboard-name-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.account-dashboard-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.account-dashboard-rename {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  .account-dashboard-head:hover &,
+  .account-dashboard-head:focus-within & {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+// Configuración del modelo de brazos (Steve/Alex).
+.account-dashboard-model {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.account-dashboard-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.account-dashboard-model-row .account-dashboard-actions {
+  margin-left: auto;
+}
+
+.account-dashboard-model-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.account-dashboard-model-tab {
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  padding: 0.35rem 0.7rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+.account-dashboard-hint-inline {
+  font-size: 0.72rem;
+}
+
+// Capa compacta (no ocupa una tarjeta enorme).
+.account-dashboard-cape-row {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.account-dashboard-cape-thumb {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  flex-shrink: 0;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  overflow: hidden;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.account-dashboard-cape-image {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+
+.account-dashboard-cape-empty {
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+.account-dashboard-cape-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+// Aviso corto bajo los controles.
+.account-dashboard-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--color-text-faint);
+}
+
+// Punto de estado con pulso suave cuando está en línea.
+.account-dashboard-status-dot {
+  animation: none;
+}
+.is-online .account-dashboard-status-dot {
+  animation: sl-pulse-soft calc(1600ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+// En estrecho los cosméticos van en columna y el menú lateral se acorta.
+@media (max-width: 860px) {
+  .account-dashboard-layout {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+  }
+
+  .account-dashboard-cosmetics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

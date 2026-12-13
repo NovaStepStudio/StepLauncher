@@ -1,295 +1,313 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
-import { IconDownload, IconBrandGithub, IconBrandWindows, IconBrandApple, IconTerminal, IconArrowRight } from '@tabler/icons-vue';
+import { computed, onMounted } from 'vue';
+import {
+    IconArrowRight,
+    IconBrandAndroid,
+    IconBrandApple,
+    IconBrandWindows,
+    IconDownload,
+    IconTerminal2,
+} from '@tabler/icons-vue';
 import { useVersion } from '@/Common/Composables/useVersion';
-import decoSteve from '../../../assets/decorations/SteveStep.png';
+import { useReleases } from '@/Common/Composables/useReleases';
 
-const { version, load } = useVersion();
+const { version, load: loadVersion } = useVersion();
+const { downloads, load: loadReleases } = useReleases();
 
-onMounted(() => load());
+const formato = new Intl.NumberFormat('es-AR');
+const descargas = computed(() =>
+    typeof downloads.value === 'number' && downloads.value > 0 ? formato.format(downloads.value) : '—',
+);
+
+onMounted(() => {
+    loadVersion();
+    loadReleases();
+});
 </script>
 
 <template>
-    <div class="DownloadCTA" id="download" v-reveal>
-        <div class="CTAInner sl-stagger">
-            <div class="Text">
+    <section class="DownloadCTA" id="download">
+        <div class="Container">
+            <div class="Panel">
                 <span class="Tag">
                     <IconDownload stroke="2" />
                     Descarga
                 </span>
-                <h2>¿Qué esperás? Descargá StepLauncher.</h2>
-                <p>Gratis, open source y listo para jugar en Windows, Linux y macOS. Tu próxima instancia está a un clic.</p>
-                <div class="Buttons">
+                <h2>Descargá, elegí tu versión y jugá.</h2>
+                <p>
+                    Instaladores para Windows, macOS y Linux. StepLauncher detecta Java, arma el entorno y te deja
+                    jugar sin configurar nada a mano. Android 15+ sigue en desarrollo activo.
+                </p>
+
+                <div class="Actions">
                     <RouterLink class="BtnPrimary" to="/download">
                         <IconDownload stroke="2" />
-                        {{ version ? `Descargar ${version}` : 'Descargar' }}
+                        {{ version ? `Descargar ${version}` : 'Descargar StepLauncher' }}
+                        <IconArrowRight stroke="2" />
                     </RouterLink>
-                    <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
-                        <IconBrandGithub stroke="2" />
-                        GitHub
+                    <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher/releases" target="_blank" rel="noopener">
+                        Ver releases
                     </a>
                 </div>
-                <div class="MiniInfo">
-                    <span>Hecho por NovaStepStudio</span>
-                    <i></i>
-                    <span>GPL-3.0</span>
-                </div>
+
+                <p class="Mini">Gratis · GPL-3.0 · sin cuenta obligatoria</p>
             </div>
-            <div class="Version">
-                <div class="VersionHead">
-                    <img class="Mascot" :src="decoSteve" alt="" aria-hidden="true" loading="lazy" decoding="async">
-                    <div class="VersionTxt">
-                        <small>Última versión</small>
-                        <b>{{ version ? version : '···' }}</b>
+
+            <div class="Facts">
+                <div class="Fact">
+                    <small>Última versión</small>
+                    <b>{{ version ? version : '—' }}</b>
+                    <a href="https://github.com/NovaStepStudio/StepLauncher/releases" target="_blank" rel="noopener">
+                        Releases en GitHub
+                        <IconArrowRight stroke="2" />
+                    </a>
+                </div>
+                <div class="Fact">
+                    <small>Plataformas</small>
+                    <div class="Icons">
+                        <span title="Windows"><IconBrandWindows stroke="2" /> Windows</span>
+                        <span title="macOS"><IconBrandApple stroke="2" /> macOS</span>
+                        <span title="Linux"><IconTerminal2 stroke="2" /> Linux</span>
                     </div>
+                    <span class="Android"><IconBrandAndroid stroke="2" /> Android 15+ en desarrollo</span>
                 </div>
-                <div class="Platforms">
-                    <span>
-                        <IconBrandWindows stroke="2" />
-                        Windows
-                    </span>
-                    <span>
-                        <IconBrandApple stroke="2" />
-                        macOS
-                    </span>
-                    <span>
-                        <IconTerminal stroke="2" />
-                        Linux
-                    </span>
+                <div class="Fact">
+                    <small>Descargas totales</small>
+                    <b>{{ descargas }}</b>
+                    <a href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
+                        Ver en GitHub
+                        <IconArrowRight stroke="2" />
+                    </a>
                 </div>
-                <RouterLink class="HistoryLink" to="/changelog">
-                    Ver historial
-                    <IconArrowRight stroke="2" />
-                </RouterLink>
             </div>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
+@use '../Styles/Home' as *;
+
 .DownloadCTA{
-    position: relative;
-    width: 100%;
-    padding: 8rem 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: clip;
-    z-index: 1;
-    // Emblema Step centrado detrás del contenido: se funde por los
-    // cuatro lados con máscara radial para que el arte nunca quede
-    // rebanado por los bordes de la sección.
-    &::after{
-        content:'';
-        position:absolute;
-        inset: 0;
-        mask: radial-gradient(ellipse 75% 90% at 50% 42%, #000 20%, transparent 76%);
-        filter: blur(4px);
-        opacity: .45;
-        background: url('../../../assets/decorations/Step.jpg');
-        background-position: center 32%;
-        background-size: cover;
-        background-repeat: no-repeat;
-        z-index: -1;
-    }
-    // Steve como medallón junto a la versión: el círculo recorta
-    // el primer plano de forma intencional, sin blends ni máscaras.
-    .VersionHead{
+    @include seccion;
+    background: #000;
+    border-top: 1px solid #ffffff08;
+    .Container{
+        @include contenedor;
         display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .Panel{
+        position: relative;
+        display: flex;
+        flex-direction: column;
         align-items: center;
+        text-align: center;
         gap: .9rem;
-        .Mascot{
-            width: 4.5rem;
-            height: 4.5rem;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1px solid #ffffff25;
-            box-shadow: 0 0 24px #00000080;
-            flex-shrink: 0;
+        padding: clamp(2.2rem, 5vw, 3.6rem) 1.5rem;
+        border: 1px solid #ffffff14;
+        border-radius: 1.1rem;
+        background: #070708;
+        overflow: hidden;
+        // Emblema Step de fondo: se funde con la sección por los cuatro
+        // lados para que el arte no quede rebanado por los bordes.
+        &::before{
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('../../../assets/decorations/Step.jpg') center 30% / cover no-repeat;
+            mask: radial-gradient(ellipse 62% 80% at 50% 40%, #000 10%, transparent 72%);
+            filter: grayscale(1);
+            opacity: .18;
+            pointer-events: none;
         }
-        .VersionTxt{
+        &::after{
+            content: '';
+            position: absolute;
+            top: -30%;
+            left: 50%;
+            width: 34rem;
+            height: 24rem;
+            max-width: 90vw;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse, #ffffff1a 0%, transparent 68%);
+            filter: blur(20px);
+            pointer-events: none;
+        }
+        > *{
+            position: relative;
+            z-index: 1;
+        }
+        .Tag{
+            @include etiqueta;
+        }
+        h2{
+            @include titulo;
+            max-width: 34rem;
+            font-size: clamp(1.9rem, 4vw, 3rem);
+        }
+        p{
+            @include texto;
+            max-width: 34rem;
+        }
+        .Actions{
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: .4rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .55rem;
+            margin-top: .3rem;
+            a{
+                display: inline-flex;
+                justify-content: center;
+                align-items: center;
+                gap: .45rem;
+                padding: .72rem 1.4rem;
+                border-radius: .55rem;
+                border: 1px solid transparent;
+                font-size: .85rem;
+                font-weight: 600;
+                text-decoration: none;
+                transition: background 150ms, border-color 150ms, transform 150ms;
+                svg{
+                    width: 1.05rem;
+                    height: 1.05rem;
+                }
+                &:hover{
+                    transform: translateY(-1px);
+                }
+            }
+            .BtnPrimary{
+                background: #fff;
+                color: #000;
+                border-color: #fff;
+                &:hover{
+                    background: #e6e6e6;
+                }
+            }
+            .Btn{
+                background: #ffffff0a;
+                color: #fff;
+                border-color: #ffffff22;
+                &:hover{
+                    background: #ffffff16;
+                }
+            }
+        }
+        .Mini{
+            font-size: .7rem;
+            color: #ffffff4d;
         }
     }
-    .CTAInner{
+    .Facts{
         display: grid;
-        grid-template-columns: 1.2fr .8fr;
-        align-items: center;
-        gap: 3rem;
-        width: calc(100% - 10rem);
-        max-width: 60rem;
-        margin: auto;
-        position: relative;
-        z-index: 1;
-        .Text{
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border: 1px solid #ffffff10;
+        border-radius: .9rem;
+        background: #ffffff04;
+        overflow: hidden;
+    }
+    .Fact{
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .4rem;
+        padding: 1.1rem 1.2rem;
+        min-width: 0;
+        & + .Fact{
+            border-left: 1px solid #ffffff10;
+        }
+        small{
+            font-size: .64rem;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: #ffffff4d;
+        }
+        b{
+            font-family: 'Lexend';
+            font-size: 1.35rem;
+            font-weight: 600;
+            line-height: 1;
+            letter-spacing: -.02em;
+        }
+        a,
+        .Android{
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            font-size: .7rem;
+            color: #ffffff70;
+            text-decoration: none;
+            svg{
+                width: .9rem;
+                height: .9rem;
+                opacity: .7;
+            }
+        }
+        a{
+            transition: color 150ms, gap 150ms;
+            &:hover{
+                color: #fff;
+                gap: .45rem;
+            }
+        }
+        .Icons{
             display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            text-align: left;
-            gap: 1rem;
-            .Tag{
-                display: flex;
+            flex-wrap: wrap;
+            gap: .4rem .7rem;
+            span{
+                display: inline-flex;
                 align-items: center;
-                gap: .4rem;
-                font-size: .7rem;
-                text-transform: uppercase;
-                letter-spacing: .12em;
-                padding: .25rem .65rem;
-                border-radius: 99rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff0d;
-                opacity: .85;
+                gap: .3rem;
+                font-size: .74rem;
+                color: #ffffffa8;
                 svg{
                     width: .95rem;
                     height: .95rem;
-                }
-            }
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.7rem;
-                font-weight: 600;
-                line-height: 1.3;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-                max-width: 26rem;
-            }
-            .Buttons{
-                display: flex;
-                gap: .6rem;
-                a{
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    gap: .45rem;
-                    padding: .6rem 1.3rem;
-                    border-radius: .5rem;
-                    font-size: .85rem;
-                    font-weight: 600;
-                    text-decoration: none;
-                    transition: filter 150ms, background 150ms, transform 150ms;
-                    svg{
-                        width: 1.1rem;
-                        height: 1.1rem;
-                    }
-                }
-                .BtnPrimary{
-                    background: #fff;
-                    color: #000;
-                    border: 1px solid #fff;
-                    &:hover{
-                        filter: brightness(.85);
-                        transform: translateY(-1px);
-                    }
-                }
-                .Btn{
-                    background: #ffffff10;
-                    color: #fff;
-                    border: 1px solid #ffffff25;
-                    &:hover{
-                        background: #ffffff1c;
-                        transform: translateY(-1px);
-                    }
-                }
-            }
-            .MiniInfo{
-                display: flex;
-                align-items: center;
-                gap: .6rem;
-                font-size: .72rem;
-                opacity: .5;
-                i{
-                    width: 3px;
-                    height: 3px;
-                    border-radius: 99rem;
-                    background: #fff;
+                    opacity: .8;
                 }
             }
         }
-        .Version{
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: .6rem;
-            padding-left: 3rem;
-            border-left: 1px solid #ffffff1e;
-            small{
-                font-size: .7rem;
-                text-transform: uppercase;
-                letter-spacing: .12em;
-                opacity: .45;
-                font-family: 'Lexend';
-            }
-            b{
-                font-family: 'Lexend';
-                font-size: 2.4rem;
-                font-weight: 700;
-                line-height: 1;
-            }
-            .Platforms{
-                display: flex;
-                gap: 1rem;
-                span{
-                    display: flex;
-                    align-items: center;
-                    gap: .35rem;
-                    font-size: .75rem;
-                    opacity: .6;
-                    svg{
-                        width: 1rem;
-                        height: 1rem;
-                    }
-                }
-            }
-            .HistoryLink{
-                display: flex;
-                align-items: center;
-                gap: .35rem;
-                margin-top: .3rem;
-                font-size: .8rem;
-                font-weight: 600;
-                color: #ffffffa6;
-                text-decoration: none;
-                transition: color 150ms, gap 150ms;
-                svg{
-                    width: 1rem;
-                    height: 1rem;
-                }
-                &:hover{
-                    color: #fff;
-                    gap: .55rem;
-                }
-            }
+        .Android{
+            color: #7ee787c4;
         }
     }
 }
-@media (max-width: 1000px){
+@include movil(800px){
     .DownloadCTA{
-        padding: 5rem 1.5rem;
-        .CTAInner{
+        .Facts{
             grid-template-columns: 1fr;
-            gap: 2rem;
-            width: 100%;
-            .Version{
-                padding-left: 0;
-                padding-top: 1.6rem;
-                border-left: 0;
-                border-top: 1px solid #ffffff1e;
+        }
+        .Fact + .Fact{
+            border-left: 0;
+            border-top: 1px solid #ffffff10;
+        }
+    }
+}
+@include movil(600px){
+    .DownloadCTA{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+        }
+        .Panel{
+            border-radius: .9rem;
+            h2{
+                font-size: clamp(1.7rem, 8vw, 2.2rem);
             }
-            .Buttons{
+            p{
+                font-size: .85rem;
+            }
+            .Actions{
                 flex-direction: column;
+                align-items: stretch;
                 width: 100%;
                 a{
                     width: 100%;
                 }
             }
+        }
+        .Fact{
+            padding: .95rem 1rem;
         }
     }
 }

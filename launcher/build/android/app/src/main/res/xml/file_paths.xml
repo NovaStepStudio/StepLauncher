@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Camera captures are written here and shared with the camera app via the
+         FileProvider. -->
+    <cache-path name="captures" path="captures/" />
+    <!-- Datos del launcher en el almacenamiento externo de la app
+         (/sdcard/Android/data/<id>/files/.StepLauncher): se exponen para poder
+         compartir registros y archivos del juego. -->
+    <external-files-path name="step_launcher_files" path="." />
+</paths>

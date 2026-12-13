@@ -57,6 +57,19 @@ function newsLocalPlugin(): Plugin {
   }
 }
 
+// Bun no cierra el proceso después de `vite build` (los workers de Rolldown
+// quedan vivos), así que `bun run build` nunca termina y las tareas de Wails se
+// quedan colgadas. Cuando el bundle ya está escrito se sale explícitamente.
+function exitAfterBuild(): Plugin {
+  return {
+    name: 'steplauncher:exit-after-build',
+    apply: 'build',
+    closeBundle() {
+      setTimeout(() => process.exit(0), 50)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // .env.development solo se carga en modo development; en producción no
@@ -65,7 +78,7 @@ export default defineConfig(({ mode }) => {
   const development = isDevelopment(mode, env)
   return {
     base: './',
-    plugins: [vue(), ...(development ? [vueDevTools(), newsLocalPlugin()] : [])],
+    plugins: [vue(), ...(development ? [vueDevTools(), newsLocalPlugin()] : [exitAfterBuild()])],
     define: {
       // Lo lee la fuente de noticias para saber si usa la carpeta local.
       __STEP_DEVELOPMENT__: JSON.stringify(development),
@@ -92,18 +105,38 @@ export default defineConfig(({ mode }) => {
       cssCodeSplit: true,
       cssMinify: true,
       minify: "esbuild",
+      // skinview3d supera por si solo los 500 kB; el limite se sube para no
+      // marcar como error un chunk externo unavoidably pesado.
+      chunkSizeWarningLimit: 550,
       emptyOutDir: true,
       target: "edge111",
       rollupOptions: {
         output: {
           entryFileNames: 'backend/[name]-[hash].js',
-          chunkFileNames: 'backend/[name]-[hash].js',
+          chunkFileNames: (chunkInfo) => {
+            const name = chunkInfo.name ?? 'chunk'
+            if (name === 'vendor' || name === 'icons' || name === 'skinview') {
+              return 'vendor/[name]-[hash].js'
+            }
+            return 'backend/[name]-[hash].js'
+          },
           assetFileNames: (assetInfo) => {
-            const name = assetInfo.name ?? ''
+            const name = assetInfo.name ?? 'asset'
             if (name.endsWith('.css')) {
               return 'content/[name]-[hash][extname]'
             }
             return 'content/assets/[name]-[hash][extname]'
+          },
+          // Separa el pack de iconos y las dependencias externas en chunks
+          // propios, para que cada panel pese menos y los iconos/deps no
+          // se dupliquen ni se mezclen con el codigo de la aplicacion.
+          manualChunks: (id) => {
+            if (!id.includes('node_modules')) return
+            if (id.includes('@animated-color-icons')) return 'icons'
+            // skinview3d es la dependencia 3D mas pesada; se aísla para que el
+            // vendor comun no se dispare y cada archivo pese menos.
+            if (id.includes('skinview3d')) return 'skinview'
+            return 'vendor'
           },
         },
       },

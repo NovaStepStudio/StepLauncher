@@ -4,21 +4,21 @@
 export interface AppBindings {
   /** URL pública del proyecto Supabase. Ej: https://xyzcompany.supabase.co */
   SUPABASE_URL: string;
-  /** Clave anónima de Supabase (pública, limitada por RLS). */
-  SUPABASE_ANON_KEY: string;
+  /** Clave publicable de Supabase (`sb_publishable_…`, pública y limitada por RLS). */
+  SUPABASE_PUBLISHABLE_KEY: string;
   /**
-   * Clave de servicio (ULTRA SECRETA). Solo se usa en servidor y nunca
-   * se envía al cliente ni se registra en logs.
+   * Clave secreta de Supabase (`sb_secret_…`, ULTRA SECRETA, bypass RLS).
+   * Solo se usa en servidor y nunca se envía al cliente ni se registra en logs.
+   * (Reemplaza a las legacy anon/service_role, retiradas por Supabase en 2027.)
    */
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  SUPABASE_SECRET_KEY: string;
+  /** Token compartido con el Worker Yggdrasil para `/v1/service/*` (ultra secreto). */
+  SERVICE_TOKEN_API?: string;
   /** Entorno lógico: local | preview | production. */
   API_ENV?: string;
   /** Orígenes CORS permitidos, separados por coma. Vacío = denegar todo. */
   ALLOWED_ORIGINS?: string;
-  /** Base pública de la web para los enlaces de correo (verificación y recupero).
-   * Ej: https://steplauncher.pages.dev (local: http://localhost:5173).
-   * No es secreta: solo construye `redirectTo` hacia `/auth/callback`. */
-  SITE_URL?: string;
+
 }
 
 /** Usuario autenticado mínimo que guardamos en el contexto. */

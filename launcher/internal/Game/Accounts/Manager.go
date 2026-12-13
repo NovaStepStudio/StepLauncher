@@ -22,6 +22,25 @@ type Manager struct {
 	emitFn   func(eventType string, data []byte)
 
 	loginCancel context.CancelFunc
+
+	// Versión de Minecraft en curso (última que se va a lanzar): se reporta
+	// al servidor de auth en authenticate/validate/refresh para que la
+	// cuenta guarde qué versión se jugó. La fija el motor al lanzar.
+	mcVersion string
+}
+
+// SetMCVersion fija la versión de Minecraft que se reportará en la próxima
+// operación contra el servidor de auth (vacío = no reportar).
+func (m *Manager) SetMCVersion(v string) {
+	m.mu.Lock()
+	m.mcVersion = v
+	m.mu.Unlock()
+}
+
+func (m *Manager) currentMCVersion() string {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.mcVersion
 }
 
 func NewManager(workDir string) *Manager {
@@ -350,6 +369,32 @@ func (a *Account) Info() AccountInfo {
 	}
 }
 
+// SetCustomProperty guarda un par clave/valor en la cuenta y persiste; si el
+// valor queda vacío se borra la clave.
+func (m *Manager) SetCustomProperty(id, key, value string) error {
+	key = strings.TrimSpace(key)
+	if key == "" {
+		return fmt.Errorf("la clave es obligatoria")
+	}
+	m.mu.Lock()
+	acc, ok := m.data.Accounts[id]
+	if !ok {
+		m.mu.Unlock()
+		return fmt.Errorf("cuenta %q no encontrada", id)
+	}
+	if acc.CustomProperties == nil {
+		acc.CustomProperties = map[string]string{}
+	}
+	val := strings.TrimSpace(value)
+	if val == "" {
+		delete(acc.CustomProperties, key)
+	} else {
+		acc.CustomProperties[key] = val
+	}
+	m.mu.Unlock()
+	return m.persist()
+}
+
 func (m *Manager) Selected() string {
 	m.mu.RLock()
 	defer m.mu.RUnlock()
@@ -437,6 +482,7 @@ func (m *Manager) ResolveForLaunch(id string) (*AccountCredentials, error) {
 		m.logf("WARN: URL de auth invalida en %q; lanzando con token guardado", a.Username)
 		return creds, nil
 	}
+	client.SetMCVersion(m.currentMCVersion())
 
 	vErr := client.Validate(ctx, a.AccessToken, m.ClientToken())
 	if vErr == nil {
@@ -550,6 +596,7 @@ func (m *Manager) LoginAuthLib(req AuthlibLoginReq) (*AccountInfo, error) {
 		m.emit("account_login", map[string]any{"ok": false, "error": err.Error()})
 		return nil, err
 	}
+	client.SetMCVersion(m.currentMCVersion())
 
 	login := strings.TrimSpace(req.Username)
 	res, err := client.Authenticate(ctx, login, req.Password, m.ClientToken())
@@ -652,6 +699,7 @@ func (m *Manager) RefreshAuthLib(id string) error {
 		m.emit("account_refresh", map[string]any{"id": id, "ok": false, "error": err.Error()})
 		return err
 	}
+	client.SetMCVersion(m.currentMCVersion())
 
 	serverName := ""
 	if a.ServerName == "" && ctx.Err() == nil {

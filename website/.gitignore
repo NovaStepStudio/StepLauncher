@@ -1,42 +1,17 @@
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Web pública — dependencias y salidas de Vite/Wrangler.
+# Se conservan web/assets, web/public, python y los archivos de configuración.
 
-node_modules
-.DS_Store
-dist
-dist-ssr
-coverage
-*.local
+/node_modules/
+/dist/
+/.wrangler/
 
-# Editor directories and files
-.wrangler/*
-.vscode/*
-!.vscode/extensions.json
-.idea
-*.jsonc
-# Excepción: la config de deploy sí se versiona (no lleva secretos)
-!wrangler.jsonc
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-*.env
+# Variables de entorno: solo la plantilla de ejemplo se versiona
+/.env
+/.env.*
+!/.env.example
 
-*.tsbuildinfo
-
-.eslintcache
-
-# Cypress
-/cypress/videos/
-/cypress/screenshots/
-
-# Vitest
-__screenshots__/
-
-# Vite
-*.timestamp-*-*.mjs
+# Python auxiliar de la web
+/python/__pycache__/
+/python/.venv/
+/python/venv/
+*.pyc

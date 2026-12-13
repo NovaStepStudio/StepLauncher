@@ -34,7 +34,7 @@ export const requireAuth = (): MiddlewareHandler<AppEnv> => {
     }
 
     // Cliente mínimo sin persistencia para validar el token en el edge.
-    const supabase = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+    const supabase = createClient(env.supabaseUrl, env.supabasePublishableKey, {
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false, autoRefreshToken: false },
     });

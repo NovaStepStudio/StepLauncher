@@ -20,7 +20,7 @@
   font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+  border-radius: 0;
   transition: color var(--ui-duration-fast) var(--ui-ease), background var(--ui-duration-fast) var(--ui-ease);
 
   &:hover {
@@ -37,7 +37,7 @@
   &:focus-visible {
     outline: none;
     box-shadow: var(--ui-focus-ring);
-    border-radius: var(--ui-radius-sm);
+    border-radius: 0;
   }
 }
 

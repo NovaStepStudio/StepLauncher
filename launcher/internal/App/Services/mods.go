@@ -87,6 +87,15 @@ func (s *ModsService) MoveInstalledContent(srcDestination, srcInstance, kind, na
 	return s.engine.MoveInstalledContent(srcDestination, srcInstance, kind, name, dstDestination, dstInstance)
 }
 
+// CopyInstalledContent duplica un archivo instalado (mismo o distinto destino).
+// Devuelve el nombre final que quedó en el destino.
+func (s *ModsService) CopyInstalledContent(srcDestination, srcInstance, kind, name, dstDestination, dstInstance string) (string, error) {
+	if s.engine == nil {
+		return "", errors.New("engine no disponible")
+	}
+	return s.engine.CopyInstalledContent(srcDestination, srcInstance, kind, name, dstDestination, dstInstance)
+}
+
 // RevealInstalledContent abre el explorador con el archivo instalado.
 func (s *ModsService) RevealInstalledContent(destination, instance, kind, name string) error {
 	if s.engine == nil {
@@ -95,11 +104,25 @@ func (s *ModsService) RevealInstalledContent(destination, instance, kind, name s
 	return s.engine.RevealInstalledContent(destination, instance, kind, name)
 }
 
-// GetContentIcon devuelve la ruta relativa del icono de un contenido
-// instalado (vacío si no tiene). La UI la resuelve con loadLocal.
+// SaveModInfo persiste la información principal/secundaria de un mod para uso
+// offline en launcher/mods/<projectId>/.
+func (s *ModsService) SaveModInfo(req engine.ModInfoRequest) error {
+	if s.engine == nil {
+		return errors.New("engine no disponible")
+	}
+	return s.engine.SaveModInfo(req)
+}
 func (s *ModsService) GetContentIcon(destination, instance, kind, name string) string {
 	if s.engine == nil {
 		return ""
 	}
 	return s.engine.GetContentIcon(destination, instance, kind, name)
+}
+
+// GetContentIconData devuelve el icono como data URL.
+func (s *ModsService) GetContentIconData(destination, instance, kind, name string) string {
+	if s.engine == nil {
+		return ""
+	}
+	return s.engine.GetContentIconData(destination, instance, kind, name)
 }

@@ -44,7 +44,10 @@
       <div class="shot-viewer-info">
         <p class="shot-viewer-name">{{ current?.name ?? 'Captura' }}</p>
         <p v-if="current !== null" class="shot-viewer-meta" role="status">
-          {{ displayShotDate(current.time) }} · {{ formatShotSize(current.size) }} · {{ index + 1 }} de {{ items.length }}
+          <template v-if="showMeta">
+            {{ displayShotDate(current.time) }} · {{ formatShotSize(current.size) }} · {{ index + 1 }} de {{ items.length }}
+          </template>
+          <template v-else>{{ index + 1 }} de {{ items.length }}</template>
         </p>
       </div>
       <UiButton variant="icon" aria-label="Cerrar visor" @click="$emit('close')">
@@ -65,7 +68,7 @@
         <FitIcon :size="16" :stroke-width="2" aria-hidden="true" />
       </UiButton>
       <span class="shot-viewer-sep" aria-hidden="true" />
-      <UiButton variant="primary" :disabled="applying || current === null" @click="applyAsBackground">
+      <UiButton v-if="allowBackground" variant="primary" :disabled="applying || current === null" @click="applyAsBackground">
         <WallpaperIcon :size="16" :stroke-width="2" aria-hidden="true" />
         {{ applying ? 'Aplicando…' : 'Aplicar como fondo' }}
       </UiButton>
@@ -86,7 +89,10 @@ import { UiButton } from '@/Common/Components/Ui/Index'
 import { SHOT_ZOOM_MAX, SHOT_ZOOM_MIN, useScreenshotViewer, type ScreenshotViewerProps } from './ScreenshotViewer'
 
 // Cableado mínimo: imagen, zoom, navegación y fondo hacia el panel.
-const props = defineProps<ScreenshotViewerProps>()
+const props = withDefaults(defineProps<ScreenshotViewerProps>(), {
+  showMeta: true,
+  allowBackground: true,
+})
 const emit = defineEmits<{
   (event: 'close'): void
   (event: 'navigate', index: number): void

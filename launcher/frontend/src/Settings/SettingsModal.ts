@@ -4,7 +4,7 @@
 // estado y acciones. Sin watchers: cada cambio de campo llama a su setter
 // (setSwitch/setNumber/setText/setListItem) y este notifica una sola vez a
 // la apariencia global y al backend. Nada reacciona solo.
-import { computed, markRaw, onUnmounted, reactive, ref } from 'vue'
+import { computed, markRaw, nextTick, onUnmounted, reactive, ref, type ComponentPublicInstance } from 'vue'
 import { popEscapeHandler, pushEscapeHandler, useEscape } from '@/Common/Composables/Escape'
 import {
   applyAppearance,
@@ -15,29 +15,46 @@ import {
   useAppearance,
 } from '@/Common/Composables/Appearance'
 import type { UiSelectOption } from '@/Common/Components/Ui/UiSelect/UiSelect'
-import { notify } from '@/Common/Components/Ui/Index'
+import { confirmAction, notify } from '@/Common/Components/Ui/Index'
+import type { GPUInfo } from '@/Common/NativeWails/Index'
+import type { JavaInstallation } from '@/Common/NativeWails/Index'
+import {
+  deleteAllLogs,
+  getDirectorySettings,
+  onMigrationDone,
+  openLogFolder,
+  pickStorageDirectory,
+} from '@/Common/NativeWails/Index'
+import { useDirectoryMigration } from '@/Common/Composables/DirectoryMigration'
 import type { SettingField, SettingGroup, SettingSection, SettingSectionId } from './Types'
 import {
   baseFileName,
   clearBackendCache,
   clearBgTrack,
   customFonts,
+  getStorageDraft,
+  gpuDeviceOptions,
   invalidateBackendCache,
   javaInstallOptions,
   loadBackendSettings,
   loadCustomFonts,
+  loadManagedJava,
+  managedJavaInstalls,
+  managedJavaOptions,
   markBackendSynced,
   pickBgTrack,
   pickCustomAgentJar,
   pickNativeBackground,
   refreshBackendCache,
   saveBackendSetting,
+  setStorageDraft,
   saveBgImages,
+  useManagedJava,
 } from './SettingsBackend'
 import {
+  aboutSection,
   appearanceSection,
   downloadsSection,
-  experimentalSection,
   gameSection,
   generalSection,
   shortcutsSection,
@@ -45,7 +62,103 @@ import {
 } from './Sections/Index'
 import { comboParts, useShortcuts } from '@/Common/Composables/Shortcuts'
 import { previewBackgroundMusicVolume } from '@/Common/Composables/BackgroundMusic'
+import { consumeJavaManagerRequest } from '@/Common/Composables/JavaDownloads'
 import { isNewsVisible, setNewsVisible } from '@/Widgets/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
+
+// Opciones que no existen en Android: bandeja, autostart, pantalla completa,
+// presencia de Discord y ocultar la ventana al jugar. La ventana del juego y
+// los atajos tampoco aplican a una APK (no hay ventana del launcher ni
+// teclado físico). El escritorio las conserva todas.
+const ANDROID_HIDDEN_FIELDS = new Set<string>([
+  'richPresence',
+  'launcherFullscreen',
+  'startWithSystem',
+  'trayOnClose',
+  'hideLauncher',
+  'openLogsFolder',
+  // En Android se usa StepRuntime: el Java oficial de Mojang no se descarga
+  // (ni se ofrece). La gestión/cambio de Java sigue disponible.
+  'downloadJava',
+])
+
+// Grupos que solo existen en una plataforma. «Gráficos» se parte en dos
+// grupos con la misma etiqueta: gpu (Mesa/NVIDIA de escritorio) y
+// androidGraphics (GL4ES/Zink/LWJGL de StepRuntime). Así la pantalla de
+// Android deja de arrastrar opciones de escritorio y al revés.
+const DESKTOP_HIDDEN_GROUPS = new Set<string>(['androidGraphics', 'androidScreen'])
+const ANDROID_HIDDEN_GROUPS = new Set<string>(['gpu', 'window'])
+
+// Devuelve las secciones visibles en esta plataforma. Se copian los objetos
+// (no se mutan los datos estáticos de Sections/) para no afectar a otras
+// vistas que lean las mismas secciones.
+function buildSectionList(): SettingSection[] {
+  const all: SettingSection[] = [
+    generalSection,
+    gameSection,
+    downloadsSection,
+    storageSection,
+    appearanceSection,
+    shortcutsSection,
+    aboutSection,
+  ]
+  if (!isAndroid) {
+    // El escritorio no usa StepRuntime: se quitan sus grupos completos
+    // (gráficos Android y margen de pantalla), no solo campo por campo.
+    return all.map((section) => ({
+      ...section,
+      groups: section.groups.filter((group) => !DESKTOP_HIDDEN_GROUPS.has(group.id)),
+    }))
+  }
+  return all
+    .filter((section) => section.id !== 'shortcuts')
+    .map((section) => ({
+      ...section,
+      groups: section.groups
+        // En una APK no se configuran ni los backends Mesa ni la ventana.
+        .filter((group) => !(section.id === 'game' && ANDROID_HIDDEN_GROUPS.has(group.id)))
+        .map((group) => ({
+          ...group,
+          fields: group.fields
+            .filter((field) => !ANDROID_HIDDEN_FIELDS.has(field.key))
+            .map((field) => {
+              // En Android la interfaz arranca al 60 % y no puede pasar del
+              // 125 %: no hay espacio para el zoom de escritorio.
+              if (section.id === 'appearance' && field.key === 'uiScale' && field.kind === 'slider') {
+                return { ...field, max: 125, default: 60 }
+              }
+              // En Android se quita «Oficial de Mojang» del modo de Java:
+              // StepRuntime usa el Java del sistema/gestionado/manual. La
+              // gestión Javas y el cambio de Java siguen intactos.
+              if (section.id === 'game' && field.key === 'javaMode' && field.kind === 'select') {
+                return {
+                  ...field,
+                  default: 'auto',
+                  options: field.options.filter((option) => option.value !== 'mojang'),
+                }
+              }
+              // En Android se permite la carpeta personalizada (SAF) además
+              // de la compartida de la app; los modos portable/.minecraft no
+              // tienen sentido dentro de una APK.
+              if (section.id === 'storage' && field.key === 'dirMode' && field.kind === 'select') {
+                return {
+                  ...field,
+                  label: 'Ubicación',
+                  hint: 'Elige una carpeta escribible: el almacenamiento compartido o tu microSD. Se moverá todo el contenido al aplicar.',
+                  options: [
+                    { value: 'normal', label: 'Almacenamiento compartido' },
+                    { value: 'custom', label: 'Personalizada (microSD u otra carpeta)' },
+                  ],
+                }
+              }
+              return field
+            }),
+        }))
+        // Un grupo que se queda sin campos (p. ej. «Contenido» en Android)
+        // no debe pintar una cabecera vacía.
+        .filter((group) => group.fields.length > 0),
+    }))
+}
 
 // Grupo visible con su sección (para resultados del buscador).
 export interface VisibleGroup {
@@ -71,15 +184,7 @@ export function useSettingsModal(emitClose: () => void) {
   // Los iconos son componentes: se marcan con markRaw para que el
   // reactive() no los convierta en proxies (Vue avisa si un componente
   // llega como objeto reactivo al <component :is>).
-  const sectionList: SettingSection[] = [
-    generalSection,
-    gameSection,
-    downloadsSection,
-    storageSection,
-    appearanceSection,
-    shortcutsSection,
-    experimentalSection,
-  ]
+  const sectionList: SettingSection[] = buildSectionList()
   for (const section of sectionList) {
     section.icon = markRaw(section.icon)
     for (const group of section.groups) {
@@ -93,6 +198,30 @@ export function useSettingsModal(emitClose: () => void) {
 
   // Texto del buscador.
   const query = ref<string>('')
+
+  // Buscador de la cabecera: plegado hasta que se toca su botón.
+  const searchExpanded = ref<boolean>(false)
+  const searchInput = ref<HTMLInputElement | null>(null)
+
+  // Enlaza el input con `:ref` (VNodeRef no acepta un Ref suelto).
+  function setSearchInput(element: Element | ComponentPublicInstance | null): void {
+    searchInput.value = element instanceof HTMLInputElement ? element : null
+  }
+
+  // Despliega el buscador y enfoca el campo para escribir sin otro clic.
+  function expandSearch(): void {
+    searchExpanded.value = true
+    void nextTick(() => {
+      searchInput.value?.focus()
+    })
+  }
+
+  // Si no hay texto, se pliega al salir del campo.
+  function onSearchBlur(): void {
+    if (query.value.trim() === '') {
+      searchExpanded.value = false
+    }
+  }
 
   // Grupos contraídos por id.
   const collapsed = ref<Record<string, boolean>>({})
@@ -131,6 +260,66 @@ export function useSettingsModal(emitClose: () => void) {
   // Cuántas tipografías hay importadas (etiqueta del botón).
   const fontCount = computed<number>(() => customFonts.value.length)
 
+  // Sub-modal del gestor de Javas abierto o cerrado (Escape lo cierra antes
+  // que el propio panel de configuración).
+  const javaManagerOpen = ref<boolean>(false)
+
+  // Abre el gestor de Javas.
+  function openJavaManager(): void {
+    if (javaManagerOpen.value) {
+      return
+    }
+    javaManagerOpen.value = true
+    pushEscapeHandler(closeJavaManager)
+  }
+
+  // Cierra el gestor de Javas.
+  function closeJavaManager(): void {
+    popEscapeHandler(closeJavaManager)
+    javaManagerOpen.value = false
+  }
+
+  // Cuántos Javas descargados hay (cuenta de la etiqueta del botón).
+  const javaCount = computed<number>(() => managedJavaInstalls.value.length)
+
+  // Aplica un Java descargado al juego: modo managed + ruta del binario en
+  // una sola guarda (el selector del panel se actualiza al momento).
+  function applyManagedJava(installation: JavaInstallation): void {
+    texts.value['javaMode'] = 'managed'
+    texts.value['javaManagedPath'] = installation.javaPath
+    touchedKeys.value.add('javaMode')
+    touchedKeys.value.add('javaManagedPath')
+    invalidateBackendCache()
+    void useManagedJava(installation.javaPath)
+    closeJavaManager()
+    notify({
+      type: 'success',
+      title: 'Java aplicado',
+      message: `${installation.providerLabel} ${installation.version} se usará al jugar.`,
+    })
+  }
+
+  // Refresca la lista tras instalar un Java nuevo (el selector la ve al
+  // instante porque la lista es reactiva).
+  function onJavaInstalled(_installation: JavaInstallation): void {
+    void loadManagedJava()
+  }
+
+  // Si se elimina el Java en uso, el juego vuelve al modo automático.
+  function onJavaRemoved(installation: JavaInstallation): void {
+    void loadManagedJava()
+    if ((texts.value['javaManagedPath'] ?? '') !== installation.javaPath) {
+      return
+    }
+    setText('javaManagedPath', '')
+    setSelect('javaMode', 'auto')
+    notify({
+      type: 'info',
+      title: 'Java del juego cambiado',
+      message: 'La instalación que estaba en uso se eliminó: vuelve al Java automático.',
+    })
+  }
+
   // Aplica una familia elegida en el gestor de tipografías y la refleja en el
   // panel (así el desplegable de fuente no se queda con el valor viejo).
   function applyFontFamily(key: 'uiFontFamily' | 'displayFontFamily', value: string): void {
@@ -141,9 +330,23 @@ export function useSettingsModal(emitClose: () => void) {
     }
   }
 
-  // Limpia la pila de Escape si el modal se desmonta con el sub abierto.
+  // Tras una mudanza correcta el panel sigue abierto: refresca la ruta para
+  // que no siga mostrando la carpeta anterior.
+  const stopMigrationListener = onMigrationDone((event) => {
+    if (!event.ok) return
+    void getDirectorySettings().then((info) => {
+      if (info === null) return
+      texts.value['dirMode'] = info.mode
+      texts.value['customDir'] = info.customPath
+      setStorageDraft(info.mode, info.customPath)
+    })
+  })
+
+  // Limpia la pila de Escape si el modal se desmonta con un sub abierto.
   onUnmounted(() => {
     popEscapeHandler(closeFontManager)
+    popEscapeHandler(closeJavaManager)
+    stopMigrationListener()
   })
 
   // Entradas de archivos por clave (los input file ocultos).
@@ -625,11 +828,89 @@ export function useSettingsModal(emitClose: () => void) {
   }
 
   // Ejecuta el botón de restablecido que se pulsó (más la confirmación visual).
-  function onFieldButton(key: string): void {
+  async function onFieldButton(key: string): Promise<void> {
+    // Explorador de la carpeta de almacenamiento (SAF en Android, diálogo
+    // nativo en escritorio). El texto se guarda al elegir.
+    if (key === 'pickStorageDir') {
+      void pickStorageDirectory().then((path) => {
+        if (path === null) return
+        setText('customDir', path)
+        notify({ type: 'success', title: 'Carpeta elegida', message: path })
+      })
+      return
+    }
+    // Cambiar de ubicación mueve TODO el contenido: se pide confirmación y
+    // se reutiliza la pantalla de bootstrap como pausa mientras trabaja.
+    if (key === 'applyStorageLocation') {
+      const draft = getStorageDraft()
+      if (draft.mode === 'custom' && draft.customPath.trim() === '') {
+        notify({
+          type: 'danger',
+          title: 'Falta la carpeta',
+          message: 'Elige o escribe una carpeta personalizada antes de aplicar.',
+        })
+        return
+      }
+      const accepted = await confirmAction({
+        title: 'Mover la carpeta del launcher',
+        message: 'Se moverán todos los archivos a la carpeta elegida y se borrará la anterior. No cierres la app mientras se realiza.',
+        confirmLabel: 'Mover y aplicar',
+        danger: true,
+      })
+      if (!accepted) return
+      pressButton(key)
+      useDirectoryMigration().start(draft.mode, draft.customPath)
+      return
+    }
     // El Examinar… del JavaAgent no lleva confirmación visual: el aviso de
     // éxito (o la cancelación silenciosa) ya es su respuesta.
     if (key === 'customAgentPick') {
       void pickCustomAgentFile()
+      return
+    }
+    // El gestor de Javas abre su propio sub-modal (sin confirmación visual).
+    if (key === 'manageJava') {
+      openJavaManager()
+      return
+    }
+    // Abre la carpeta de registros del launcher en el explorador del sistema.
+    if (key === 'openLogsFolder') {
+      pressButton(key)
+      void openLogFolder('launcher', '', '').then((error) => {
+        if (error !== null) {
+          notify({ type: 'danger', title: 'No se pudo abrir la carpeta', message: error })
+        }
+      })
+      return
+    }
+    // Borra los registros guardados (los que están en uso se conservan).
+    if (key === 'clearLogs') {
+      const accepted = await confirmAction({
+        title: 'Borrar registros guardados',
+        message: '¿Borrar todos los registros guardados? Esta acción no se puede deshacer.',
+        confirmLabel: 'Borrar',
+        danger: true,
+      })
+      if (!accepted) {
+        return
+      }
+      pressButton(key)
+      void deleteAllLogs()
+        .then((result) => {
+          const kept = result.kept > 0 ? ` Se conservaron ${result.kept} en uso.` : ''
+          notify({
+            type: 'success',
+            title: 'Registros eliminados',
+            message: `${result.deleted} registro(s) borrados.${kept}`,
+          })
+        })
+        .catch(() => {
+          notify({
+            type: 'danger',
+            title: 'No se pudieron borrar los registros',
+            message: 'Inténtalo de nuevo.',
+          })
+        })
       return
     }
     pressButton(key)
@@ -764,9 +1045,11 @@ export function useSettingsModal(emitClose: () => void) {
   // se refleja la tienda de apariencia: el panel muestra lo guardado, no
   // los defectos. También guarda los Javas detectados para el selector.
   const javaInstalls = ref<string[]>([])
+  const gpuDevices = ref<GPUInfo[]>([])
   void Promise.all([loadAppearanceFromBackend(), loadBackendSettings()])
     .then(([, snapshot]) => {
       javaInstalls.value = [...snapshot.javaOptions]
+      gpuDevices.value = [...snapshot.gpuDevices]
       applyBackendSnapshot(snapshot)
       syncAppearanceToPanel()
     })
@@ -795,6 +1078,12 @@ export function useSettingsModal(emitClose: () => void) {
     }
     if (field.key === 'javaSystemPath') {
       return javaInstallOptions(javaInstalls.value, texts.value['javaSystemPath'] ?? '')
+    }
+    if (field.key === 'javaManagedPath') {
+      return managedJavaOptions(managedJavaInstalls.value, texts.value['javaManagedPath'] ?? '')
+    }
+    if (field.key === 'gpuDevice') {
+      return gpuDeviceOptions(gpuDevices.value, texts.value['gpuDevice'] ?? 'auto')
     }
     if (field.key !== 'uiFontFamily' && field.key !== 'displayFontFamily') {
       return field.options
@@ -1059,11 +1348,22 @@ export function useSettingsModal(emitClose: () => void) {
   // Escape sale del modal (pila global: lo de arriba cierra primero).
   useEscape(emitClose)
 
+  // Si el widget de descargas pidió el gestor de Java, al entrar en Ajustes
+  // se abre ya en Juego y con el sub-panel delante.
+  if (consumeJavaManagerRequest()) {
+    activeSection.value = 'game'
+    openJavaManager()
+  }
+
   return {
     sections,
     activeSection,
     currentSection,
     query,
+    searchExpanded,
+    expandSearch,
+    onSearchBlur,
+    setSearchInput,
     visibleGroups,
     switches,
     numbers,
@@ -1106,5 +1406,12 @@ export function useSettingsModal(emitClose: () => void) {
     closeFontManager,
     fontCount,
     applyFontFamily,
+    javaManagerOpen,
+    openJavaManager,
+    closeJavaManager,
+    javaCount,
+    applyManagedJava,
+    onJavaInstalled,
+    onJavaRemoved,
   }
 }

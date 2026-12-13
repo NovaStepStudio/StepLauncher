@@ -11,15 +11,15 @@
 		<key>CFBundleIconName</key>
 		<string>appicon</string>
 		<key>CFBundleIdentifier</key>
-		<string>com.novastepstudio.steplauncher</string>
+		<string>dev.github.novastepstudio.steplauncher</string>
 		<key>CFBundleName</key>
 		<string>StepLauncher</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
-		<string>2.5.0</string>
+		<string>2.7.0</string>
 		<key>CFBundleVersion</key>
-		<string>2.5.0</string>
+		<string>2.7.0</string>
 		<key>LSMinimumSystemVersion</key>
 		<string>12.0.0</string>
 		<key>NSHighResolutionCapable</key>

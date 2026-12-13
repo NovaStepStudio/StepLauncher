@@ -12,10 +12,16 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as config$0 from "../../Config/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as platform$0 from "../../System/Platform/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -59,16 +65,19 @@ export function DeleteCacheEntry(category: string, key: string): $CancellablePro
     return $Call.ByID(1705376944, category, key);
 }
 
+/**
+ * DetectGPUs devuelve las GPU del equipo para el selector de Gráficos.
+ */
+export function DetectGPUs(): $CancellablePromise<platform$0.GPUInfo[] | null> {
+    return $Call.ByID(2510263693);
+}
+
 export function DetectJavaInstallations(): $CancellablePromise<string[] | null> {
     return $Call.ByID(1064630799);
 }
 
 export function GetCacheInfo(): $CancellablePromise<engine$0.CacheInfo> {
     return $Call.ByID(442503899);
-}
-
-export function GetCheckForUpdatesOnStart(): $CancellablePromise<boolean> {
-    return $Call.ByID(3408340701);
 }
 
 export function GetConfig(): $CancellablePromise<config$0.Config> {
@@ -161,10 +170,6 @@ export function SetCacheTTLs(manifest: string, assets: string, versions: string,
     return $Call.ByID(2359898330, manifest, assets, versions, modloader, java);
 }
 
-export function SetCheckForUpdatesOnStart(v: boolean): $CancellablePromise<void> {
-    return $Call.ByID(1045239929, v);
-}
-
 export function SetConcurrentDownloads(n: number): $CancellablePromise<void> {
     return $Call.ByID(123648595, n);
 }
@@ -230,6 +235,10 @@ export function SetNotifyLaunch(v: boolean): $CancellablePromise<void> {
 
 export function SetProxy(enabled: boolean, host: string, port: number, user: string, pass: string): $CancellablePromise<void> {
     return $Call.ByID(2438417209, enabled, host, port, user, pass);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, handler: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(3652353249, eng, handler);
 }
 
 export function SetSeparateGameDir(v: boolean): $CancellablePromise<void> {

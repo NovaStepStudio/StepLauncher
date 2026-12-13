@@ -13,6 +13,13 @@ import {
 } from '@/Common/NativeWails/Index'
 import { applySavedShortcuts, getShortcutsSnapshot } from './Shortcuts'
 import { readFontFile } from '@/Common/NativeWails/Appearance'
+import { isAndroid } from './Platform'
+
+// En el telefono la interfaz parte mas pequeña y no puede crecer tanto: una
+// pantalla de movil no tiene el espacio de un escritorio.
+const UI_SCALE_MIN = 50
+const UI_SCALE_MAX = isAndroid ? 125 : 200
+const UI_SCALE_DEFAULT = isAndroid ? 60 : 100
 
 // Sombra propia de una tipografía (nulo = sin sombra).
 export interface FontShadow {
@@ -40,8 +47,85 @@ export type BorderStyle = 'solid' | 'dashed' | 'dotted' | 'double' | 'none'
 // Zona donde se ve el desenfoque: fondo del launcher, detrás del modal o ambos.
 export type BlurTarget = 'background' | 'modal' | 'both'
 
-// Posición de los avisos del sistema de notificaciones.
-export type NotificationPosition = 'top-center' | 'bottom-center' | 'top-left'
+// Rejilla de posiciones de la interfaz (3x3 sin el centro). La comparten
+// todos los elementos reubicables para que dos nunca ocupen el mismo sitio:
+// el sidebar usa los centros laterales, la hotbar los centros arriba/abajo,
+// los widgets las esquinas y los avisos las seis posiciones restantes.
+export type UiPosition =
+  | 'top-left'
+  | 'top-center'
+  | 'top-right'
+  | 'center-left'
+  | 'center-right'
+  | 'bottom-left'
+  | 'bottom-center'
+  | 'bottom-right'
+
+// Los avisos nunca se ponen en los centros laterales (son del sidebar).
+export type NotificationPosition = Exclude<UiPosition, 'center-left' | 'center-right'>
+
+// Posiciones permitidas por elemento (mismo orden que el editor visual).
+export const SIDEBAR_POSITIONS: readonly UiPosition[] = ['center-left', 'center-right']
+export const DOCK_POSITIONS: readonly UiPosition[] = ['top-center', 'bottom-center']
+export const WIDGET_POSITIONS: readonly UiPosition[] = [
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+]
+export const NOTIFICATION_POSITIONS: readonly NotificationPosition[] = [
+  'top-left',
+  'top-center',
+  'top-right',
+  'bottom-left',
+  'bottom-center',
+  'bottom-right',
+]
+
+// Comprueba que un valor guardado es una posición válida de la rejilla.
+export function isUiPosition(value: unknown): value is UiPosition {
+  return (
+    value === 'top-left' ||
+    value === 'top-center' ||
+    value === 'top-right' ||
+    value === 'center-left' ||
+    value === 'center-right' ||
+    value === 'bottom-left' ||
+    value === 'bottom-center' ||
+    value === 'bottom-right'
+  )
+}
+
+// --- Pantalla de carga (intros) ---
+// Los tipos viven aquí para que el estado y la foto del backend compartan
+// una sola fuente; el editor de Ajustes solo maneja estos refs.
+export type IntroId = 'ruleta' | 'bastidor' | 'marea' | 'umbral' | 'sintonia' | 'cenit'
+export type LoaderStyle = 'bar' | 'dots' | 'orbit' | 'pulse'
+export type IntroFont = 'launcher' | 'launcherSecondary' | 'sans' | 'display' | 'serif' | 'mono'
+export type IntroWeight = 'regular' | 'bold' | 'black'
+export type IntroSpacing = 'tight' | 'normal' | 'wide'
+export type IntroScale = 'small' | 'medium' | 'large'
+
+export const INTRO_IDS: readonly IntroId[] = [
+  'ruleta',
+  'bastidor',
+  'marea',
+  'umbral',
+  'sintonia',
+  'cenit',
+]
+export const LOADER_STYLES: readonly LoaderStyle[] = ['bar', 'dots', 'orbit', 'pulse']
+export const INTRO_FONTS: readonly IntroFont[] = [
+  'launcher',
+  'launcherSecondary',
+  'sans',
+  'display',
+  'serif',
+  'mono',
+]
+export const INTRO_WEIGHTS: readonly IntroWeight[] = ['regular', 'bold', 'black']
+export const INTRO_SPACINGS: readonly IntroSpacing[] = ['tight', 'normal', 'wide']
+export const INTRO_SCALES: readonly IntroScale[] = ['small', 'medium', 'large']
 
 // Acento por defecto (neutro actual).
 const DEFAULT_ACCENT = '#e8eaf0'
@@ -103,6 +187,57 @@ const borderRadius = ref<number>(10)
 // Avisos del sistema de notificaciones: posición y segundos visibles (2..10).
 const notificationPosition = ref<NotificationPosition>('top-center')
 const notificationDuration = ref<number>(5)
+// Elementos reubicables de la interfaz (posiciones exclusivas entre todos).
+const sidebarPosition = ref<UiPosition>('center-left')
+const dockPosition = ref<UiPosition>('bottom-center')
+const userWidgetPosition = ref<UiPosition>('bottom-left')
+const downloadWidgetPosition = ref<UiPosition>('bottom-right')
+
+// Pantalla de carga: intro, colores, tipografía y estilo de avance.
+const introId = ref<IntroId>('ruleta')
+const introAccent = ref<string>('#e8eaf0')
+const introBackground = ref<string>('#0a0a0b')
+const introSurface = ref<string>('#1c1c20')
+const introFont = ref<IntroFont>('launcher')
+const introWeight = ref<IntroWeight>('bold')
+const introSpacing = ref<IntroSpacing>('normal')
+const introScale = ref<IntroScale>('medium')
+const loaderStyle = ref<LoaderStyle>('bar')
+// Pantalla de carga: animación y fondo personalizados (rutas relativas a
+// cache/backgrounds; vacío = intro elegida / color sólido).
+const introVideoPath = ref<string>('')
+const introBgImagePath = ref<string>('')
+// Opacidad compartida del fondo y la animación del bootstrap (0..100 %).
+const introMediaOpacity = ref<number>(100)
+// Ocultar la intro central (logo de STEPLAUNCHER); el fondo sigue visible.
+const introCentralHidden = ref<boolean>(false)
+
+// Pilas de fuentes: "launcher" sigue la destacada y "launcherSecondary" la
+// de interfaz, así que cambiar tipografías en Apariencia se ve al toque.
+const INTRO_FONT_STACKS: Record<IntroFont, string> = {
+  launcher: 'var(--font-display)',
+  launcherSecondary: 'var(--font-sans)',
+  sans: "system-ui, -apple-system, 'Segoe UI', sans-serif",
+  display: "'Lexend', 'Inter', system-ui, sans-serif",
+  serif: "Georgia, 'Times New Roman', serif",
+  mono: "'JetBrains Mono', ui-monospace, monospace",
+}
+const INTRO_WEIGHT_VALUES: Record<IntroWeight, string> = {
+  regular: '500',
+  bold: '700',
+  black: '900',
+}
+const INTRO_SPACING_VALUES: Record<IntroSpacing, string> = {
+  tight: '-0.06em',
+  normal: '0',
+  wide: '0.16em',
+}
+const INTRO_SCALE_VALUES: Record<IntroScale, string> = {
+  small: '0.8',
+  medium: '1',
+  large: '1.2',
+}
+
 // Orden del menú (botones visibles por zona; los mismos ids que MainMenu/Layout).
 // De fábrica Mods no sale en ninguna barra (aún no hace nada) y la cuenta vive
 // en su tarjeta, no como botón (ver MainMenu/Layout y el interruptor accountCard).
@@ -137,7 +272,7 @@ const textSize = ref<number>(13)
 const bgVeil = ref<number>(0)
 const iconScale = ref<number>(100)
 // Escala de la interfaz 50..200 (zoom global; la maneja el backend).
-const uiScalePercent = ref<number>(100)
+const uiScalePercent = ref<number>(UI_SCALE_DEFAULT)
 // Biblioteca de tipografías importadas (solo memoria, sin backend).
 const customFonts = ref<FontSlot[]>([])
 // Sombras globales de títulos y textos (valen sin importar nada).
@@ -310,6 +445,21 @@ function applyAll(): void {
   root.dataset.blurTarget = blurTarget.value
   root.dataset.anim = animations.value ? 'on' : 'off'
   root.dataset.rounded = rounded.value
+  // El SCSS lee de aquí dónde pintar cada elemento reubicable.
+  root.dataset.sidebarPosition = sidebarPosition.value
+  root.dataset.dockPosition = dockPosition.value
+  root.dataset.userWidgetPosition = userWidgetPosition.value
+  root.dataset.downloadWidgetPosition = downloadWidgetPosition.value
+  // Variables propias de las intros: solo las consumen los componentes de
+  // la pantalla de carga, así que no alteran el resto de la interfaz.
+  root.style.setProperty('--sl-intro-accent', introAccent.value)
+  root.style.setProperty('--sl-intro-bg', introBackground.value)
+  root.style.setProperty('--sl-intro-surface', introSurface.value)
+  root.style.setProperty('--sl-intro-font', INTRO_FONT_STACKS[introFont.value])
+  root.style.setProperty('--sl-intro-weight', INTRO_WEIGHT_VALUES[introWeight.value])
+  root.style.setProperty('--sl-intro-spacing', INTRO_SPACING_VALUES[introSpacing.value])
+  root.style.setProperty('--sl-intro-scale', INTRO_SCALE_VALUES[introScale.value])
+  root.style.setProperty('--sl-intro-media-opacity', String(introMediaOpacity.value / 100))
   root.style.setProperty('--sl-anim-speed', String(animSpeed.value))
   applyAccent(accent.value)
   applyAreas()
@@ -350,6 +500,28 @@ function resetAllAppearance(): void {
   textShadow.value = null
   notificationPosition.value = 'top-center'
   notificationDuration.value = 5
+  sidebarPosition.value = 'center-left'
+  dockPosition.value = 'bottom-center'
+  userWidgetPosition.value = 'bottom-left'
+  downloadWidgetPosition.value = 'bottom-right'
+  introId.value = 'ruleta'
+  introAccent.value = '#e8eaf0'
+  introBackground.value = '#0a0a0b'
+  introSurface.value = '#1c1c20'
+  introFont.value = 'launcher'
+  introWeight.value = 'bold'
+  introSpacing.value = 'normal'
+  introScale.value = 'medium'
+  loaderStyle.value = 'bar'
+  introVideoPath.value = ''
+  introBgImagePath.value = ''
+  introMediaOpacity.value = 100
+  introCentralHidden.value = false
+  // La imagen de fondo del bootstrap la publica LoadingScreen; al restablecer
+  // se quita aquí también para que no quede una ruta huérfana en el CSS.
+  if (typeof document !== 'undefined') {
+    document.documentElement.style.removeProperty('--sl-intro-bg-image')
+  }
   menuSidebar.value = ['instances', 'mods', 'screenshots', 'settings']
   menuDock.value = ['play', 'version', 'downloads', 'news']
   menuHidden.value = []
@@ -383,16 +555,16 @@ export function commitAppearance(): void {
   appearanceTail = run.catch(() => undefined)
 }
 
-// Persiste la escala de la interfaz (zoom global 50..200 %).
+// Persiste la escala de la interfaz (50..125 % en Android, 50..200 % en escritorio).
 export function persistUiScale(percent: number): void {
-  void setUiScale(Math.min(200, Math.max(50, Math.round(percent)))).catch(() => {
+  void setUiScale(Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Math.round(percent)))).catch(() => {
     // Sin backend: solo vale en memoria.
   })
 }
 
-// Aplica la escala de la interfaz (zoom global 50..200 %).
+// Aplica la escala de la interfaz (50..125 % en Android, 50..200 % en escritorio).
 export function applyUiScale(percent: number): void {
-  const clamped = Math.min(200, Math.max(50, Math.round(percent)))
+  const clamped = Math.min(UI_SCALE_MAX, Math.max(UI_SCALE_MIN, Math.round(percent)))
   uiScalePercent.value = clamped
   if (typeof document === 'undefined') {
     return
@@ -486,9 +658,34 @@ export function refreshActiveFonts(): void {
   applyVisualPrefs()
 }
 
+// Claves de posición que el backend todavía no trae en el tipo generado
+// (se regenera con `wails3 build`; mientras tanto viajan con molde local).
+type AppearancePositions = {
+  sidebarPosition: UiPosition
+  dockPosition: UiPosition
+  userWidgetPosition: UiPosition
+  downloadWidgetPosition: UiPosition
+  introId: IntroId
+  introAccent: string
+  introBackground: string
+  introSurface: string
+  introFont: IntroFont
+  introWeight: IntroWeight
+  introSpacing: IntroSpacing
+  introScale: IntroScale
+  loaderStyle: LoaderStyle
+  introVideoPath: string
+  introBgImagePath: string
+  introMediaOpacity: number
+  introCentralHidden: boolean
+}
+
 // Foto del estado actual con la forma del backend (para persistir).
 // Los atajos viajan dentro (los guarda el backend en appearance).
-function snapshotAppearance(): SavedAppearance & { shortcuts: Record<string, string>; accountCard: boolean } {
+function snapshotAppearance(): SavedAppearance & {
+  shortcuts: Record<string, string>
+  accountCard: boolean
+} & AppearancePositions {
   return {
     wave: wave.value,
     shadows: shadows.value,
@@ -516,6 +713,23 @@ function snapshotAppearance(): SavedAppearance & { shortcuts: Record<string, str
     plain: { ...plain.value },
     notificationPosition: notificationPosition.value,
     notificationDuration: notificationDuration.value,
+    sidebarPosition: sidebarPosition.value,
+    dockPosition: dockPosition.value,
+    userWidgetPosition: userWidgetPosition.value,
+    downloadWidgetPosition: downloadWidgetPosition.value,
+    introId: introId.value,
+    introAccent: introAccent.value,
+    introBackground: introBackground.value,
+    introSurface: introSurface.value,
+    introFont: introFont.value,
+    introWeight: introWeight.value,
+    introSpacing: introSpacing.value,
+    introScale: introScale.value,
+    loaderStyle: loaderStyle.value,
+    introVideoPath: introVideoPath.value,
+    introBgImagePath: introBgImagePath.value,
+    introMediaOpacity: introMediaOpacity.value,
+    introCentralHidden: introCentralHidden.value,
     menuSidebar: [...menuSidebar.value],
     menuDock: [...menuDock.value],
     menuHidden: [...menuHidden.value],
@@ -626,13 +840,75 @@ function applySavedAppearance(saved: SavedAppearance): void {
       }
     }
   }
+  // Posiciones reubicables (el tipo generado aún no las trae: se leen con
+  // molde local). Solo se aceptan las de la rejilla y del catálogo de avisos.
+  const positions = saved as unknown as Partial<AppearancePositions> & { notificationPosition?: unknown }
   if (
-    saved.notificationPosition === 'top-center' ||
-    saved.notificationPosition === 'bottom-center' ||
-    saved.notificationPosition === 'top-left'
+    isUiPosition(positions.notificationPosition) &&
+    NOTIFICATION_POSITIONS.includes(positions.notificationPosition as NotificationPosition)
   ) {
-    notificationPosition.value = saved.notificationPosition
+    notificationPosition.value = positions.notificationPosition as NotificationPosition
   }
+  if (isUiPosition(positions.sidebarPosition) && SIDEBAR_POSITIONS.includes(positions.sidebarPosition)) {
+    sidebarPosition.value = positions.sidebarPosition
+  }
+  if (isUiPosition(positions.dockPosition) && DOCK_POSITIONS.includes(positions.dockPosition)) {
+    dockPosition.value = positions.dockPosition
+  }
+  if (isUiPosition(positions.userWidgetPosition) && WIDGET_POSITIONS.includes(positions.userWidgetPosition)) {
+    userWidgetPosition.value = positions.userWidgetPosition
+  }
+  if (
+    isUiPosition(positions.downloadWidgetPosition) &&
+    WIDGET_POSITIONS.includes(positions.downloadWidgetPosition)
+  ) {
+    downloadWidgetPosition.value = positions.downloadWidgetPosition
+  }
+
+  // Pantalla de carga: los campos del tipo generado aún no llegan, se leen
+  // con el mismo molde local. Enums inválidos y colores raros se ignoran.
+  const loading = saved as unknown as Partial<AppearancePositions>
+  if (INTRO_IDS.includes(loading.introId as IntroId)) {
+    introId.value = loading.introId as IntroId
+  }
+  if (LOADER_STYLES.includes(loading.loaderStyle as LoaderStyle)) {
+    loaderStyle.value = loading.loaderStyle as LoaderStyle
+  }
+  if (INTRO_FONTS.includes(loading.introFont as IntroFont)) {
+    introFont.value = loading.introFont as IntroFont
+  }
+  if (INTRO_WEIGHTS.includes(loading.introWeight as IntroWeight)) {
+    introWeight.value = loading.introWeight as IntroWeight
+  }
+  if (INTRO_SPACINGS.includes(loading.introSpacing as IntroSpacing)) {
+    introSpacing.value = loading.introSpacing as IntroSpacing
+  }
+  if (INTRO_SCALES.includes(loading.introScale as IntroScale)) {
+    introScale.value = loading.introScale as IntroScale
+  }
+  // Animación y fondo del bootstrap: solo se aceptan rutas de texto; vacío =
+  // intro elegida / color sólido. El saneado del backend ya las recorta.
+  if (typeof loading.introVideoPath === 'string') {
+    introVideoPath.value = loading.introVideoPath
+  }
+  if (typeof loading.introBgImagePath === 'string') {
+    introBgImagePath.value = loading.introBgImagePath
+  }
+  introMediaOpacity.value = cleanNumber(loading.introMediaOpacity, 0, 100, 100)
+  if (typeof loading.introCentralHidden === 'boolean') {
+    introCentralHidden.value = loading.introCentralHidden
+  }
+  for (const [key, current] of [
+    ['introAccent', introAccent],
+    ['introBackground', introBackground],
+    ['introSurface', introSurface],
+  ] as const) {
+    const value = (loading as unknown as Record<string, unknown>)[key]
+    if (typeof value === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(value)) {
+      current.value = value
+    }
+  }
+
   notificationDuration.value = cleanNumber(saved.notificationDuration, 2, 10, notificationDuration.value)
   if (Array.isArray(saved.menuSidebar) && saved.menuSidebar.length > 0) {
     menuSidebar.value = saved.menuSidebar.filter((entry): entry is string => typeof entry === 'string' && entry !== 'versions')
@@ -656,23 +932,42 @@ function applySavedAppearance(saved: SavedAppearance): void {
   applySavedShortcuts(withShortcuts.shortcuts)
 }
 
+// Zoom del usuario: se lee y aplica antes que cualquier otra preferencia,
+// en cuanto arranca la app, sin esperar al resto de la configuración.
+let uiScaleLoaded: Promise<void> | null = null
+
+export function loadUiScaleFromBackend(): Promise<void> {
+  if (uiScaleLoaded !== null) {
+    return uiScaleLoaded
+  }
+  uiScaleLoaded = (async () => {
+    try {
+      applyUiScale(await getUiScale())
+    } catch {
+      // Sin backend: vale el defecto ya aplicado (60 % en Android).
+      applyUiScale(UI_SCALE_DEFAULT)
+    }
+  })()
+  return uiScaleLoaded
+}
+
 // Carga la apariencia (true = vino del backend y ya está aplicada;
 // false = sin backend, valen los defectos en memoria). Una sola vez.
 let appearanceLoaded: Promise<boolean> | null = null
 
-// Carga la apariencia guardada y la aplica (escala incluida).
+// Carga la apariencia guardada y la aplica. La escala la aplica aparte
+// loadUiScaleFromBackend, que corre primero en el arranque.
 export function loadAppearanceFromBackend(): Promise<boolean> {
   if (appearanceLoaded !== null) {
     return appearanceLoaded
   }
   appearanceLoaded = (async () => {
-    const [saved, scale] = await Promise.all([getAppearance(), getUiScale()])
+    const saved = await getAppearance()
     if (saved === null) {
       return false
     }
     applySavedAppearance(saved)
     applyAll()
-    applyUiScale(scale)
     return true
   })().catch(() => false)
   return appearanceLoaded
@@ -707,6 +1002,23 @@ export function useAppearance() {
     textShadow,
     notificationPosition,
     notificationDuration,
+    sidebarPosition,
+    dockPosition,
+    userWidgetPosition,
+    downloadWidgetPosition,
+    introId,
+    introAccent,
+    introBackground,
+    introSurface,
+    introFont,
+    introWeight,
+    introSpacing,
+    introScale,
+    loaderStyle,
+    introVideoPath,
+    introBgImagePath,
+    introMediaOpacity,
+    introCentralHidden,
     menuSidebar,
     menuDock,
     menuHidden,

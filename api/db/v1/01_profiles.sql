@@ -1,76 +1,109 @@
 -- db/v1/01_profiles.sql — Perfil de StepLauncher + RLS + funciones base.
--- Parte 1 de 7 del paquete v1. NO ejecutar suelta: usar db/v1/install.sql
+-- Parte 1 de 2 del paquete v1. NO ejecutar suelta: usar db/v1/install.sql
 -- (un solo pegar-y-ejecutar transaccional). Idempotente y reejecutable.
 -- La identidad (email + contraseña) vive en auth.users; aquí solo el perfil.
+-- Mínimo por diseño (ADR-018): username, avatar, bio y UUID. Nada más:
+-- sin nombre visible aparte, sin presencia, sin banner, sin extras.
 
 -- Tabla base (instalación nueva). En BD existentes no hace nada.
 create table if not exists public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   username text not null,
-  display_name text not null,
   avatar_url text,
-  bio text check (bio is null or char_length(bio) <= 5000),
-  last_mc_version text,
+  skin_url text,
+  cape_url text,
+  skin_model text not null default 'classic' check (skin_model in ('classic', 'slim')),
+  bio text check (bio is null or char_length(bio) <= 250),
   mc_uuid uuid,
-  banner_url text,
-  is_online boolean not null default false,
-  mc_realms_enabled boolean not null default true,
-  mc_friends_enabled boolean not null default true,
-  mc_server_address text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  last_seen_at timestamptz,
+  last_launcher_at timestamptz,
+  last_launcher_version text,
+  last_mc_version text,
+  launcher_online boolean not null default false,
+  launcher_client_token_hash text,
+  launcher_revoked_at timestamptz
 );
 
 -- Convergencia para BD que ya existen con la tabla antigua: cada columna
--- nueva se añade solo si falta. El NOT NULL de mc_uuid se aplica en
--- 07_consolidate.sql, DESPUÉS del relleno (si se hiciera aquí fallaría
--- con "ya existe" o dejaría nulos en carreras de registro).
+-- final se añade solo si falta. (Columnas viejas ajenas a este paquete
+-- pueden quedar en la tabla sin uso; el instalador no borra datos.)
 alter table public.profiles
-  add column if not exists bio text
-  check (bio is null or char_length(bio) <= 5000);
+  add column if not exists avatar_url text;
 
 alter table public.profiles
-  add column if not exists last_mc_version text;
+  add column if not exists skin_url text;
+
+alter table public.profiles
+  add column if not exists cape_url text;
+
+-- Modelo de brazos de la skin: 'classic' (Steve) o 'slim' (Alex). Lo firma
+-- Yggdrasil en la propiedad textures; sin columna el juego usa clásico.
+alter table public.profiles
+  add column if not exists skin_model text not null default 'classic';
+
+alter table public.profiles drop constraint if exists profiles_skin_model_check;
+alter table public.profiles
+  add constraint profiles_skin_model_check
+  check (skin_model in ('classic', 'slim'));
+
+alter table public.profiles
+  add column if not exists bio text;
 
 alter table public.profiles
   add column if not exists mc_uuid uuid;
 
 alter table public.profiles
-  add column if not exists banner_url text;
+  add column if not exists created_at timestamptz not null default now();
 
 alter table public.profiles
-  add column if not exists is_online boolean not null default false;
+  add column if not exists updated_at timestamptz not null default now();
 
 alter table public.profiles
-  add column if not exists mc_realms_enabled boolean not null default true;
+  add column if not exists last_seen_at timestamptz;
+
+-- Actividad/presencia del launcher: SOLO las escribe Yggdrasil vía
+-- /v1/service/* (ADR-020). El usuario nunca las edita.
+alter table public.profiles
+  add column if not exists last_launcher_at timestamptz;
 
 alter table public.profiles
-  add column if not exists mc_friends_enabled boolean not null default true;
+  add column if not exists last_launcher_version text;
 
 alter table public.profiles
-  add column if not exists mc_server_address text;
+  add column if not exists last_mc_version text;
+
+alter table public.profiles
+  add column if not exists launcher_online boolean not null default false;
+
+alter table public.profiles
+  add column if not exists launcher_client_token_hash text;
+
+alter table public.profiles
+  add column if not exists launcher_revoked_at timestamptz;
 
 comment on column public.profiles.bio is
-  'Descripción pública del jugador (máx 5000 caracteres).';
-comment on column public.profiles.last_mc_version is
-  'Última versión de Minecraft Java jugada (ej: 1.21). La actualiza el launcher al jugar.';
+  'Descripción pública del jugador (máx 250 caracteres).';
+comment on column public.profiles.avatar_url is
+  'Avatar personalizado (bucket público avatars). Null = avatar de la skin por defecto.';
 comment on column public.profiles.mc_uuid is
-  'UUID de Minecraft: auto-generado (offline) al crear la cuenta; el jugador puede enlazar su premium después. Nunca null tras 07_consolidate.';
-comment on column public.profiles.is_online is
-  'Estado en línea del jugador (true = en línea). Lo cambia el dueño desde la API; visible en su perfil, búsquedas, amigos y preview.';
-comment on column public.profiles.mc_realms_enabled is
-  'Interruptor de Minecraft Realms en el juego (true = permitido). Lo cambia el dueño; lo lee el agent.';
-comment on column public.profiles.mc_friends_enabled is
-  'Interruptor de la lista de amigos en el juego (true = permitida). Lo cambia el dueño; lo lee el agent.';
-comment on column public.profiles.mc_server_address is
-  'IP:PUERTO del servidor propio para el Realms del juego (null = sin entrada). Lo cambia el dueño; lo lee el agent.';
+  'UUID de Minecraft: offline derivado del username (cambia con él) salvo premium enlazado. Nunca null.';
+
+-- Bio ≤250 también en BD antiguas: recorta las largas y deja el CHECK final.
+update public.profiles
+   set bio = left(bio, 250)
+ where bio is not null and char_length(bio) > 250;
+
+alter table public.profiles drop constraint if exists profiles_bio_check;
+alter table public.profiles
+  add constraint profiles_bio_check
+  check (bio is null or char_length(bio) <= 250);
 
 create unique index if not exists profiles_username_lower_uq
   on public.profiles (lower(username));
 create unique index if not exists profiles_mc_uuid_uq
   on public.profiles (mc_uuid);
-create index if not exists profiles_is_online_idx
-  on public.profiles (is_online) where (is_online = true);
 
 alter table public.profiles enable row level security;
 
@@ -133,8 +166,8 @@ begin
   if v_username is null then
     v_username := 'jugador-' || substr(new.id::text, 1, 8);
   end if;
-  insert into public.profiles (user_id, username, display_name)
-  values (new.id, v_username, v_username)
+  insert into public.profiles (user_id, username)
+  values (new.id, v_username)
   on conflict (user_id) do nothing;
   return new;
 end $$;
@@ -162,12 +195,17 @@ begin
   )::uuid;
 end $$;
 
--- Auto-relleno al crear (INSERT) y si se intenta dejar en null (UPDATE).
--- Nunca pisa un premium ya enlazado: solo actúa cuando el nuevo valor es null.
+-- Rellena el UUID al crear (si es null) y lo sigue al username si cambia
+-- siendo el derivado offline anterior. Nunca pisa un premium ya enlazado:
+-- si el valor actual no es el offline del username viejo, no se toca.
 create or replace function public.fill_mc_uuid()
 returns trigger language plpgsql set search_path = public as $$
 begin
   if new.mc_uuid is null then
+    new.mc_uuid := public.offline_mc_uuid(new.username);
+  elsif tg_op = 'UPDATE'
+        and new.username is distinct from old.username
+        and new.mc_uuid = public.offline_mc_uuid(old.username) then
     new.mc_uuid := public.offline_mc_uuid(new.username);
   end if;
   return new;
@@ -176,3 +214,10 @@ end $$;
 drop trigger if exists profiles_fill_mc_uuid on public.profiles;
 create trigger profiles_fill_mc_uuid before insert or update on public.profiles
   for each row execute function public.fill_mc_uuid();
+
+-- Relleno de cuentas existentes sin UUID + NOT NULL definitivo.
+update public.profiles
+   set mc_uuid = public.offline_mc_uuid(username)
+ where mc_uuid is null;
+
+alter table public.profiles alter column mc_uuid set not null;

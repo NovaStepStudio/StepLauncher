@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
 	"StepLauncher/internal/Game/Gamelog"
 	"StepLauncher/internal/Game/Launch"
 	"StepLauncher/internal/Game/Process"
+	"StepLauncher/internal/System/Utils"
 )
 
 type ManagerConfig struct {
@@ -20,9 +22,9 @@ type ManagerConfig struct {
 	LauncherVersion      string
 	SeparateGameDir      bool
 	GameLogBroadcastFn   func(gameID, version, instance, stream, line string) `json:"-"`
-	GameEventBroadcastFn func([]byte)                                      `json:"-"`
-	GameEventReplayFn    func([]byte)                                      `json:"-"`
-	OnGameExitFn         func(instance *GameInstance, playTimeSeconds int) `json:"-"`
+	GameEventBroadcastFn func([]byte)                                         `json:"-"`
+	GameEventReplayFn    func([]byte)                                         `json:"-"`
+	OnGameExitFn         func(instance *GameInstance, playTimeSeconds int)    `json:"-"`
 }
 
 type LaunchManager struct {
@@ -88,6 +90,13 @@ func (m *LaunchManager) ReplayEvents(fn func([]byte)) {
 }
 
 func (m *LaunchManager) Launch(cfg LaunchConfig) (*GameInstance, error) {
+	// HotSpot solo admite una JVM por proceso: si ya se creó una aquí, volver
+	// a lanzar mataría la app (SIGSEGV dentro de libjli). El frontend reinicia
+	// la app antes de la segunda partida; esto es la red de seguridad por si
+	// algún camino de lanzamiento se saltara esa comprobación.
+	if process.StepRuntimeJVMCreated() {
+		return nil, fmt.Errorf("la JVM ya se creó en este proceso; reinicia StepLauncher para jugar otra vez")
+	}
 	if cfg.LauncherName == "" {
 		cfg.LauncherName = m.config.LauncherName
 	}
@@ -95,7 +104,13 @@ func (m *LaunchManager) Launch(cfg LaunchConfig) (*GameInstance, error) {
 		cfg.LauncherVersion = m.config.LauncherVersion
 	}
 	if cfg.LogDir == "" {
-		cfg.LogDir = filepath.Join(m.config.LogDir, "game")
+		// En Android los registros se agrupan por versión directamente bajo
+		// <WorkDir>/logs/<version>/; en escritorio siguen en <LogDir>/game.
+		if runtime.GOOS == "android" {
+			cfg.LogDir = m.config.LogDir
+		} else {
+			cfg.LogDir = filepath.Join(m.config.LogDir, "game")
+		}
 	}
 	if cfg.LogFn == nil {
 		cfg.LogFn = m.config.LogFn
@@ -104,13 +119,7 @@ func (m *LaunchManager) Launch(cfg LaunchConfig) (*GameInstance, error) {
 	adv := cfg.Adv()
 
 	if adv.RuntimeDir == "" {
-		adv.RuntimeDir = filepath.Join(m.config.WorkDir, "runtime")
-	}
-	if adv.ToolsDir == "" {
-		// Motores Java de la desofuscación del cliente (tiny-remapper,
-		// SpecialSource) y su caché de mappings: van en la caché, que es
-		// donde se limpian los archivos temporales.
-		adv.ToolsDir = filepath.Join(m.config.WorkDir, "cache", "tools")
+		adv.RuntimeDir = utils.JavaRuntimeRoot(m.config.WorkDir)
 	}
 	if adv.GameDir == "" {
 		m.mu.RLock()

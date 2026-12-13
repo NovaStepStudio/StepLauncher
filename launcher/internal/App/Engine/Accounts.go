@@ -43,6 +43,13 @@ func (e *Engine) UpdateAccount(id string, req CreateAccountReq) (*AccountInfo, e
 	return e.accounts.Update(id, req)
 }
 
+func (e *Engine) SetAccountCustomProperty(id, key, value string) error {
+	if e.accounts == nil {
+		return errAccountsUnavailable
+	}
+	return e.accounts.SetCustomProperty(id, key, value)
+}
+
 func (e *Engine) DeleteAccount(id string) error {
 	if e.accounts == nil {
 		return errAccountsUnavailable
@@ -135,6 +142,9 @@ func (e *Engine) fillAccountCredentials(cfg *game.LaunchConfig, accountID string
 	if e.accounts == nil {
 		return nil
 	}
+	// La versión de esta partida se reporta al servidor de auth (actividad
+	// de la cuenta) en el validate/refresh que sigue.
+	e.accounts.SetMCVersion(cfg.Version)
 	creds, id, err := e.accounts.ResolveCredentials(accountID)
 	if err != nil {
 		// Sin cuentas configuradas no se bloquea el lanzamiento: se juega

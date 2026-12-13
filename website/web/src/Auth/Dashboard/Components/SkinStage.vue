@@ -1,135 +1,149 @@
-// Escenario 3D de un cosmético con skinview3d (librería existente del
-// ecosistema, sin renderer propio). El visor se crea solo cuando entra en
-// viewport y se pausa al salir: así 10 cards no funden la GPU a la vez.
-// Las capas se muestran sobre un maniquí neutro generado en local
-// (data-URL, sin CORS ni dependencias externas).
+// Vista 3D del jugador (skin + capa) con la librería skinview3d ya presente
+// en el proyecto (clase SkinViewer de la versión instalada). Best-effort:
+// si una textura no carga, queda el modelo base. Los controles (rotación,
+// animación, elytra y modelo de brazos) llegan por props y se aplican en vivo.
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { SkinViewer } from 'skinview3d';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import {
+    SkinViewer,
+    IdleAnimation,
+    WalkingAnimation,
+    RunningAnimation,
+    CrouchAnimation,
+    HitAnimation,
+    FlyingAnimation,
+    WaveAnimation,
+    SwimAnimation,
+    type PlayerAnimation,
+} from 'skinview3d';
+
+export type AnimacionVista = 'idle' | 'walk' | 'run' | 'crouch' | 'hit' | 'flying' | 'wave' | 'swim' | 'none';
+export type ModeloSkin = 'classic' | 'slim';
 
 const props = withDefaults(
     defineProps<{
-        skin?: string | null;
-        cape?: string | null;
-        ancho?: number;
+        skinUrl: string | null;
+        capeUrl: string | null;
+        modelo?: ModeloSkin;
+        autoRotate?: boolean;
+        animation?: AnimacionVista;
+        elytra?: boolean;
         alto?: number;
-        girar?: boolean;
-        zoom?: boolean;
     }>(),
-    { skin: null, cape: null, ancho: 220, alto: 250, girar: false, zoom: false },
+    { modelo: 'classic', autoRotate: false, animation: 'idle', elytra: false, alto: 340 },
 );
 
-// Maniquí gris de 64x64 para lucir capas sin skin del usuario.
-let maniqui: string | null = null;
-
-function urlManiqui(): string {
-    if (maniqui) return maniqui;
-    const lienzo = document.createElement('canvas');
-    lienzo.width = 64;
-    lienzo.height = 64;
-    const ctx = lienzo.getContext('2d');
-    if (ctx) {
-        ctx.fillStyle = '#b9b9b9';
-        ctx.fillRect(0, 0, 64, 64);
-        maniqui = lienzo.toDataURL('image/png');
-    }
-    return maniqui ?? '';
-}
-
 const lienzo = ref<HTMLCanvasElement | null>(null);
-const listo = ref(false);
-const fallo = ref(false);
+const caja = ref<HTMLElement | null>(null);
+let viewer: SkinViewer | null = null;
 
-let visor: SkinViewer | null = null;
-let observador: IntersectionObserver | null = null;
-
-async function crear() {
-    if (visor || !lienzo.value) return;
-    try {
-        visor = new SkinViewer({
-            canvas: lienzo.value,
-            width: props.ancho,
-            height: props.alto,
-            model: 'auto-detect',
-        });
-        visor.autoRotate = props.girar;
-        visor.autoRotateSpeed = 0.8;
-        visor.controls.enableZoom = props.zoom;
-        visor.controls.enablePan = false;
-        const piel = props.skin || (props.cape ? urlManiqui() : '');
-        if (piel) await visor.loadSkin(piel);
-        if (props.cape) await visor.loadCape(props.cape);
-        if (!visor.disposed) {
-            visor.renderPaused = false;
-            listo.value = true;
-        }
-    } catch {
-        destruir();
-        fallo.value = true;
+function crearAnimacion(clave: AnimacionVista): PlayerAnimation | null {
+    switch (clave) {
+        case 'walk':
+            return new WalkingAnimation();
+        case 'run':
+            return new RunningAnimation();
+        case 'crouch':
+            return new CrouchAnimation();
+        case 'hit':
+            return new HitAnimation();
+        case 'flying':
+            return new FlyingAnimation();
+        case 'wave':
+            return new WaveAnimation();
+        case 'swim':
+            return new SwimAnimation();
+        case 'none':
+            return null;
+        default:
+            return new IdleAnimation();
     }
 }
 
-function destruir() {
-    observador?.disconnect();
-    observador = null;
-    if (visor && !visor.disposed) visor.dispose();
-    visor = null;
+function aplicarOpciones() {
+    if (!viewer) return;
+    viewer.autoRotate = props.autoRotate;
+    viewer.animation = crearAnimacion(props.animation);
+    viewer.playerObject.backEquipment = props.elytra ? 'elytra' : 'cape';
+}
+
+function ajustar() {
+    if (viewer && caja.value) viewer.setSize(caja.value.clientWidth, caja.value.clientHeight || props.alto);
+}
+
+async function cargar() {
+    if (!viewer) return;
+    if (props.skinUrl) {
+        try {
+            await viewer.loadSkin(props.skinUrl, { model: props.modelo === 'slim' ? 'slim' : 'default' });
+        } catch {
+            // Vista previa: si la textura no carga, se deja el modelo base.
+        }
+    }
+    if (props.capeUrl) {
+        try {
+            await viewer.loadCape(props.capeUrl, { backEquipment: props.elytra ? 'elytra' : 'cape' });
+        } catch {
+            // Idem.
+        }
+    }
+    aplicarOpciones();
 }
 
 onMounted(() => {
-    if (typeof IntersectionObserver === 'undefined') {
-        crear();
-        return;
+    if (!lienzo.value || !caja.value) return;
+    try {
+        viewer = new SkinViewer({
+            canvas: lienzo.value,
+            width: caja.value.clientWidth,
+            height: props.alto,
+            // Zoom chico a propósito: con 1.0 el modelo toca los bordes y
+            // recorta cabeza/pies (más la capa). 0.82 deja aire arriba/abajo.
+            zoom: 0.82,
+            animation: crearAnimacion(props.animation) ?? undefined,
+            model: props.modelo === 'slim' ? 'slim' : 'default',
+        });
+        viewer.autoRotate = props.autoRotate;
+        void cargar();
+        window.addEventListener('resize', ajustar);
+    } catch {
+        viewer = null;
     }
-    observador = new IntersectionObserver(
-        (entradas) => {
-            for (const entrada of entradas) {
-                if (entrada.isIntersecting) {
-                    if (!visor && !fallo.value) crear();
-                    else if (visor && !visor.disposed) visor.renderPaused = false;
-                } else if (visor && !visor.disposed) {
-                    visor.renderPaused = true;
-                }
-            }
-        },
-        { rootMargin: '100px' },
-    );
-    if (lienzo.value) observador.observe(lienzo.value);
 });
 
-onBeforeUnmount(() => destruir());
+watch(
+    () => [props.skinUrl, props.capeUrl, props.modelo],
+    () => {
+        void cargar();
+    },
+);
+
+watch(
+    () => [props.autoRotate, props.animation, props.elytra],
+    () => aplicarOpciones(),
+);
+
+onBeforeUnmount(() => {
+    window.removeEventListener('resize', ajustar);
+    viewer?.dispose();
+    viewer = null;
+});
 </script>
 
 <template>
-    <div class="Stage" :style="{ width: `${ancho}px`, height: `${alto}px` }">
-        <canvas ref="lienzo" :width="ancho" :height="alto"></canvas>
-        <span v-if="!listo && !fallo" class="Cargando">Cargando 3D...</span>
-        <span v-if="fallo" class="Fallo">No se pudo cargar la vista 3D.</span>
+    <div class="Stage" ref="caja" :style="{ '--alto': `${alto}px` }">
+        <canvas ref="lienzo"></canvas>
     </div>
 </template>
 
 <style scoped lang="scss">
 .Stage{
-    position: relative;
+    width: 100%;
+    height: var(--alto, 340px);
     display: flex;
     justify-content: center;
-    align-items: center;
-    max-width: 100%;
-    border-radius: .6rem;
-    background: radial-gradient(circle at 50% 35%, #ffffff14, transparent 70%);
-    overflow: hidden;
     canvas{
-        max-width: 100%;
-        height: auto;
-    }
-    .Cargando,
-    .Fallo{
-        position: absolute;
-        inset: auto 0 0.6rem 0;
-        text-align: center;
-        font-size: .7rem;
-        opacity: .5;
-        pointer-events: none;
+        display: block;
     }
 }
 </style>

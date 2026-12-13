@@ -2,7 +2,6 @@ package engine
 
 import (
 	"encoding/json"
-	"path/filepath"
 	"strings"
 
 	"StepLauncher/internal/Game"
@@ -54,6 +53,11 @@ func gameToResp(g *game.GameInstance) GameResp {
 }
 
 func (e *Engine) LaunchMinecraft(cfg LaunchConfig) (*GameResp, error) {
+	// En Android el JRE no viaja en la APK: se aprovisiona antes de lanzar.
+	if err := e.EnsureAndroidJava(); err != nil {
+		e.emitLaunchStopped(cfg.Version)
+		return nil, err
+	}
 	cfg = e.buildBaseLaunchConfig(cfg)
 	if cfg.Profile != "" && e.profiles != nil {
 		p, err := e.profiles.Get(cfg.Profile)
@@ -127,6 +131,9 @@ func (e *Engine) buildBaseLaunchConfig(cfg game.LaunchConfig) game.LaunchConfig 
 	case "system":
 		// Java concreto elegido en Ajustes (vacío = automático por PATH).
 		adv.JavaExec = strings.TrimSpace(ec.JavaSystemPath)
+	case "managed":
+		// Java descargado por el launcher y elegido en Ajustes > Juego > Java.
+		adv.JavaExec = strings.TrimSpace(ec.JavaManagedPath)
 	case "custom":
 		adv.JavaExec = ec.JavaCustomPath
 	}
@@ -156,14 +163,6 @@ func (e *Engine) buildBaseLaunchConfig(cfg game.LaunchConfig) game.LaunchConfig 
 	adv.CustomAgentPath = strings.TrimSpace(ec.CustomAgentPath)
 	adv.CustomAgentArgs = strings.TrimSpace(ec.CustomAgentArgs)
 
-	// Desofuscación del cliente (sección Experimental): el arranque usa una
-	// copia desofuscada del jar de Mojang en lugar del original.
-	adv.DeobfuscateClient = ec.DeobfuscateClient
-	// Las herramientas de desofuscación viven en la caché: son archivos
-	// temporales que se pueden volver a descargar (no en la raíz del
-	// launcher, que se llenaba de carpetas sueltas).
-	adv.ToolsDir = filepath.Join(e.config.Get().CacheDir, "tools")
-
 	// Propagar proxy global a la config de lanzamiento: el proxy manual es
 	// SOLO para el juego y se aplica únicamente vía flags de la JVM
 	// (-Dhttp.proxyHost / -DsocksProxyHost). Nunca afecta a peticiones del game.
@@ -174,21 +173,37 @@ func (e *Engine) buildBaseLaunchConfig(cfg game.LaunchConfig) game.LaunchConfig 
 		adv.ProxyPass = ec.ProxyPass
 	}
 
+	// Los ajustes gráficos se aplican tal cual los deja el usuario: sin
+	// interruptor previo ni depender de hardwareEnabled (heredado).
 	hwAccel := ec.HardwareAcceleration
-	if !ec.HardwareEnabled {
-		hwAccel = false
-	}
 	if ec.CompatMode {
 		hwAccel = false
 	}
-	if hwAccel {
-		enabled := true
-		adv.HardwareAcceleration = &enabled
-	} else {
-		adv.HardwareAcceleration = &hwAccel
+	adv.HardwareAcceleration = &hwAccel
+	adv.GPUPreset = ec.GPUPreset
+	adv.GPUDevice = strings.TrimSpace(ec.GPUDevice)
+	if adv.GPUDevice == "" {
+		adv.GPUDevice = "auto"
 	}
+	adv.GPUBackend = ec.GPUBackend
+	if adv.GPUBackend == "" {
+		adv.GPUBackend = "auto"
+	}
+	adv.AndroidRenderer = ec.AndroidRenderer
+	if adv.AndroidRenderer == "" {
+		adv.AndroidRenderer = "auto"
+	}
+	adv.LwjglStack = ec.LwjglStack
+	if adv.LwjglStack == "" {
+		adv.LwjglStack = "auto"
+	}
+	adv.GPUShaderCacheDisabled = ec.GPUShaderCacheDisabled
+	adv.GPUThreading = ec.GPUThreading
+	adv.GPUVsyncOff = ec.GPUVsyncOff
+	// GPUType solo se conserva para configuraciones antiguas: traduce a la
+	// preferencia de PRIME que ya existía. Con "off" no se aplica nada.
 	adv.GPUPreference = ""
-	if hwAccel {
+	if !strings.EqualFold(adv.GPUDevice, "off") {
 		switch ec.GPUType {
 		case "dedicated":
 			adv.GPUPreference = "dgpu"

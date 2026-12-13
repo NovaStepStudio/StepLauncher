@@ -1,182 +1,359 @@
 <script setup lang="ts">
-import { IconBrandDiscord } from '@tabler/icons-vue';
+import type { Component } from 'vue';
+import {
+    IconArrowUpRight,
+    IconBrandDiscord,
+    IconBulb,
+    IconMessages,
+    IconNews,
+} from '@tabler/icons-vue';
+import { motion } from 'motion-v';
 import decoAmigos from '../../../assets/decorations/Friends.png';
 
 // Servidor oficial de Discord de la comunidad.
 const DISCORD_URL = 'https://discord.gg/37dYy9apwE';
+
+interface PuntoComunidad {
+    icono: Component;
+    titulo: string;
+    texto: string;
+}
+
+const puntos: PuntoComunidad[] = [
+    {
+        icono: IconNews,
+        titulo: 'Novedades',
+        texto: 'Avisos de releases y cambios apenas se publican.',
+    },
+    {
+        icono: IconMessages,
+        titulo: 'Ayuda en español',
+        texto: 'Preguntá por problemas de instalación, Java o mods y recibí una mano de la comunidad.',
+    },
+    {
+        icono: IconBulb,
+        titulo: 'Ideas para el launcher',
+        texto: 'Sugerencias y pedidos que el equipo puede seguir de cerca.',
+    },
+];
 </script>
 
 <template>
-    <div class="DiscordCTA" v-reveal>
-        <div class="Panel sl-stagger">
-            <img class="Amigos sl-float" :src="decoAmigos" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <span class="Tag">
-                <IconBrandDiscord stroke="2" />
-                Comunidad
-            </span>
-            <h2>La comunidad está en Discord.</h2>
-            <p>Novedades ni bien salen, ayuda en español y un lugar donde tus sugerencias llegan al equipo. El servidor oficial es gratis y está abierto.</p>
-            <div class="Buttons">
-                <a class="BtnPrimary" :href="DISCORD_URL" target="_blank" rel="noopener">
+    <section class="Comunidad" id="comunidad">
+        <div class="Container">
+            <motion.div
+                class="Copy"
+                :initial="{ opacity: 0, y: 24 }"
+                :while-in-view="{ opacity: 1, y: 0 }"
+                :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                :transition="{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }"
+            >
+                <span class="Tag">
                     <IconBrandDiscord stroke="2" />
-                    Entrar al servidor
+                    Comunidad
+                </span>
+                <h2>La comunidad está en Discord.</h2>
+                <p>
+                    El servidor oficial reúne a jugadores de Minecraft Java y al equipo de NovaStepStudio.
+                    Entrá gratis, saludá y participá sin vueltas.
+                </p>
+                <div class="Buttons">
+                    <a class="BtnPrimary" :href="DISCORD_URL" target="_blank" rel="noopener">
+                        <IconBrandDiscord stroke="2" />
+                        Entrar al servidor
+                        <IconArrowUpRight stroke="2" />
+                    </a>
+                    <RouterLink class="Btn" to="/faq">
+                        Preguntas frecuentes
+                    </RouterLink>
+                </div>
+                <small class="Meta">Servidor oficial · gratis · en español</small>
+            </motion.div>
+
+            <motion.aside
+                class="Panel"
+                aria-label="Qué hay en el servidor de Discord"
+                :initial="{ opacity: 0, y: 28 }"
+                :while-in-view="{ opacity: 1, y: 0 }"
+                :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                :transition="{ duration: 0.65, delay: 0.08, ease: [0.22, 0.61, 0.36, 1] }"
+            >
+                <div class="PanelHead">
+                    <div class="PanelTitle">
+                        <span class="PanelIcon"><IconBrandDiscord stroke="2" /></span>
+                        <div>
+                            <b>En el servidor</b>
+                            <small>StepLauncher · comunidad oficial</small>
+                        </div>
+                    </div>
+                    <img class="Amigos" :src="decoAmigos" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                </div>
+
+                <div class="Lista">
+                    <article v-for="(punto, i) in puntos" :key="punto.titulo" class="Punto">
+                        <span class="PuntoIcon"><component :is="punto.icono" stroke="2" /></span>
+                        <div class="PuntoTxt">
+                            <b>{{ punto.titulo }}</b>
+                            <small>{{ punto.texto }}</small>
+                        </div>
+                        <span class="Numero">{{ String(i + 1).padStart(2, '0') }}</span>
+                    </article>
+                </div>
+
+                <a class="PanelLink" :href="DISCORD_URL" target="_blank" rel="noopener">
+                    discord.gg/37dYy9apwE
+                    <IconArrowUpRight stroke="2" />
                 </a>
-                <RouterLink class="Btn" to="/faq">
-                    Preguntas frecuentes
-                </RouterLink>
-            </div>
-            <small class="Meta">Servidor oficial · gratis · en español</small>
+            </motion.aside>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
-.DiscordCTA{
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    padding: 4rem 5rem;
-    .Panel{
-        position: relative;
-        display: flex;
-        flex-direction: column;
+@use '../Styles/Home' as *;
+
+.Comunidad{
+    @include seccion;
+    background: #000;
+    border-top: 1px solid #ffffff08;
+    .Container{
+        @include contenedor;
+        display: grid;
+        grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
         align-items: center;
-        text-align: center;
-        gap: 1rem;
-        width: 100%;
-        max-width: 60rem;
-        overflow: hidden;
-        // Dúo de amigos en flujo sobre el título: al estar en el
-        // flujo no puede tapar nada ni romperse en móvil.
-        .Amigos{
-            width: 10rem;
-            max-width: 60vw;
-            height: auto;
-            mix-blend-mode: screen;
-            opacity: .95;
-            pointer-events: none;
-            user-select: none;
-        }
+        gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    .Copy{
+        @include cabecera;
         .Tag{
-            display: flex;
-            align-items: center;
-            gap: .4rem;
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
-            svg{
-                width: .95rem;
-                height: .95rem;
-            }
-        }
-        h2{
-            margin: 0;
-            font-family: 'Lexend';
-            font-size: 2rem;
-            font-weight: 650;
-            letter-spacing: -.02em;
-        }
-        p{
-            margin: 0;
-            max-width: 30rem;
-            font-size: .9rem;
-            line-height: 1.65;
-            opacity: .65;
-        }
-        .Canales{
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: .5rem;
-            span{
-                display: flex;
-                align-items: center;
-                gap: .35rem;
-                padding: .35rem .85rem;
-                border-radius: 99rem;
-                border: 1px solid #ffffff1c;
-                background: #ffffff08;
-                font-size: .75rem;
-                font-weight: 600;
-                opacity: .75;
-                i{
-                    font-style: normal;
-                    font-weight: 800;
-                    opacity: .5;
-                }
-            }
+            @include etiqueta;
         }
         .Buttons{
             display: flex;
-            gap: .6rem;
-            margin-top: .3rem;
+            flex-wrap: wrap;
+            gap: .55rem;
+            margin-top: .35rem;
             a{
-                display: flex;
+                display: inline-flex;
                 justify-content: center;
                 align-items: center;
                 gap: .45rem;
-                padding: .7rem 1.6rem;
-                border-radius: .55rem;
-                font-size: .85rem;
-                font-weight: 700;
+                padding: .68rem 1.3rem;
+                border-radius: 99rem;
+                border: 1px solid transparent;
+                font-size: .84rem;
+                font-weight: 600;
                 text-decoration: none;
-                transition: filter 150ms, background 150ms, transform 150ms;
+                transition: background 150ms, border-color 150ms, transform 150ms;
                 svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
+                    width: 1.05rem;
+                    height: 1.05rem;
+                }
+                &:hover{
+                    transform: translateY(-1px);
                 }
             }
             .BtnPrimary{
                 background: #fff;
                 color: #000;
-                border: 1px solid #fff;
+                border-color: #fff;
                 &:hover{
-                    filter: brightness(.85);
-                    transform: translateY(-1px);
+                    background: #e6e6e6;
                 }
             }
             .Btn{
-                background: #ffffff10;
+                background: #ffffff0a;
                 color: #fff;
-                border: 1px solid #ffffff25;
+                border-color: #ffffff22;
                 &:hover{
-                    background: #ffffff1c;
-                    transform: translateY(-1px);
+                    background: #ffffff16;
                 }
             }
         }
         .Meta{
             font-size: .7rem;
-            opacity: .4;
+            color: #ffffff4d;
+        }
+    }
+    .Panel{
+        @include tarjeta;
+        position: relative;
+        padding: 1.15rem;
+        background: #070708;
+        overflow: hidden;
+    }
+    .PanelHead{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #ffffff10;
+        .PanelTitle{
+            display: flex;
+            align-items: center;
+            gap: .65rem;
+            min-width: 0;
+            .PanelIcon{
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                width: 2.35rem;
+                height: 2.35rem;
+                border-radius: .65rem;
+                border: 1px solid #ffffff16;
+                background: #ffffff08;
+                flex-shrink: 0;
+                svg{
+                    width: 1.15rem;
+                    height: 1.15rem;
+                    opacity: .9;
+                }
+            }
+            b{
+                display: block;
+                font-family: 'Lexend';
+                font-size: .92rem;
+                font-weight: 600;
+            }
+            small{
+                display: block;
+                margin-top: .12rem;
+                font-size: .68rem;
+                color: #ffffff5e;
+            }
+        }
+        .Amigos{
+            width: 6.5rem;
+            max-width: 32vw;
+            height: auto;
+            flex-shrink: 0;
+            mix-blend-mode: screen;
+            opacity: .95;
+            pointer-events: none;
+            user-select: none;
+        }
+    }
+    .Lista{
+        display: flex;
+        flex-direction: column;
+        margin-top: .45rem;
+    }
+    .Punto{
+        display: flex;
+        align-items: flex-start;
+        gap: .75rem;
+        padding: .9rem .35rem;
+        & + .Punto{
+            border-top: 1px solid #ffffff0d;
+        }
+        .PuntoIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: .55rem;
+            border: 1px solid #ffffff14;
+            background: #ffffff07;
+            flex-shrink: 0;
+            svg{
+                width: 1rem;
+                height: 1rem;
+                opacity: .85;
+            }
+        }
+        .PuntoTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            min-width: 0;
+            b{
+                font-family: 'Lexend';
+                font-size: .84rem;
+                font-weight: 600;
+            }
+            small{
+                font-size: .74rem;
+                line-height: 1.55;
+                color: #ffffff76;
+            }
+        }
+        .Numero{
+            margin-left: auto;
+            padding-top: .15rem;
+            font-family: 'Lexend';
+            font-size: .68rem;
+            color: #ffffff33;
+            flex-shrink: 0;
+        }
+    }
+    .PanelLink{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: .8rem;
+        padding: .75rem .85rem;
+        border: 1px solid #ffffff12;
+        border-radius: .65rem;
+        background: #ffffff05;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: .78rem;
+        color: #ffffffa8;
+        text-decoration: none;
+        transition: background 150ms, color 150ms, border-color 150ms;
+        svg{
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+        }
+        &:hover{
+            background: #ffffff0b;
+            border-color: #ffffff22;
+            color: #fff;
         }
     }
 }
-@media (max-width: 1000px){
-    .DiscordCTA{
-        padding: 3rem 1.5rem;
+@include movil(1000px){
+    .Comunidad{
+        .Container{
+            grid-template-columns: 1fr;
+        }
         .Panel{
-            padding: 2.5rem 1.5rem;
-            .Amigos{
-                width: 8rem;
-            }
-            h2{
-                font-size: 1.6rem;
-            }
+            width: 100%;
+            max-width: 38rem;
+        }
+    }
+}
+@include movil(600px){
+    .Comunidad{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 2rem;
+        }
+        .Copy{
             .Buttons{
                 flex-direction: column;
+                align-items: stretch;
                 width: 100%;
-                max-width: 22rem;
                 a{
                     width: 100%;
                 }
             }
+        }
+        .Panel{
+            padding: .9rem;
+        }
+        .PanelHead .Amigos{
+            width: 4.6rem;
+        }
+        .Punto{
+            padding: .8rem .15rem;
+        }
+        .PanelLink{
+            font-size: .72rem;
         }
     }
 }

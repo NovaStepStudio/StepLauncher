@@ -106,22 +106,21 @@
           />
         </section>
 
-        <InstanceLaunch
-          v-else-if="tab === 'settings'"
-          :settings="detail.settings"
-          :saving="savingConfig"
-          @save="saveLaunch"
-          @reset="resetLaunch"
-        />
-
-        <InstanceMore
-          v-else
-          :name="name"
-          backup-path=""
-          @open-folder="openFolder"
-          @cloned="reload"
-          @deleted="onDeleted"
-        />
+        <div v-else-if="tab === 'settings'" class="instance-combined">
+          <InstanceLaunch
+            :settings="detail.settings"
+            :saving="savingConfig"
+            @save="saveLaunch"
+            @reset="resetLaunch"
+          />
+          <InstanceMore
+            :name="name"
+            backup-path=""
+            @open-folder="openFolder"
+            @cloned="reload"
+            @deleted="onDeleted"
+          />
+        </div>
       </div>
 
       <p v-if="configError !== ''" class="instance-error" role="alert">{{ configError }}</p>

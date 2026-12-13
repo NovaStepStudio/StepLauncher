@@ -17,6 +17,26 @@
   animation: sl-rise-in var(--ui-duration-normal) var(--ui-ease);
 }
 
+// Esquinas elegidas en Ajustes → Apariencia → Posicionamiento (abajo
+// derecha es la de fábrica, que ya viene en la regla base).
+[data-download-widget-position='top-left'] .download-widget {
+  top: 1.5rem;
+  right: auto;
+  bottom: auto;
+  left: 1.5rem;
+}
+
+[data-download-widget-position='top-right'] .download-widget {
+  top: 1.5rem;
+  bottom: auto;
+}
+
+[data-download-widget-position='bottom-left'] .download-widget {
+  right: auto;
+  bottom: 1.5rem;
+  left: 1.5rem;
+}
+
 .download-widget-main {
   display: flex;
   flex-direction: column;

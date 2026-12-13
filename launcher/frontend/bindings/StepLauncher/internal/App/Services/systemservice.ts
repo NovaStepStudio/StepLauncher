@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -24,20 +27,12 @@ import * as news$0 from "../../System/News/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function ApplyUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(3632844979);
-}
-
 export function BootstrapComplete(durationMs: number, failedSteps: number): $CancellablePromise<void> {
     return $Call.ByID(2225457839, durationMs, failedSteps);
 }
 
 export function BootstrapLog(level: string, message: string): $CancellablePromise<void> {
     return $Call.ByID(3770744698, level, message);
-}
-
-export function CheckForUpdates(): $CancellablePromise<void> {
-    return $Call.ByID(3817493417);
 }
 
 export function ClearMojangCache(): $CancellablePromise<void> {
@@ -114,6 +109,16 @@ export function LocalAssetsDir(): $CancellablePromise<string> {
     return $Call.ByID(2782355427);
 }
 
+/**
+ * MigrateDirectory mueve todo el contenido del launcher a la carpeta elegida
+ * y adapta el motor en caliente. La llamada devuelve enseguida: el trabajo va
+ * en una goroutine y avanza al frontend con eventos para que el bootstrap
+ * sirva de pausa. Así ningún binding queda bloqueado durante la copia.
+ */
+export function MigrateDirectory(mode: string, customPath: string): $CancellablePromise<void> {
+    return $Call.ByID(2067062370, mode, customPath);
+}
+
 export function MojangCacheStatus(): $CancellablePromise<news$0.CacheStatus> {
     return $Call.ByID(3068920680);
 }
@@ -180,6 +185,10 @@ export function RestartApp(): $CancellablePromise<void> {
     return $Call.ByID(3479453148);
 }
 
+/**
+ * SetDirectoryMode se mantiene por compatibilidad con clientes antiguos:
+ * ahora delega en la migración completa, sin reiniciar la app.
+ */
 export function SetDirectoryMode(mode: string, customPath: string): $CancellablePromise<void> {
     return $Call.ByID(457469342, mode, customPath);
 }
@@ -204,6 +213,14 @@ export function SetNewsEnabled(v: boolean): $CancellablePromise<void> {
 }
 
 /**
+ * Métodos de sustitución. Viven aquí juntos para no repartir código de
+ * cableado por los nueve servicios; cada uno solo cambia dos punteros.
+ */
+export function SetRuntime(eng: engine$0.Engine | null, handler: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(4182354554, eng, handler);
+}
+
+/**
  * SetStartWithSystem crea o quita el autostart del sistema.
  */
 export function SetStartWithSystem(v: boolean): $CancellablePromise<void> {
@@ -212,28 +229,4 @@ export function SetStartWithSystem(v: boolean): $CancellablePromise<void> {
 
 export function UpdateEngineConfig(cfg: engineconfig$0.Config): $CancellablePromise<void> {
     return $Call.ByID(3899154871, cfg);
-}
-
-export function WailsCheckForUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(1464354722);
-}
-
-export function WailsGetCurrentVersion(): $CancellablePromise<string> {
-    return $Call.ByID(1440822455);
-}
-
-export function WailsGetState(): $CancellablePromise<string> {
-    return $Call.ByID(260103989);
-}
-
-export function WailsInstallUpdate(): $CancellablePromise<void> {
-    return $Call.ByID(1127542318);
-}
-
-export function WailsRestart(): $CancellablePromise<void> {
-    return $Call.ByID(2887123839);
-}
-
-export function WailsSkipVersion(version: string): $CancellablePromise<void> {
-    return $Call.ByID(2513985109, version);
 }

@@ -1,0 +1,46 @@
+// Confirmación propia: superficie plana, sin diálogos del navegador.
+.ui-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgba(4, 6, 9, 0.6);
+  animation: var(--sl-anim-overlay);
+}
+
+.ui-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(26rem, 100%);
+  padding: 1.3rem 1.4rem 1.1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-modal-bg);
+  box-shadow: var(--ui-shadow-lg);
+  animation: var(--sl-anim-panel);
+}
+
+.ui-confirm-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.ui-confirm-message {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ui-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}

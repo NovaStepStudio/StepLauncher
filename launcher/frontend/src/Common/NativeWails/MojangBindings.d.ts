@@ -21,7 +21,10 @@ declare module '@wailsjs/internal/App/Services/systemservice' {
     minecraftDir: string
     minecraftExists: boolean
     portableDir: string
+    canPickFolder: boolean
+    platform: string
   }
   export function GetDirectorySettings(): Promise<DirectorySettings>
   export function SetDirectoryMode(mode: string, customPath: string): Promise<void>
+  export function MigrateDirectory(mode: string, customPath: string): Promise<void>
 }

@@ -1,0 +1,947 @@
+// Estilos del gestor de Javas del launcher (instalados, descargas y
+// paginación). Superficies planas, tokens de la librería Ui y cero
+// degradados, igual que el resto de la app.
+.java-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+// Tarjeta propia de la descarga activa (o de la que acaba de terminar). Vive
+// fuera de las pestañas para no mezclar su progreso con la lista.
+.java-download-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+
+  &.is-running {
+    border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
+  }
+
+  &.is-done {
+    border-color: color-mix(in srgb, var(--color-info) 45%, var(--color-border));
+  }
+
+  &.is-error {
+    border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+  }
+}
+
+.java-download-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+// Placa clara del logo del proveedor en la descarga.
+.java-download-logo {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-text);
+  color: var(--color-primary-contrast);
+}
+
+.java-download-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.java-download-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.java-download-kicker {
+  color: var(--color-primary);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.java-download-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.java-download-message {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.java-download-percent {
+  flex: 0 0 auto;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+
+  small {
+    margin-left: 0.1rem;
+    color: var(--color-text-faint);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+}
+
+.java-download-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.java-download-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+}
+
+// Pista de progreso compartida por la tarjeta de descarga.
+.java-progress-track {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+
+  .java-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  // Avance desconocido: un tramo sólido cruza la pista.
+  &.is-indeterminate .java-progress-fill {
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 45%;
+    animation: sl-busy-slide calc(1200ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+  }
+
+  &.is-done .java-progress-fill {
+    width: 100%;
+    background: var(--color-info);
+  }
+
+  &.is-error .java-progress-fill {
+    width: 100%;
+    background: var(--color-danger);
+  }
+}
+
+// Pestañas a la izquierda y estado de la plataforma a la derecha.
+.java-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.java-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.java-tab {
+  // El badge de "sin conexión" de la pestaña se ancla a su esquina.
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-active {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+    box-shadow: var(--ui-shadow-sm);
+  }
+}
+
+.java-tab-count {
+  min-width: 1.15rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.java-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.35rem;
+}
+
+.java-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.java-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+// Barra de filtros de los instalados.
+.java-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: 0.5rem;
+}
+
+.java-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+}
+
+.java-summary-total {
+  font-variant-numeric: tabular-nums;
+}
+
+// Estado vacío (sin Javas, filtros sin resultados o versión sin builds).
+.java-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 2rem 1rem;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  text-align: center;
+}
+
+.java-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+
+.java-empty-text {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+// Rejilla de instalados.
+.java-install-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.java-install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+
+  // La instalación que el juego está usando ahora mismo.
+  &.is-in-use {
+    border-color: color-mix(in srgb, var(--color-info) 45%, var(--color-border));
+  }
+}
+
+.java-install-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.java-install-identity {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Logo del proveedor en la tarjeta de un Java instalado.
+.java-install-logo {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-text);
+}
+
+.java-install-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.java-install-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+}
+
+.java-install-provider {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.java-install-version {
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.java-install-badges {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.java-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: 0 0 auto;
+  padding: 0.18rem 0.45rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.java-pill-muted {
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+
+.java-pill-in-use {
+  background: color-mix(in srgb, var(--color-info) 16%, transparent);
+  color: var(--color-info);
+}
+
+.java-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem 0.7rem;
+  margin: 0;
+}
+
+.java-fact {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+
+  dt {
+    color: var(--color-text-faint);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--color-text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+}
+
+.java-path {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+}
+
+.java-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.1rem;
+}
+
+// Descarga: proveedor arriba y compilaciones debajo.
+.java-download {
+  gap: 0.85rem;
+}
+
+.java-origin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.java-block-title-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.java-block-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.java-block-hint {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.73rem;
+  line-height: 1.4;
+}
+
+// Tarjetas de proveedor en fila (se reparten el ancho disponible).
+.java-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+  gap: 0.55rem;
+}
+
+.java-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  padding: 0.15rem 0;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+    border-radius: var(--ui-radius-sm);
+  }
+}
+
+.java-builds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.java-builds-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.java-builds-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.java-builds-hint {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.71rem;
+}
+
+.java-builds-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.45rem;
+}
+
+.java-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+// Confirmación con las especificaciones antes de descargar.
+.java-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+}
+
+.java-confirm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.java-confirm-logo {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-text);
+  color: var(--color-primary-contrast);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.java-confirm-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.java-confirm-kicker {
+  color: var(--color-text-faint);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.java-confirm-title {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.java-confirm-version {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.java-confirm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.java-specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem 0.9rem;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+}
+
+.java-spec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.java-spec-label {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.java-spec-value {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.java-confirm-note {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.java-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+// Carga de compilaciones.
+.java-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 1.2rem 0.9rem;
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.java-loading-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: sl-pulse-soft calc(900ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+// Lista de compilaciones (cada fila es un botón de elegir).
+.java-release-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.java-release {
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    border-color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+    border-color: var(--color-border);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  // La compilación más reciente de la consulta actual.
+  &.is-latest {
+    border-color: color-mix(in srgb, var(--color-primary) 28%, transparent);
+  }
+}
+
+// Ficha de la versión mayor (21, 17…) con su marca LTS si corresponde.
+.java-release-major {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+}
+
+.java-release-major-value {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.java-release-major-lts {
+  color: var(--color-info);
+  font-size: 0.53rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.java-release-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.java-release-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.java-release-version {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.java-release-latest {
+  flex: 0 0 auto;
+  padding: 0.08rem 0.35rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.java-release-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-faint);
+  font-size: 0.71rem;
+}
+
+.java-release-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: var(--color-text-faint);
+  font-size: 0.69rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.java-release-size {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.java-release-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Paginador (instalados y compilaciones).
+.java-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding-top: 0.15rem;
+}
+
+.java-page {
+  min-width: 1.7rem;
+  height: 1.7rem;
+  padding: 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  &.is-active {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
+.java-page-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.java-page-gap {
+  padding: 0 0.15rem;
+  color: var(--color-text-faint);
+  font-size: 0.74rem;
+}
+
+// Ventanas estrechas: una columna, sin apretar los controles.
+@media (max-width: 700px) {
+  .java-topbar {
+    align-items: stretch;
+  }
+
+  .java-stats {
+    justify-content: flex-start;
+  }
+
+  .java-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .java-origin-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .java-builds-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .java-builds-tools {
+    align-items: flex-end;
+  }
+
+  .java-release {
+    grid-template-columns: 2.9rem minmax(0, 1fr) auto;
+
+    .java-release-facts {
+      display: none;
+    }
+  }
+
+  .java-download-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

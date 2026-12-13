@@ -47,6 +47,17 @@ const MODLOADER_EVENT_NAMES = [
   'modloader_error',
 ] as const
 
+// Eventos de la instalación de modpacks (ver internal/Game/Mods/Events.go):
+// comparten la forma de modloader_* (sessionId) y añaden la instancia creada,
+// la fase, el mensaje y el progreso de la descarga de archivos.
+const MODPACK_EVENT_NAMES = [
+  'modpack_resolving',
+  'modpack_downloading',
+  'modpack_installing',
+  'modpack_installed',
+  'modpack_error',
+] as const
+
 // Eventos del arranque del juego (ver internal/Game/Events.go): el motor
 // avisa las fases de preparación (nativos, librerías…) con {version, phase,
 // current, total, label, message, finished}. El Jugar los enseña en vivo
@@ -150,6 +161,19 @@ export async function listDownloadedVersions(): Promise<InstalledVersion[]> {
     .map((entry) => ({ id: entry.id, type: entry.type ?? '' }))
 }
 
+// Manifiesto oficial de Mojang cacheado por el backend (vacío sin backend).
+// Lo usa el filtro de versión de Minecraft del navegador de mods.
+export async function fetchMinecraftVersionList(): Promise<{ id: string; type: string }[]> {
+  const manifest = await tryNative(
+    () => DownloadBindings.FetchVersionManifest(),
+    null,
+  )
+  const versions = manifest?.versions ?? []
+  return versions
+    .filter((entry) => entry !== null && typeof entry === 'object' && entry.id !== '')
+    .map((entry) => ({ id: entry.id, type: entry.type ?? 'release' }))
+}
+
 // Versiones oficiales de un modloader para un Minecraft (vacío sin backend).
 export async function getModLoaderVersions(loader: string, mcVersion: string): Promise<string[]> {
   const versions = await tryNative<ModLoaderVersion[] | null>(
@@ -243,6 +267,9 @@ export function onBackendEvent(callback: (event: BackendDownloadEvent) => void):
       listen(name)
     }
     for (const name of MODLOADER_EVENT_NAMES) {
+      listen(name)
+    }
+    for (const name of MODPACK_EVENT_NAMES) {
       listen(name)
     }
     for (const name of GAME_EVENT_NAMES) {

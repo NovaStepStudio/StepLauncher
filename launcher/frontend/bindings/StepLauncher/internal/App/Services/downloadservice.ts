@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -80,6 +83,10 @@ export function RefreshManifests(): $CancellablePromise<number> {
 
 export function ResumeDownload(id: string): $CancellablePromise<void> {
     return $Call.ByID(2814843228, id);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, $1: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(2816046747, eng, $1);
 }
 
 export function StartDownload(version: string, filter: engine$0.DownloadFilter, maxRetries: number, maxConcurrency: number, skipVerify: boolean, stallTimeoutMs: number, maxStallRetries: number): $CancellablePromise<engine$0.DownloadInfo | null> {

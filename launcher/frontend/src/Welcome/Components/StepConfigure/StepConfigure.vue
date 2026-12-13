@@ -10,22 +10,19 @@
 
     <div v-else class="step-configure-groups">
       <!-- Comportamiento del launcher -->
-      <fieldset class="step-card">
-        <legend class="step-card-title">
+      <div class="step-card" role="group" aria-label="Comportamiento">
+        <p class="step-card-title">
           <PowerIcon :size="14" :stroke-width="2" aria-hidden="true" />
           Comportamiento
-        </legend>
+        </p>
         <UiSwitch
-          :model-value="isSwitchOn('checkUpdates')"
-          label="Buscar actualizaciones al abrir"
-          @update:model-value="setSwitch('checkUpdates', $event)"
-        />
-        <UiSwitch
+          v-if="!isAndroid"
           :model-value="isSwitchOn('trayOnClose')"
           label="Minimizar a la bandeja al cerrar"
           @update:model-value="setSwitch('trayOnClose', $event)"
         />
         <UiSwitch
+          v-if="!isAndroid"
           :model-value="isSwitchOn('hideLauncher')"
           label="Ocultar el launcher mientras juegas"
           @update:model-value="setSwitch('hideLauncher', $event)"
@@ -35,14 +32,14 @@
           label="Mostrar noticias de Minecraft"
           @update:model-value="setSwitch('showNews', $event)"
         />
-      </fieldset>
+      </div>
 
       <!-- Minecraft -->
-      <fieldset class="step-card">
-        <legend class="step-card-title">
+      <div class="step-card" role="group" aria-label="Minecraft">
+        <p class="step-card-title">
           <GamepadIcon :size="14" :stroke-width="2" aria-hidden="true" />
           Minecraft
-        </legend>
+        </p>
         <UiSlider
           :model-value="numberOf('ram', 2)"
           label="Memoria para el juego"
@@ -77,14 +74,14 @@
           label="Modo compatibilidad (equipos viejos)"
           @update:model-value="setSwitch('compatMode', $event)"
         />
-      </fieldset>
+      </div>
 
       <!-- Almacenamiento -->
-      <fieldset class="step-card">
-        <legend class="step-card-title">
+      <div class="step-card" role="group" aria-label="Almacenamiento">
+        <p class="step-card-title">
           <DriveIcon :size="14" :stroke-width="2" aria-hidden="true" />
           Almacenamiento
-        </legend>
+        </p>
         <UiSwitch
           :model-value="isSwitchOn('separateGameDir')"
           label="Carpeta «game» separada"
@@ -94,14 +91,14 @@
           Con la carpeta separada, cada instancia guarda sus archivos en su
           propio sitio y no se mezclan entre versiones.
         </p>
-      </fieldset>
+      </div>
 
       <!-- Cosas básicas -->
-      <fieldset class="step-card">
-        <legend class="step-card-title">
+      <div class="step-card" role="group" aria-label="Cosas básicas">
+        <p class="step-card-title">
           <BellIcon :size="14" :stroke-width="2" aria-hidden="true" />
           Cosas básicas
-        </legend>
+        </p>
         <UiSwitch
           :model-value="isSwitchOn('notifyLaunch')"
           label="Avisarme al lanzar Minecraft"
@@ -112,7 +109,7 @@
           label="Registro detallado (ayuda a diagnosar)"
           @update:model-value="setSwitch('detailedLogs', $event)"
         />
-      </fieldset>
+      </div>
 
       <p class="step-configure-note">
         <InfoIcon :size="14" :stroke-width="2" aria-hidden="true" />
@@ -130,6 +127,7 @@ import DriveIcon from '@animated-color-icons/lucide-vue/HardDrive.vue'
 import BellIcon from '@animated-color-icons/lucide-vue/Bell.vue'
 import InfoIcon from '@animated-color-icons/lucide-vue/Info.vue'
 import { UiSelect, UiSlider, UiSwitch } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import StepHead from '../StepHead/StepHead.vue'
 import { useStepConfigure } from './StepConfigure'
 

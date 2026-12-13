@@ -1,6 +1,7 @@
 package mods
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -111,7 +112,73 @@ func DownloadIcon(client *http.Client, url, dest string) (string, error) {
 	return final, nil
 }
 
-// DisabledSuffix marca un archivo como deshabilitado sin borrarlo: Minecraft
+// ContentMetadata son los datos de Modrinth guardados junto a un archivo de
+// contenido para no depender de red a la hora de consultarlo offline.
+type ContentMetadata struct {
+	Title           string   `json:"title,omitempty"`
+	ProjectID       string   `json:"projectId,omitempty"`
+	Slug            string   `json:"slug,omitempty"`
+	Description     string   `json:"description,omitempty"`
+	Categories      []string `json:"categories,omitempty"`
+	ModrinthLoader  string   `json:"modrinthLoader,omitempty"`
+	ModrinthVersion string   `json:"modrinthVersion,omitempty"`
+}
+
+// contentMetadataPath devuelve la ruta del fichero de metadatos asociado a un
+// archivo instalado. El sufijo `.meta.json` mantiene el nombre original legible.
+func contentMetadataPath(gameDir, subdir, fileName string) string {
+	return filepath.Join(gameDir, subdir, fileName+".meta.json")
+}
+
+// SaveContentMetadata persiste los metadatos de Modrinth junto al archivo.
+func SaveContentMetadata(gameDir, kind, name string, meta ContentMetadata) error {
+	subdir, err := ContentSubdir(kind)
+	if err != nil {
+		return err
+	}
+	if err := EnsureContentDirs(gameDir); err != nil {
+		return err
+	}
+	base, err := SanitizeFileName(name)
+	if err != nil {
+		return err
+	}
+	path := contentMetadataPath(gameDir, subdir, base)
+	data, err := json.MarshalIndent(meta, "", "  ")
+	if err != nil {
+		return fmt.Errorf("serializar metadatos: %w", err)
+	}
+	if err := os.WriteFile(path, data, 0644); err != nil {
+		return fmt.Errorf("escribir metadatos: %w", err)
+	}
+	return nil
+}
+
+// LoadContentMetadata lee los metadatos si existen (false si no hay).
+func LoadContentMetadata(gameDir, kind, name string) (ContentMetadata, bool, error) {
+	subdir, err := ContentSubdir(kind)
+	if err != nil {
+		return ContentMetadata{}, false, err
+	}
+	base, err := SanitizeFileName(name)
+	if err != nil {
+		return ContentMetadata{}, false, err
+	}
+	path := contentMetadataPath(gameDir, subdir, base)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return ContentMetadata{}, false, nil
+		}
+		return ContentMetadata{}, false, err
+	}
+	var meta ContentMetadata
+	if err := json.Unmarshal(data, &meta); err != nil {
+		return ContentMetadata{}, false, err
+	}
+	return meta, true, nil
+}
+
 // ignora todo lo que no termine en .jar/.zip, así que renombrar basta para
 // activar/desactivar mods, shaders y texturas.
 const DisabledSuffix = ".disabled"
@@ -124,6 +191,15 @@ type InstalledFile struct {
 	Title   string `json:"title"`
 	Size    int64  `json:"size"`
 	Enabled bool   `json:"enabled"`
+	// Metadatos de Modrinth guardados junto al archivo (si se descargó desde
+	// el launcher). Vacíos si vienen de otra fuente.
+	ProjectID       string   `json:"projectId,omitempty"`
+	Slug            string   `json:"slug,omitempty"`
+	ModrinthTitle   string   `json:"modrinthTitle,omitempty"`
+	Description     string   `json:"description,omitempty"`
+	Categories      []string `json:"categories,omitempty"`
+	ModrinthLoader  string   `json:"modrinthLoader,omitempty"`
+	ModrinthVersion string   `json:"modrinthVersion,omitempty"`
 }
 
 // contentKinds son los tipos gestionables con su subcarpeta del gameDir.
@@ -151,6 +227,10 @@ func ListInstalled(gameDir string) ([]InstalledFile, error) {
 			if e.IsDir() || strings.HasSuffix(e.Name(), ".tmp") {
 				continue
 			}
+			// Los ficheros .meta.json son metadatos del launcher, no contenido.
+			if strings.HasSuffix(e.Name(), ".meta.json") || strings.HasPrefix(e.Name(), ".") {
+				continue
+			}
 			info, err := e.Info()
 			if err != nil {
 				continue
@@ -161,7 +241,21 @@ func ListInstalled(gameDir string) ([]InstalledFile, error) {
 				enabled = false
 				name = strings.TrimSuffix(name, DisabledSuffix)
 			}
-			out = append(out, InstalledFile{Kind: ck.kind, Name: name, Title: ContentDisplayName(gameDir, ck.kind, name), Size: info.Size(), Enabled: enabled})
+			meta, _, _ := LoadContentMetadata(gameDir, ck.kind, name)
+			out = append(out, InstalledFile{
+				Kind:            ck.kind,
+				Name:            name,
+				Title:           ContentDisplayName(gameDir, ck.kind, name),
+				Size:            info.Size(),
+				Enabled:         enabled,
+				ProjectID:       meta.ProjectID,
+				Slug:            meta.Slug,
+				ModrinthTitle:   meta.Title,
+				Description:     meta.Description,
+				Categories:      meta.Categories,
+				ModrinthLoader:  meta.ModrinthLoader,
+				ModrinthVersion: meta.ModrinthVersion,
+			})
 		}
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -221,6 +315,15 @@ func DeleteInstalledContent(gameDir, kind, name string) error {
 	if err := os.Remove(current); err != nil {
 		return fmt.Errorf("borrar %s: %w", name, err)
 	}
+	base, err := SanitizeFileName(name)
+	if err != nil {
+		return fmt.Errorf("borrar %s: %w", name, err)
+	}
+	subdir, err := ContentSubdir(kind)
+	if err != nil {
+		return fmt.Errorf("borrar %s: %w", name, err)
+	}
+	_ = os.Remove(contentMetadataPath(gameDir, subdir, base))
 	return nil
 }
 
@@ -254,6 +357,91 @@ func MoveInstalledContent(srcDir, dstDir, kind, name string) error {
 	}
 	if err := moveInstalledFile(current, target); err != nil {
 		return fmt.Errorf("mover %s: %w", base, err)
+	}
+	// Si el contenido fue instalado por el launcher, también movemos sus metadatos.
+	srcMeta := contentMetadataPath(srcDir, subdir, base)
+	dstMeta := contentMetadataPath(dstDir, subdir, base)
+	if info, err := os.Stat(srcMeta); err == nil && !info.IsDir() {
+		_ = os.Rename(srcMeta, dstMeta)
+	}
+	return nil
+}
+
+// CopyInstalledContent copia un archivo instalado conservando su estado
+// activo/deshabilitado. En el mismo destino se genera un nombre nuevo para
+// no sobrescribir el original (copia). Devuelve el nombre final resultante.
+func CopyInstalledContent(srcDir, dstDir, kind, name string) (string, error) {
+	subdir, _, _, enabled, err := resolveInstalled(srcDir, kind, name)
+	if err != nil {
+		return "", err
+	}
+	if err := EnsureContentDirs(dstDir); err != nil {
+		return "", err
+	}
+	base, err := SanitizeFileName(name)
+	if err != nil {
+		return "", err
+	}
+	targetBase := base
+	same := sameFile(srcDir, dstDir)
+	if same {
+		ext := filepath.Ext(base)
+		stem := strings.TrimSuffix(base, ext)
+		targetBase = stem + " (copia)" + ext
+		i := 2
+		for {
+			path := filepath.Join(dstDir, subdir, targetBase)
+			if _, err := os.Stat(path); os.IsNotExist(err) {
+				break
+			}
+			targetBase = fmt.Sprintf("%s (copia %d)%s", stem, i, ext)
+			i++
+		}
+	} else {
+		dstPath := filepath.Join(dstDir, subdir, base)
+		if _, err := os.Stat(dstPath); err == nil {
+			return "", fmt.Errorf("%s ya existe en el destino", base)
+		}
+	}
+	srcPath := filepath.Join(srcDir, subdir, base)
+	if !enabled {
+		srcPath += DisabledSuffix
+	}
+	dstPath := filepath.Join(dstDir, subdir, targetBase)
+	if !enabled {
+		dstPath += DisabledSuffix
+	}
+	if err := copyInstalledFile(srcPath, dstPath); err != nil {
+		return "", err
+	}
+	// Copia también los metadatos, si los hay.
+	srcMeta := contentMetadataPath(srcDir, subdir, base)
+	if _, err := os.Stat(srcMeta); err == nil {
+		dstMeta := contentMetadataPath(dstDir, subdir, targetBase)
+		_ = copyInstalledFile(srcMeta, dstMeta)
+	}
+	return targetBase, nil
+}
+
+func copyInstalledFile(src, dst string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	_, copyErr := io.Copy(out, in)
+	closeErr := out.Close()
+	if copyErr != nil {
+		os.Remove(dst)
+		return copyErr
+	}
+	if closeErr != nil {
+		os.Remove(dst)
+		return closeErr
 	}
 	return nil
 }
@@ -299,8 +487,10 @@ func RevealInExplorer(path string) error {
 	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
+	case "android":
+		return fmt.Errorf("abrir ubicación no está disponible en Android")
 	case "windows":
-		cmd = exec.Command("explorer", "/select,"+path)
+		cmd = exec.Command("explorer", fmt.Sprintf("/select,\"%s\"", path))
 	case "darwin":
 		cmd = exec.Command("open", "-R", path)
 	default:

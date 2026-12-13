@@ -1,57 +1,36 @@
--- db/v1/verify.sql — Comprobación tras aplicar db/v1/install.sql.
--- Pegar en Supabase → SQL Editor → Run. Cada consulta indica el esperado.
--- Si alguna falla, NO desplegar la API contra esa BD: revisar el mensaje.
+-- db/v1/verify.sql — Comprobaciones tras aplicar db/v1/install.sql.
+-- Ejecutar en Supabase → SQL Editor y comparar con lo esperado en cada una.
 
--- 1) Versión registrada (esperado: una fila con version = 'v1').
-select version, applied_at from public.schema_version where version = 'v1';
-
--- 2) Tablas v1 con RLS activo (esperado: 9 filas, rowsecurity = true).
+-- 1) Tabla profiles con RLS activo (debe salir rowsecurity = true).
 select tablename, rowsecurity from pg_tables
-where schemaname = 'public' and tablename in (
-  'profiles', 'privacy_settings', 'file_uploads', 'notifications',
-  'friend_requests', 'friendships', 'cosmetics', 'user_cosmetics', 'blocks'
-)
-order by tablename;
+where schemaname = 'public' and tablename = 'profiles';
 
--- 3) Columnas finales del perfil (esperado: 10 filas).
+-- 2) Columnas de la cuenta (user_id, username, avatar_url, bio, mc_uuid,
+--    created_at, updated_at). Sin display_name en instalaciones nuevas.
 select column_name from information_schema.columns
 where table_schema = 'public' and table_name = 'profiles'
-  and column_name in ('bio', 'last_mc_version', 'mc_uuid', 'banner_url', 'is_online',
-                      'mc_realms_enabled', 'mc_friends_enabled', 'mc_server_address',
-                      'created_at', 'updated_at')
-order by column_name;
+order by ordinal_position;
 
--- 4) Nadie sin UUID + columna obligatoria (esperado: sin_uuid = 0, is_nullable = NO).
+-- 3) Bio acotada a 250 (debe salir el CHECK con 250).
+select conname, pg_get_constraintdef(oid) as definicion
+from pg_constraint
+where conrelid = 'public.profiles'::regclass and contype = 'c';
+
+-- 4) Nadie sin UUID (esperado: 0) y columna obligatoria (is_nullable = NO).
 select count(*) as sin_uuid from public.profiles where mc_uuid is null;
 select is_nullable from information_schema.columns
 where table_schema = 'public' and table_name = 'profiles' and column_name = 'mc_uuid';
 
--- 5) Buckets v1 (esperado: 4 filas; avatars/banners públicos, skins/capes no).
-select id, public from storage.buckets
-where id in ('avatars', 'skins', 'capes', 'banners')
-order by id;
+-- 5) Bucket avatars público.
+select id, public from storage.buckets where id = 'avatars';
 
--- 6) Sin política amplia de lectura global (esperado: 0 filas = warning resuelto).
+-- 6) Funciones sensibles NO accesibles a anon/autenticados (cero filas).
+select routine_name from information_schema.role_routine_grants
+where routine_schema = 'public'
+  and routine_name in ('username_taken', 'email_for_username')
+  and grantee in ('anon', 'authenticated');
+
+-- 7) Políticas de avatars SIN lectura global (vacío = warning resuelto).
 select policyname from pg_policies
 where schemaname = 'storage' and tablename = 'objects'
-  and policyname in ('avatars_public_read', 'banners_public_read');
-
--- 7) Funciones sensibles NO accesibles a anon/authenticated
--- (esperado: 0 filas; solo postgres/service_role pueden ejecutarlas).
-select routine_name, grantee from information_schema.role_routine_grants
-where routine_schema = 'public'
-  and routine_name in (
-    'username_taken', 'email_for_username', 'resolve_friend_target',
-    'accept_friend_request', 'remove_friendship', 'search_users', 'my_friends',
-    'resolve_user_identity', 'block_user', 'unblock_user', 'equipped_cosmetics'
-  )
-  and grantee in ('anon', 'authenticated')
-order by routine_name, grantee;
-
--- 8) Catálogo de cosméticos (esperado: >= 4 filas).
-select slug, kind from public.cosmetics order by slug;
-
--- 9) file_uploads acepta banner (esperado: 1 fila con 'banner' en el CHECK).
-select conname, pg_get_constraintdef(oid) as definicion
-from pg_constraint
-where conrelid = 'public.file_uploads'::regclass and conname = 'file_uploads_kind_check';
+  and policyname = 'avatars_public_read';

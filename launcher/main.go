@@ -3,29 +3,26 @@ package main
 import (
 	"embed"
 	"log"
+	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 
 	app "StepLauncher/internal/App"
 	engine "StepLauncher/internal/App/Engine"
 	services "StepLauncher/internal/App/Services"
 	engineconfig "StepLauncher/internal/Config/Engine"
-	updaterworker "StepLauncher/internal/System/Updater"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
-	"github.com/wailsapp/wails/v3/pkg/updater"
 )
 
 // Wails embebe los archivos del frontend compilado dentro del binario.
 // Cualquier archivo de frontend/dist se incrusta y queda disponible para el
 // frontend. Ver https://pkg.go.dev/embed para más información.
-
-// Repositorio de releases contra el que comprueba actualizaciones,
-// directo a GitHub sin APIs externas intermedias.
-const updateRepo = "NovaStepStudio/StepLauncher"
 
 // Identificador único de instancia (igual que productIdentifier de
 // build/config.yml): la segunda ejecución avisa a la primera y se cierra.
@@ -40,54 +37,165 @@ var trayIcon []byte
 //go:embed all:News
 var newsFS embed.FS
 
+// backgroundFileHandler sirve imágenes y vídeos de fondo desde el
+// directorio del launcher sin convertirlos a base64 (evita el consumo
+// excesivo de RAM de los data URL). Las rutas que no son de fondo caen
+// al servidor de assets embebidos.
+type backgroundFileHandler struct {
+	base http.Handler
+	root atomic.Value
+}
+
+func (h *backgroundFileHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if strings.HasPrefix(r.URL.Path, "/bgfile/") {
+		rel, err := urlPathUnescape(strings.TrimPrefix(r.URL.Path, "/bgfile/"))
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		rel = strings.TrimPrefix(rel, "/")
+		root, _ := h.root.Load().(string)
+		if rel == "" || root == "" {
+			http.NotFound(w, r)
+			return
+		}
+		clean := filepath.Clean(filepath.FromSlash(rel))
+		if clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) {
+			http.NotFound(w, r)
+			return
+		}
+		allowed := false
+		for _, prefix := range []string{"cache" + string(filepath.Separator) + "backgrounds", "backgrounds"} {
+			if clean == prefix || strings.HasPrefix(clean, prefix+string(filepath.Separator)) {
+				allowed = true
+				break
+			}
+		}
+		if !allowed {
+			http.NotFound(w, r)
+			return
+		}
+		abs := filepath.Join(root, clean)
+		if !strings.HasPrefix(abs, root+string(filepath.Separator)) {
+			http.NotFound(w, r)
+			return
+		}
+		stats, err := os.Stat(abs)
+		if err != nil || !stats.Mode().IsRegular() {
+			http.NotFound(w, r)
+			return
+		}
+		file, err := os.Open(abs)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer file.Close()
+		// Extensión desconocida para el sistema (mp4/webm/mkv: el registro de
+		// tipos de Windows no siempre la trae): el webview rechaza vídeos sin
+		// Content-Type y el fondo nunca llega a canplay. Se fija a mano.
+		if contentType := backgroundContentType(filepath.Ext(abs)); contentType != "" {
+			w.Header().Set("Content-Type", contentType)
+		}
+		http.ServeContent(w, r, stats.Name(), stats.ModTime(), file)
+		return
+	}
+	h.base.ServeHTTP(w, r)
+}
+
+func urlPathUnescape(value string) (string, error) {
+	decoded, err := url.PathUnescape(value)
+	if err != nil {
+		return "", err
+	}
+	return decoded, nil
+}
+
+// backgroundContentType devuelve el Content-Type según la extensión del
+// fondo. Vacío = no se fuerza (el que decida el sistema vale).
+func backgroundContentType(ext string) string {
+	switch strings.ToLower(ext) {
+	case ".mp4":
+		return "video/mp4"
+	case ".webm":
+		return "video/webm"
+	case ".gif":
+		return "image/gif"
+	case ".mov":
+		return "video/quicktime"
+	case ".png":
+		return "image/png"
+	case ".jpg", ".jpeg":
+		return "image/jpeg"
+	case ".webp":
+		return "image/webp"
+	case ".bmp":
+		return "image/bmp"
+	default:
+		return ""
+	}
+}
+
 func main() {
-	// Limpieza best-effort de carpetas WebView2 huérfanas de updates
-	// viejas (no bloquea el arranque si falla).
-	cleanupLegacyWebviewData()
-	// Ruta estable para los datos del WebView2 (<workDir>/WebView2):
-	// por defecto Wails usa %APPDATA%/[nombre del exe] y, como cada
-	// release versiona el exe, cada update dejaba una carpeta nueva.
-	webviewDataDir := stableWebviewDataDir(defaultConfigDir())
+	// En Android la integración de Wails sirve los assets embebidos directamente
+	// desde el puente Java (WailsPathHandler). El wrapper de fondos y las
+	// opciones de escritorio (instancia única, WebView2, bandeja) no aplican y
+	// pueden hacer que el WebView recargue en bucle. Por eso se monta un arranque
+	// distinto y mínimo para la APK.
+	isAndroid := runtime.GOOS == "android"
+	if !isAndroid {
+		cleanupLegacyWebviewData()
+	}
+	// Ruta estable para los datos del WebView2 (<workDir>/WebView2). Solo Windows.
+	var webviewDataDir string
+	if !isAndroid {
+		webviewDataDir = stableWebviewDataDir(defaultConfigDir())
+	}
 	// La fábrica se asigna tras crear la app; el aviso de segunda instancia
 	// la usa para recrear la ventana si fue destruida (cierre sin bandeja).
 	var wailsApp *application.App
 	var openMainWindow func()
-	wailsApp = application.New(application.Options{
+
+	assetsHandler := http.Handler(application.AssetFileServerFS(assets))
+	var bgFileServer *backgroundFileHandler
+	if !isAndroid {
+		// En escritorio además servimos los fondos importados sin base64.
+		bgFileServer = &backgroundFileHandler{base: assetsHandler}
+		assetsHandler = bgFileServer
+	}
+
+	opts := application.Options{
 		Name:        "StepLauncher",
 		Description: "Launcher de Minecraft de StepNick",
 		Flags: map[string]any{
 			"version": engineconfig.AppVersion,
 		},
 		Assets: application.AssetOptions{
-			Handler: application.AssetFileServerFS(assets),
+			Handler: assetsHandler,
 		},
-		// Segunda ejecución: avisa a la primera (la muestra) y se cierra,
-		// sin abrir otro proceso con su ventana y su bandeja.
-		SingleInstance: &application.SingleInstanceOptions{
+	}
+	if !isAndroid {
+		opts.SingleInstance = &application.SingleInstanceOptions{
 			UniqueID: singleInstanceID,
 			ExitCode: 0,
 			OnSecondInstanceLaunch: func(application.SecondInstanceData) {
-				// Corre en una goroutine secundaria: no bloquea ni toca
-				// E/S, solo muestra la ventana (rápido y sin locks).
 				bringMainWindowToFront(wailsApp, openMainWindow)
 			},
-		},
-		// La música de fondo se reproduce con Howler en el frontend; WebView2
-		// bloquea por defecto el audio que arranca sin gesto del usuario
-		// (reintentos automáticos, cambio de pista), así que se desactiva esa
-		// política.
-		Windows: application.WindowsOptions{
+		}
+		opts.Windows = application.WindowsOptions{
 			DisableQuitOnLastWindowClosed: true,
 			WebviewUserDataPath:           webviewDataDir,
 			AdditionalBrowserArgs:         []string{"--autoplay-policy=no-user-gesture-required"},
-		},
-		Linux: application.LinuxOptions{
-			DisableQuitOnLastWindowClosed: true,
-		},
-	})
+		}
+		opts.Linux = application.LinuxOptions{DisableQuitOnLastWindowClosed: true}
+	}
+	wailsApp = application.New(opts)
 
 	// Inicializar Engine y Handler compartidos (misma lógica que App.NewApp).
 	eng, handler := createEngineAndHandler()
+	if bgFileServer != nil && eng != nil && eng.ConfigManager() != nil {
+		bgFileServer.root.Store(eng.ConfigManager().RootDir())
+	}
 
 	// Inyectar icono del tray al SystemService (evita go:embed con .. en el servicio).
 	services.SetAppIcon(trayIcon)
@@ -98,36 +206,39 @@ func main() {
 	// Servicio de notificaciones del sistema (Windows/macOS/Linux): lo crea Wails
 	// y lo registra para que arranque con la app; el SystemService lo usa para
 	// los avisos de instalación y de arranque de Minecraft.
-	notifyService := notifications.New()
-	wailsApp.RegisterService(application.NewService(notifyService))
-	services.SetNotificationService(notifyService)
-
-	// Registro de servicios por dominio (nueva API).
-	registerDomainServices(wailsApp, eng, handler)
-
-	// Inicializa el updater Wails3 con provider GitHub en modo headless.
-	// La UI personalizada (Update.vue) escucha los eventos wails:updater:*
-	// y muestra el prompt "¿Quieres actualizar? Actualizar Ahora / Más tarde".
-	// Sin ventana builtin: el frontend controla todo el flujo.
-	if err := initWailsUpdater(wailsApp); err != nil {
-		log.Printf("[updater] no se pudo inicializar: %v", err)
+	if !isAndroid {
+		notifyService := notifications.New()
+		wailsApp.RegisterService(application.NewService(notifyService))
+		services.SetNotificationService(notifyService)
 	}
+
+	// Registro de servicios por dominio (nueva API). El callback de raíz
+	// permite que los fondos importados sigan sirviéndose desde el WorkDir
+	// nuevo cuando el usuario mueve la carpeta sin cerrar la app.
+	registerDomainServices(wailsApp, eng, handler, func(root string) {
+		if bgFileServer != nil && root != "" {
+			bgFileServer.root.Store(root)
+		}
+	})
 
 	// Fábrica de la ventana principal: crea la inicial y permite
 	// recrearla desde el tray si fue destruida (cierre sin bandeja).
 	// También la usa el aviso de segunda instancia.
+	windowOpts := application.WebviewWindowOptions{
+		Name:             "main",
+		Title:            "StepLauncher",
+		BackgroundColour: application.NewRGB(0, 0, 0),
+		BackgroundType:   application.BackgroundTypeSolid,
+		URL:              "/",
+	}
+	if !isAndroid {
+		windowOpts.Width = 1024
+		windowOpts.Height = 600
+		windowOpts.MinWidth = 950
+		windowOpts.MinHeight = 600
+	}
 	openMainWindow = func() {
-		wailsApp.Window.NewWithOptions(application.WebviewWindowOptions{
-			Name:             "main",
-			Title:            "StepLauncher",
-			Width:            1024,
-			Height:           600,
-			MinWidth:         950,
-			MinHeight:        600,
-			BackgroundColour: application.NewRGB(0, 0, 0),
-			BackgroundType:   application.BackgroundTypeSolid,
-			URL:              "/",
-		})
+		wailsApp.Window.NewWithOptions(windowOpts)
 	}
 	openMainWindow()
 	services.SetMainWindowFactory(openMainWindow)
@@ -242,7 +353,7 @@ func createEngineAndHandler() (*engine.Engine, *app.App) {
 }
 
 // registerDomainServices crea y registra los servicios por dominio.
-func registerDomainServices(wailsApp *application.App, eng *engine.Engine, handler *app.App) {
+func registerDomainServices(wailsApp *application.App, eng *engine.Engine, handler *app.App, onRootChange func(string)) {
 	systemService := services.NewSystemService(wailsApp, handler, eng)
 	configService := services.NewConfigService(handler, eng)
 	instanceService := services.NewInstanceService(handler, eng)
@@ -252,6 +363,8 @@ func registerDomainServices(wailsApp *application.App, eng *engine.Engine, handl
 	modLoaderService := services.NewModLoaderService(eng)
 	modsService := services.NewModsService(eng)
 	appearanceService := services.NewAppearanceService(handler, eng)
+	javaService := services.NewJavaService(eng)
+	stepRuntimeService := services.NewStepRuntimeService(eng)
 
 	wailsApp.RegisterService(application.NewService(systemService))
 	wailsApp.RegisterService(application.NewService(configService))
@@ -262,23 +375,16 @@ func registerDomainServices(wailsApp *application.App, eng *engine.Engine, handl
 	wailsApp.RegisterService(application.NewService(modLoaderService))
 	wailsApp.RegisterService(application.NewService(modsService))
 	wailsApp.RegisterService(application.NewService(appearanceService))
-}
+	wailsApp.RegisterService(application.NewService(javaService))
+	wailsApp.RegisterService(application.NewService(stepRuntimeService))
 
-// initWailsUpdater configura app.Updater con el provider oficial de
-// GitHub Releases en headless, directo contra el repositorio.
-// La UI personalizada (Update.vue) escucha los eventos wails:updater:*
-// y muestra el prompt "¿Quieres actualizar? Actualizar Ahora / Más tarde".
-// Sin ventana builtin: el frontend controla todo el flujo.
-// La instalación en sí la aplica el flujo legacy (Engine/Update.go):
-// en Windows descarga el *-installer.exe y cierra el game.
-func initWailsUpdater(app *application.App) error {
-	provider, err := updaterworker.NewGithubProvider(updateRepo)
-	if err != nil {
-		return err
-	}
-	return app.Updater.Init(updater.Config{
-		CurrentVersion: engineconfig.AppVersion,
-		Providers:      []updater.Provider{provider},
-		Window:         updater.WindowNone,
-	})
+	// Los bindings siguen apuntando a estas mismas instancias: al migrar la
+	// carpeta solo se sustituyen sus punteros interiores a motor/handler.
+	services.RegisterRuntimeSetters(
+		systemService, configService, instanceService, gameService, downloadService,
+		accountService, modLoaderService, modsService, appearanceService, javaService,
+		stepRuntimeService,
+	)
+	services.SetRuntimeCurrent(eng, handler)
+	services.SetRuntimeRootCallback(onRootChange)
 }

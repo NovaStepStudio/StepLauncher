@@ -67,6 +67,14 @@ jobs:
             build_task: "darwin:build"
             package_task: "darwin:package"
 
+          # Android arm64 — APK de release (JDK 21 + SDK 35/36 + NDK 26.3, ver pasos Android)
+          - platform: ubuntu-24.04
+            name: android-arm64
+            os: android
+            arch: arm64
+            build_task: "android:build"
+            package_task: "android:package"
+
     runs-on: ${{ matrix.platform }}
     name: Build dev (${{ matrix.name }})
     steps:
@@ -97,9 +105,10 @@ jobs:
           version: 3.x
           repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # ── Dependencias por plataforma (ANTES de instalar Wails, porque wails3 necesita GTK en Linux) ──
-      - name: Instalar dependencias Linux
-        if: matrix.os == 'linux'
+      # ── Dependencias por plataforma (ANTES de instalar Wails, porque wails3 necesita GTK en Linux;
+      #    el leg de Android también las necesita para compilar el CLI, no para la APK) ──
+      - name: Instalar dependencias Linux/Android (GTK para el CLI de Wails)
+        if: matrix.os == 'linux' || matrix.os == 'android'
         shell: bash
         run: |
           set -e
@@ -135,6 +144,113 @@ jobs:
           try { makensis -VERSION } catch {
             Write-Host "makensis aún no en PATH este step, pero estará disponible en el siguiente via GITHUB_PATH"
           }
+
+      # ── Android (solo APK): JDK 21 + SDK 35/36 + NDK 26.3.11579264, igual que `wails3 doctor` en local ──
+      # 35 = targetSdk y el set instalado a mano en local, pero el compileSdk real de
+      # build/android/app/build.gradle es 36: sin platforms;android-36 un clon limpio falla.
+      # Se instalan ambos pares (35 y 36) + el NDK pineado, con licencias aceptadas por la action.
+      - name: Setup JDK 21 (Android)
+        if: matrix.os == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK (API 35/36 + NDK 26.3.11579264)
+        if: matrix.os == 'android'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: >-
+            platform-tools
+            platforms;android-35
+            platforms;android-36
+            build-tools;35.0.0
+            build-tools;36.0.0
+            ndk;26.3.11579264
+
+      - name: Fijar variables Android y verificar toolchain
+        if: matrix.os == 'android'
+        shell: bash
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+          NDK_ROOT="$SDK_ROOT/ndk/26.3.11579264"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          for d in "$SDK_ROOT"/cmdline-tools/*/bin; do
+            [ -d "$d" ] && echo "$d" >> "$GITHUB_PATH" || true
+          done
+          echo "→ ANDROID_HOME=$SDK_ROOT (NDK: $NDK_ROOT)"
+          java -version 2>&1 | head -n 1
+          SDKMANAGER="$(command -v sdkmanager || ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "$SDKMANAGER" ]; then "$SDKMANAGER" --version | head -n 1; else echo "⚠ sdkmanager no localizado en $SDK_ROOT/cmdline-tools"; fi
+          "$SDK_ROOT/platform-tools/adb" --version | head -n 1
+          test -x "$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android21-clang" \
+            && echo "✓ NDK 26.3.11579264" || { echo "❌ Falta el NDK pineado en $NDK_ROOT"; exit 1; }
+          test -d "$SDK_ROOT/platforms/android-36" \
+            && echo "✓ platforms;android-36 (compileSdk)" || { echo "❌ Falta platforms;android-36"; exit 1; }
+          test -d "$SDK_ROOT/platforms/android-35" \
+            && echo "✓ platforms;android-35 (targetSdk)" || { echo "❌ Falta platforms;android-35"; exit 1; }
+          test -d "$SDK_ROOT/build-tools/36.0.0" \
+            && echo "✓ build-tools;36.0.0" || { echo "❌ Falta build-tools;36.0.0"; exit 1; }
+          test -d "$SDK_ROOT/build-tools/35.0.0" \
+            && echo "✓ build-tools;35.0.0" || { echo "❌ Falta build-tools;35.0.0"; exit 1; }
+
+      # El proyecto Android vive commiteado en el repo (build/android/ + AndroidPatches/,
+      # ver launcher/.gitignore y AndroidPatches/LEEME.md). Si falta su Taskfile, cualquier
+      # `task` falla en un clon limpio: se avisa claro en vez del error críptico de go-task.
+      - name: Proyecto Android + parches StepLauncher
+        if: matrix.os == 'android'
+        working-directory: launcher
+        shell: bash
+        run: |
+          set -e
+          if [ ! -f build/android/Taskfile.yml ]; then
+            echo "❌ Falta launcher/build/android/Taskfile.yml en el repo."
+            echo "   Commitea el proyecto Android generado por Wails (build/android/, sin cachés)"
+            echo "   junto con AndroidPatches/ y vuelve a lanzar el workflow."
+            exit 1
+          fi
+          if [ -d AndroidPatches/app/src/main ]; then
+            cp -r AndroidPatches/app/src/main/. build/android/app/src/main/
+            echo "✓ Parches de StepLauncher reaplicados (AndroidPatches → build/android)"
+            grep -q "setupGameSurface" build/android/app/src/main/java/com/wails/app/MainActivity.java \
+              && echo "✓ MainActivity: superficie de juego presente"
+            grep -q 'allowNativeHeapPointerTagging="false"' build/android/app/src/main/AndroidManifest.xml \
+              && echo "✓ Manifiesto: heap tagging desactivado + identidad StepLauncher"
+          else
+            echo "::warning::launcher/AndroidPatches/ no está en el repo: el APK saldrá con la plantilla de Wails (sin superficie de juego, en vertical y con icono «W»). Commitea AndroidPatches/ y build/android/."
+          fi
+
+      # Firma opcional: con los 4 secrets presentes el APK se firma con tu keystore;
+      # sin ellos se usa la clave debug (build.gradle ya lo prevé y Gradle la genera sola),
+      # para que el workflow funcione a la primera sin configurar nada.
+      - name: Keystore de release (opcional, secrets)
+        if: matrix.os == 'android'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "ℹ️ Sin secrets de firma Android (ANDROID_KEYSTORE_*): el APK se firmará con la clave debug."
+            exit 0
+          fi
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          test -s "$KEYSTORE"
+          echo "::add-mask::$ANDROID_KEYSTORE_PASSWORD"
+          echo "::add-mask::$ANDROID_KEY_PASSWORD"
+          echo "ANDROID_KEYSTORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+          echo "✓ Keystore de release cargado desde secrets"
 
       # La versión del CLI se fija desde go.mod: evita derivas de @latest
       # que rompen el build cuando Wails publica una beta nueva.
@@ -241,6 +357,13 @@ jobs:
             echo "✓ arch: $f"
           done
 
+          # APK Android (android:package deja bin/steplauncher.apk)
+          for f in bin/*.apk; do
+            [ -f "$f" ] || continue
+            cp "$f" "dist-release/steplauncher-${VERSION}-${NAME}.apk"
+            echo "✓ apk: $f"
+          done
+
           if [ -d "bin/steplauncher.app" ]; then
             (cd bin && tar -czf "../dist-release/steplauncher-${VERSION}-${NAME}.app.tar.gz" steplauncher.app)
             echo "✓ .app tar.gz"
@@ -272,7 +395,7 @@ jobs:
           retention-days: 7
 
   # ───────────────────────────────────────────────────────────────
-  # Draft único: junta las 6 plataformas, genera checksums +
+  # Draft único: junta las 7 plataformas (desktop + Android), genera checksums +
   # latest.yml/latest.json y crea UN solo draft dev con gh CLI.
   # ───────────────────────────────────────────────────────────────
   draft:
@@ -328,7 +451,9 @@ jobs:
 
           def plat_key(fname):
               l = fname.lower()
-              if "windows" in l or l.endswith(".exe"):
+              if "android" in l or l.endswith(".apk"):
+                  plat = "android"
+              elif "windows" in l or l.endswith(".exe"):
                   plat = "windows"
               elif "linux" in l or l.endswith((".deb", ".rpm", ".appimage", ".pkg.tar.zst")):
                   plat = "linux"
@@ -353,6 +478,8 @@ jobs:
                   key += "-appimage"
               elif l.endswith(".pkg.tar.zst"):
                   key += "-aur"
+              elif l.endswith(".apk"):
+                  key += "-apk"
               elif l.endswith(".app.tar.gz"):
                   key += "-app"
               elif l.endswith(".dmg"):
@@ -418,13 +545,13 @@ jobs:
           {
             echo "# 🧪 StepLauncher $TAG (DEV #${{ github.run_number }})"
             echo ""
-            echo "![versión](https://img.shields.io/badge/versión-${TAG}-orange) ![canal](https://img.shields.io/badge/canal-dev-yellow) ![plataformas](https://img.shields.io/badge/plataformas-Windows_%7C_Linux_%7C_macOS-lightgrey)"
+            echo "![versión](https://img.shields.io/badge/versión-${TAG}-orange) ![canal](https://img.shields.io/badge/canal-dev-yellow) ![plataformas](https://img.shields.io/badge/plataformas-Windows_%7C_Linux_%7C_macOS_%7C_Android-lightgrey)"
             echo ""
             echo "> ⚠️ **Build de desarrollo:** compilación automática desde \`${{ github.ref_name }}\`. No es una versión estable: úsala solo para probar novedades y reportar errores."
             echo ""
             echo "## 📦 Descargas"
             echo ""
-            echo "Incluye binarios para **Windows** (x64 + ARM64), **Linux** (x64 + ARM64) y **macOS** (Apple Silicon + Intel)."
+            echo "Incluye binarios para **Windows** (x64 + ARM64), **Linux** (x64 + ARM64), **macOS** (Apple Silicon + Intel) y **Android** (arm64)."
             echo ""
             cat assets-table.md
             echo ""
@@ -436,6 +563,8 @@ jobs:
             echo "**Linux:** \`*.deb\` (Debian/Ubuntu), \`*.rpm\` (Fedora/RHEL), \`*.pkg.tar.zst\` (Arch) o \`*.AppImage\` portable (\`chmod +x\` antes de abrir). Requiere GTK 4.14+ y WebKitGTK 6.0."
             echo ""
             echo "**macOS:** abre el \`*.dmg\` o descomprime el \`*.app.tar.gz\` y arrastra a Aplicaciones. Si macOS bloquea la app, clic derecho → Abrir. Requiere macOS 12+."
+            echo ""
+            echo "**Android:** copia el \`*.apk\` al teléfono e instálalo permitiendo orígenes desconocidos (arm64-v8a)."
             echo ""
             echo "</details>"
             echo ""

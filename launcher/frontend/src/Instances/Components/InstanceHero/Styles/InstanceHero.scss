@@ -29,7 +29,7 @@
 .instance-hero-veil {
   position: absolute;
   inset: 0;
-  background: rgba(4, 6, 9, 0.5);
+  background: color-mix(in srgb, var(--color-background) 70%, transparent);
 }
 
 // Marcas y editor, arriba a la derecha. El contenedor va por encima del
@@ -48,11 +48,11 @@
   display: grid;
   place-items: center;
   border-radius: var(--ui-radius-pill);
-  background: rgba(10, 11, 13, 0.75);
+  background: color-mix(in srgb, var(--color-background) 80%, transparent);
   transition: background var(--ui-duration-fast) var(--ui-ease);
 
   &:hover {
-    background: rgba(10, 11, 13, 0.95);
+    background: color-mix(in srgb, var(--color-background) 95%, transparent);
   }
 
   &.is-on {
@@ -81,7 +81,6 @@
   width: 4rem;
   height: 4rem;
   border-radius: var(--ui-radius-lg);
-  background: var(--color-primary-soft);
   color: var(--color-text);
   overflow: hidden;
 }
@@ -129,8 +128,8 @@
 .instance-hero-chip {
   padding: 0.15rem 0.55rem;
   border-radius: var(--ui-radius-pill);
-  background: rgba(4, 6, 9, 0.55);
-  color: #fff;
+  background: color-mix(in srgb, var(--color-background) 70%, transparent);
+  color: var(--color-text);
   font-size: 0.66rem;
   font-weight: 800;
 }
@@ -188,7 +187,7 @@
 // Icono y fondo: miniatura + texto + botón.
 .instance-hero-assets {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: 0.6rem;
 }
 

@@ -72,5 +72,22 @@
 
 .instance-dl-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+// Etiqueta informativa del modloader y del tipo de versión.
+.instance-versions .instance-chip.is-kind {
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 700px) {
+  .instance-versions-picker {
+    max-width: 100%;
+  }
+
+  .instance-versions .ui-select {
+    min-width: 0;
+  }
 }

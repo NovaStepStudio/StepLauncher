@@ -3,6 +3,7 @@ package game
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -27,8 +28,12 @@ type LogFile struct {
 }
 
 // LogDir es la carpeta donde se guardan los registros de las partidas
-// globales (el launcher). Las instancias tienen la suya propia.
+// globales (el launcher). Las instancias tienen la suya propia. En Android es
+// la base de logs (<WorkDir>/logs) porque cada versión tiene su subcarpeta.
 func (m *LaunchManager) LogDir() string {
+	if runtime.GOOS == "android" {
+		return m.config.LogDir
+	}
 	return filepath.Join(m.config.LogDir, "game")
 }
 
@@ -42,6 +47,49 @@ func (m *LaunchManager) ListLogFiles() []LogFile {
 // launcher o la de una instancia).
 func ListLogFilesIn(dir, instance string) []LogFile {
 	return listLogFilesIn(dir, instance)
+}
+
+// ListVersionLogFilesIn lista los registros de una carpeta base que en Android
+// se agrupan por versión en subcarpetas (<base>/<version>/). "name" es el
+// nombre del fichero mostrado (con la versión delante para que el panel lo
+// identifique) y "version" la versión de Minecraft deducida de la subcarpeta.
+// En escritorio la carpeta no tiene subcarpetas de versión y devuelve nil.
+func ListVersionLogFilesIn(base, instance string) []LogFile {
+	entries, err := os.ReadDir(base)
+	if err != nil {
+		return nil
+	}
+	var out []LogFile
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		version := e.Name()
+		dir := filepath.Join(base, version)
+		for _, f := range listLogFilesIn(dir, instance) {
+			f.Name = version + "/" + f.Name
+			f.Version = version
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// ReadVersionLogFileIn lee la cola de un registro devuelto por
+// ListVersionLogFilesIn: acepta "version/nombre.log" o solo "nombre.log".
+func ReadVersionLogFileIn(base, name string) string {
+	clean := filepath.Base(strings.TrimSpace(name))
+	if clean == "" || clean == "." || clean == string(filepath.Separator) {
+		return ""
+	}
+	dir := base
+	if parts := strings.Split(strings.TrimSpace(name), "/"); len(parts) >= 2 {
+		version := parts[len(parts)-2]
+		if version != "" && version != "." && version != ".." {
+			dir = filepath.Join(base, version)
+		}
+	}
+	return readLogFileIn(dir, clean)
 }
 
 // ReadLogFileIn lee la cola de un registro de una carpeta concreta.
@@ -77,9 +125,14 @@ func listLogFilesIn(dir, instance string) []LogFile {
 	return out
 }
 
-// versionFromLogName saca la versión del nombre del registro:
-// "StepLauncher-1.8.9-2026-10-19.log" -> "1.8.9".
+// versionFromLogName saca la versión del nombre de un registro del panel:
+// "1.8.9/StepLauncher-1.8.9-2026-10-19.log" -> "1.8.9" (Android) o
+// "StepLauncher-1.8.9-2026-10-19.log" -> "1.8.9" (escritorio).
 func versionFromLogName(name string) string {
+	name = strings.TrimSpace(name)
+	if idx := strings.LastIndex(name, "/"); idx >= 0 {
+		return name[:idx]
+	}
 	base := strings.TrimSuffix(name, filepath.Ext(name))
 	parts := strings.Split(base, "-")
 	// La fecha final son tres trozos (AAAA-MM-DD); la versión va justo antes.

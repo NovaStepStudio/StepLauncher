@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Name=StepLauncher
-Comment=Launcher de Minecraft de NovaStepStudio
+Comment=El mejor launcher de Minecraft: Java Edition No Premium
 # The Exec line includes %u to pass the URL to the application
 Exec=/usr/local/bin/steplauncher %u
 Terminal=false

@@ -26,6 +26,10 @@ type GameLogConfig struct {
 	Limit        int
 	KeepDays     int
 	MaxFiles     int
+	// AndroidLayout agrupa los registros por versión en
+	// <LogDir>/<version>/ y usa un nombre fijo sin fecha. Solo se activa en
+	// Android; en escritorio se conserva un archivo por día.
+	AndroidLayout bool
 }
 
 var mcLogPattern = regexp.MustCompile(`^\[(\d{2}:\d{2}:\d{2})\]\s+\[([^/]+)/(\w+)\](?:\s+\([^)]+\))?:\s+(.*)$`)
@@ -94,6 +98,10 @@ type GameLogManager struct {
 	keepDays    int
 	maxFiles    int
 	broadcastFn func(stream, line string)
+	// androidLayout agrupa por versión y path recuerda el archivo real
+	// abierto (con o sin fecha) para que GetLogPath no lo reconstruya mal.
+	androidLayout bool
+	path          string
 }
 
 func (g *GameLogManager) SetBroadcastFn(fn func(stream, line string)) {
@@ -118,13 +126,14 @@ func NewGameLogManager(cfg GameLogConfig) (*GameLogManager, error) {
 	maxFiles := cfg.MaxFiles
 
 	l := &GameLogManager{
-		logDir:       cfg.LogDir,
-		launcherName: cfg.LauncherName,
-		version:      cfg.Version,
-		limit:        limit,
-		keepDays:     keepDays,
-		maxFiles:     maxFiles,
-		buffer:       make(chan string, limit),
+		logDir:        cfg.LogDir,
+		launcherName:  cfg.LauncherName,
+		version:       cfg.Version,
+		limit:         limit,
+		keepDays:      keepDays,
+		maxFiles:      maxFiles,
+		buffer:        make(chan string, limit),
+		androidLayout: cfg.AndroidLayout,
 	}
 
 	l.cleanupOldLogs()
@@ -141,17 +150,24 @@ func (g *GameLogManager) cleanupOldLogs() {
 		return
 	}
 
-	entries, err := os.ReadDir(g.logDir)
-	if err != nil {
-		return
-	}
-
 	name := g.launcherName
 	if name == "" {
 		name = "StepLauncher"
 	}
 
+	// En Android el registro vive en <LogDir>/<versión>/ y el nombre no
+	// lleva fecha; en escritorio sigue habiendo un archivo por día.
+	dir := g.logDir
 	prefix := name + "-" + g.version + "-"
+	if g.androidLayout {
+		dir = filepath.Join(g.logDir, g.version)
+		prefix = name + "-" + g.version
+	}
+
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
 
 	type logFile struct {
 		path string
@@ -169,7 +185,7 @@ func (g *GameLogManager) cleanupOldLogs() {
 		if err != nil {
 			continue
 		}
-		l := logFile{path: filepath.Join(g.logDir, e.Name()), mod: info.ModTime()}
+		l := logFile{path: filepath.Join(dir, e.Name()), mod: info.ModTime()}
 
 		if g.keepDays > 0 && info.ModTime().Before(cutoff) {
 			os.Remove(l.path)
@@ -196,6 +212,7 @@ func (g *GameLogManager) rotate() error {
 
 	if g.file != nil {
 		g.file.Close()
+		g.file = nil
 	}
 
 	g.date = today
@@ -205,10 +222,19 @@ func (g *GameLogManager) rotate() error {
 		name = "StepLauncher"
 	}
 
-	filename := fmt.Sprintf("%s-%s-%s.log", name, g.version, today)
-	path := filepath.Join(g.logDir, filename)
+	// En Android el registro se agrupa por versión y el nombre es fijo (sin
+	// fecha); en escritorio se mantiene un archivo por día.
+	dir := g.logDir
+	var filename string
+	if g.androidLayout {
+		dir = filepath.Join(g.logDir, g.version)
+		filename = fmt.Sprintf("%s-%s.log", name, g.version)
+	} else {
+		filename = fmt.Sprintf("%s-%s-%s.log", name, g.version, today)
+	}
+	path := filepath.Join(dir, filename)
 
-	if err := os.MkdirAll(g.logDir, 0755); err != nil {
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
 
@@ -221,6 +247,7 @@ func (g *GameLogManager) rotate() error {
 	}
 
 	g.file = f
+	g.path = path
 	return nil
 }
 
@@ -479,6 +506,11 @@ func (g *GameLogManager) GetDroppedCount() int {
 }
 
 func (g *GameLogManager) GetLogPath() string {
+	// En Android el archivo real abierto se recuerda en path (nombre fijo sin
+	// fecha); en escritorio se reconstruye a partir de la fecha actual.
+	if g.androidLayout && g.path != "" {
+		return g.path
+	}
 	name := g.launcherName
 	if name == "" {
 		name = "StepLauncher"

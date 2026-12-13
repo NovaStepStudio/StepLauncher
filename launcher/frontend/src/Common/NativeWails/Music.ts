@@ -8,6 +8,7 @@ import * as AppearanceBindings from '@wailsjs/internal/App/Services/appearancese
 import { ReadLocalFile } from '@wailsjs/internal/App/Services/systemservice'
 import type { MusicSlot } from '@wailsjs/internal/Media/Assets/models'
 import { tryNative } from './Calls'
+import { onNativeFilePickerError } from './Dialogs'
 
 // Tipos del backend que el dominio reexporta sin importar @wailsjs fuera.
 export type { MusicSlot as BackgroundTrack } from '@wailsjs/internal/Media/Assets/models'
@@ -32,14 +33,24 @@ export function listBackgroundTracks(): Promise<MusicSlot[]> {
 
 // Elige un audio con el diálogo nativo (ruta absoluta del sistema).
 export function pickMusicTrackFile(): Promise<MusicPick> {
+  let pickerError = ''
+  const stop = onNativeFilePickerError((message) => {
+    pickerError = message
+  })
   return tryNative(
     async () => {
       try {
         const picked = await AppearanceBindings.PickMusicFile()
         const clean = (picked ?? '').trim()
+        if (pickerError !== '') {
+          return { path: null, error: pickerError, cancelled: false }
+        }
         return { path: clean !== '' ? clean : null, error: null, cancelled: clean === '' }
       } catch (failure) {
         const message = failure instanceof Error && failure.message !== '' ? failure.message : 'No se pudo elegir la música.'
+        if (pickerError !== '') {
+          return { path: null, error: pickerError, cancelled: false }
+        }
         if (isPickCancelled(message)) {
           return { path: null, error: null, cancelled: true }
         }
@@ -47,7 +58,7 @@ export function pickMusicTrackFile(): Promise<MusicPick> {
       }
     },
     { path: null, error: null, cancelled: true },
-  )
+  ).finally(stop)
 }
 
 // Registra un audio como pista de fondo (devuelve su nombre o el motivo).

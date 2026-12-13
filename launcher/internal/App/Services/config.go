@@ -4,7 +4,11 @@ import (
 	"StepLauncher/internal/App"
 	engine "StepLauncher/internal/App/Engine"
 	"StepLauncher/internal/Config"
+	platform "StepLauncher/internal/System/Platform"
+	"StepLauncher/internal/System/Utils"
 	"errors"
+	"os"
+	"path/filepath"
 )
 
 // ConfigService gestiona configuracion general, cache y hardware.
@@ -51,18 +55,16 @@ func (s *ConfigService) DetectJavaInstallations() []string {
 	return s.handler.DetectJavaInstallations()
 }
 
+// DetectGPUs devuelve las GPU del equipo para el selector de Gráficos.
+func (s *ConfigService) DetectGPUs() []platform.GPUInfo {
+	return platform.DetectGPUs()
+}
+
 func (s *ConfigService) GetCacheInfo() engine.CacheInfo {
 	if s.handler == nil {
 		return engine.CacheInfo{}
 	}
 	return s.handler.GetCacheInfo()
-}
-
-func (s *ConfigService) GetCheckForUpdatesOnStart() bool {
-	if s.handler == nil {
-		return false
-	}
-	return s.handler.GetCheckForUpdatesOnStart()
 }
 
 func (s *ConfigService) GetConfig() config.Config {
@@ -257,12 +259,6 @@ func (s *ConfigService) SetAuthVerify(verify bool) {
 	s.handler.SetAuthVerify(verify)
 }
 
-func (s *ConfigService) SetCheckForUpdatesOnStart(v bool) {
-	if s.handler != nil {
-		s.handler.SetCheckForUpdatesOnStart(v)
-	}
-}
-
 func (s *ConfigService) SetConcurrentDownloads(n int) {
 	s.handler.SetConcurrentDownloads(n)
 }
@@ -361,4 +357,19 @@ func (s *ConfigService) TotalRAMGB() int {
 
 func (s *ConfigService) UpdateMinecraftConfig(mc config.MinecraftConfig) {
 	s.handler.UpdateMinecraftConfig(mc)
+	// El puente Java necesita saber ANTES de mostrar la Surface si la versión
+	// abre ventana con SDL3. El marcador es un archivo en la raíz privada:
+	// MainActivity lo lee cuando showGameSurfaceWithMargin entra en juego.
+	if platform.IsAndroid() {
+		root := utils.PrivateExecRoot()
+		if root != "" {
+			marker := filepath.Join(root, "StepLauncher", "stepruntime", "sdl.enabled")
+			if mc.AndroidSdlMode {
+				_ = os.MkdirAll(filepath.Dir(marker), 0755)
+				_ = os.WriteFile(marker, []byte("1\n"), 0644)
+			} else {
+				_ = os.Remove(marker)
+			}
+		}
+	}
 }

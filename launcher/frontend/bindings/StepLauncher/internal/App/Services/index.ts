@@ -7,8 +7,10 @@ import * as ConfigService from "./configservice.js";
 import * as DownloadService from "./downloadservice.js";
 import * as GameService from "./gameservice.js";
 import * as InstanceService from "./instanceservice.js";
+import * as JavaService from "./javaservice.js";
 import * as ModLoaderService from "./modloaderservice.js";
 import * as ModsService from "./modsservice.js";
+import * as StepRuntimeService from "./stepruntimeservice.js";
 import * as SystemService from "./systemservice.js";
 export {
     AccountService,
@@ -17,12 +19,15 @@ export {
     DownloadService,
     GameService,
     InstanceService,
+    JavaService,
     ModLoaderService,
     ModsService,
+    StepRuntimeService,
     SystemService
 };
 
 export type {
+    AccountCosmetics,
     AddInstanceVersionResult,
     CreateInstanceResult,
     DirectorySettings,
@@ -31,5 +36,6 @@ export type {
     InstanceDownloadStatusResult,
     LauncherVersionInfo,
     RecommendedRAMResult,
-    ScreenshotInfo
+    ScreenshotInfo,
+    StepRuntimeInfo
 } from "./models.js";

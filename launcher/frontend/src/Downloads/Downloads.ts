@@ -17,7 +17,9 @@
 // al desmontar. Jugar sigue en memoria sin backend.
 import { computed, ref } from 'vue'
 import { useEscape } from '@/Common/Composables/Escape'
+import { refreshMenuAvailability } from '@/Common/Composables/MenuAvailability'
 import { notify } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 // Directo a la tienda (no al barrel): el diálogo importa este dominio y el
 // barrel lo reexportaría de vuelta en círculo.
 import { openCrashFromEvent } from '@/Crash/Store'
@@ -73,7 +75,11 @@ import type {
 } from './Types'
 
 // Secciones en el orden del backend (claves de DownloadFilter/CurrentSection).
-const SECTION_KEYS = ['client', 'libraries', 'natives', 'assets', 'java']
+// En Android el juego usa StepRuntime: el runtime oficial de Mojang no se
+// descarga y, por tanto, la sección «Java» no se ofrece ni se pinta.
+const SECTION_KEYS = isAndroid
+  ? ['client', 'libraries', 'natives', 'assets']
+  : ['client', 'libraries', 'natives', 'assets', 'java']
 
 // Sondeo de la descarga real (cada segundo).
 const POLL_INTERVAL_MS = 1000
@@ -589,6 +595,8 @@ export function useDownloads(emitClose?: () => void) {
   // las enseña aunque estén jugables en disco.
   async function refreshInstalled(): Promise<void> {
     const installed = await listBackendDownloadedVersions()
+    // El botón Versión del menú depende de esta lista.
+    void refreshMenuAvailability()
     if (installed.length === 0) {
       return
     }
@@ -690,10 +698,16 @@ export function useDownloads(emitClose?: () => void) {
     navToken.value += 1
   }
 
-  // Abre la versión marcada (su descarga si tiene, si no su configurar).
+  // Abre la versión marcada. Solo se salta a la descarga si ESA versión tiene
+  // una descarga aún viva (en curso o en pausa); si ya terminó (o falló), se
+  // entra en su configuración para poder elegir otro modloader y reinstalar
+  // sin recargar la interfaz.
   function openVersion(id: string): void {
     selectedId.value = id
-    navigateTo(download.value?.version === id ? 'download' : 'setup', 'forward')
+    const active = download.value
+    const ongoing =
+      active !== null && active.version === id && !isTerminalState(active.state)
+    navigateTo(ongoing ? 'download' : 'setup', 'forward')
     if (mode.value === 'setup') {
       void refreshLoaderVersions()
       void refreshVersionDetail()
@@ -783,6 +797,20 @@ export function useDownloads(emitClose?: () => void) {
     navigateTo('browser', 'back')
   }
 
+  // Vuelve a la pantalla de configuración de la versión desde una descarga
+  // ya terminada: ahí se elige otro modloader (p. ej. pasar de Vanilla a
+  // Forge) y se ven los requisitos antes de reinstalar.
+  function goSetup(): void {
+    if (selected.value === null && download.value !== null) {
+      selectedId.value = download.value.version
+    }
+    navigateTo('setup', 'back')
+    void refreshLoaderVersions()
+    void refreshVersionDetail()
+    void refreshInspect()
+    void checkLoaderAvailability()
+  }
+
   // Añade una línea a la cola (máximo 60).
   function pushLog(target: MockDownload, message: string): void {
     target.log.push(message)
@@ -854,21 +882,25 @@ export function useDownloads(emitClose?: () => void) {
     target.speedMbps = progress.speedMbps
     target.state = toMockState(progress.state)
     target.currentSection = progress.currentSection
-    target.sectionsCompleted = [...(progress.sectionsCompleted ?? [])]
+    target.sectionsCompleted = (progress.sectionsCompleted ?? []).filter(
+      (section) => !(isAndroid && section.toLowerCase() === 'java'),
+    )
     target.filesDownloaded = progress.filesDownloaded
     target.filesTotal = progress.filesTotal
     target.filesExisting = progress.filesExisting
     target.currentFile = progress.currentFile
     target.queuedCount = progress.queuedCount
-    target.sections = (progress.sections ?? []).map(
-      (section): MockSectionProgress => ({
-        name: section.name,
-        doneFiles: section.doneFiles,
-        totalFiles: section.totalFiles,
-        mbDownloaded: section.mbDownloaded,
-        mbTotal: section.mbTotal,
-      }),
-    )
+    target.sections = (progress.sections ?? [])
+      .filter((section) => !(isAndroid && section.name.toLowerCase() === 'java'))
+      .map(
+        (section): MockSectionProgress => ({
+          name: section.name,
+          doneFiles: section.doneFiles,
+          totalFiles: section.totalFiles,
+          mbDownloaded: section.mbDownloaded,
+          mbTotal: section.mbTotal,
+        }),
+      )
     target.activeFiles = (progress.activeFiles ?? []).map((file): MockFileProgress => ({
       name: file.name,
       section: file.section,
@@ -884,6 +916,11 @@ export function useDownloads(emitClose?: () => void) {
     if (entry !== undefined) {
       entry.installed = true
     }
+    // Un modloader instala un id nuevo (1.21.1-forge-52.0.1) que no está en el
+    // manifiesto oficial: marcarlo no basta porque no existe en `versions`.
+    // Se relee la lista real del backend para que el selector lo enseñe en
+    // cuanto termina la descarga, sin esperar a reabrir el panel.
+    void refreshInstalled()
   }
 
   // Sondea el estado real (cada segundo) hasta el final del flujo
@@ -1432,6 +1469,7 @@ export function useDownloads(emitClose?: () => void) {
     openVersion,
     viewDownload,
     goBrowser,
+    goSetup,
     startDownload,
     pauseDownload,
     resumeDownload,

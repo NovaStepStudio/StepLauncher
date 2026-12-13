@@ -2,9 +2,11 @@ package engineconfig
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 // DirMode define los modos de directorio de trabajo del game.
@@ -26,10 +28,29 @@ type Bootstrap struct {
 	Configured bool    `json:"configured"`
 }
 
+// androidPackageID debe coincidir con applicationId de build/android/app/build.gradle.
+const androidPackageID = "dev.github.novastepstudio.steplauncher"
+
+// androidDataDir devuelve la carpeta de la app en el almacenamiento externo
+// (/sdcard/Android/data/<id>/files), NO la interna privada (getFilesDir).
+// Así el usuario y las herramientas de diagnóstico pueden ver y extraer los
+// archivos del launcher (logs incluidos) y FileProvider puede compartirlos.
+func androidDataDir() string {
+	if base := os.Getenv("EXTERNAL_STORAGE"); base != "" {
+		return filepath.Join(base, "Android", "data", androidPackageID, "files")
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" && home != "/" {
+		return filepath.Join(home, "Android", "data", androidPackageID, "files")
+	}
+	return filepath.Join(os.TempDir(), "StepLauncher")
+}
+
 // bootstrapDir devuelve la carpeta fija (fuera del WorkDir) donde se guarda la
 // preferencia de directorio, segun el SO.
 func bootstrapDir() string {
 	switch runtime.GOOS {
+	case "android":
+		return filepath.Join(androidDataDir(), ".config", "StepLauncher")
 	case "windows":
 		if appData := os.Getenv("APPDATA"); appData != "" {
 			return filepath.Join(appData, "StepLauncher")
@@ -82,6 +103,9 @@ func SaveBootstrap(b Bootstrap) error {
 
 // defaultStepLauncherDir es el WorkDir del modo Normal.
 func defaultStepLauncherDir() string {
+	if runtime.GOOS == "android" {
+		return filepath.Join(androidDataDir(), ".StepLauncher")
+	}
 	if runtime.GOOS == "windows" {
 		if appData := os.Getenv("APPDATA"); appData != "" {
 			return filepath.Join(appData, ".StepLauncher")
@@ -136,6 +160,17 @@ func PortableDir() string {
 
 // ResolveWorkDir calcula el WorkDir segun el modo del bootstrap.
 func (b Bootstrap) ResolveWorkDir() string {
+	// En Android los modos portable y .minecraft no son escribibles por una
+	// APK, pero SÍ se permite una carpeta personalizada (almacenamiento
+	// compartido o microSD) cuando el usuario la elige y es escribible.
+	if runtime.GOOS == "android" {
+		if b.Mode == ModeCustom && b.CustomPath != "" {
+			if EnsureWritableDir(b.CustomPath) == nil {
+				return b.CustomPath
+			}
+		}
+		return defaultStepLauncherDir()
+	}
 	switch b.Mode {
 	case ModeMinecraft:
 		return DefaultMinecraftDir()
@@ -147,4 +182,35 @@ func (b Bootstrap) ResolveWorkDir() string {
 		}
 	}
 	return defaultStepLauncherDir()
+}
+
+// EnsureWritableDir comprueba (y crea si hace falta) que una carpeta puede
+// alojar los datos del launcher. Escribe y borra un archivo de prueba: en
+// Android es la única forma fiable de saber si una ruta de la microSD es
+// realmente escribible para esta app.
+func EnsureWritableDir(path string) error {
+	trimmed := strings.TrimSpace(path)
+	if trimmed == "" {
+		return fmt.Errorf("la ruta no puede estar vacía")
+	}
+	dir := filepath.Clean(trimmed)
+	if info, err := os.Stat(dir); err == nil {
+		if !info.IsDir() {
+			return fmt.Errorf("la ruta no es una carpeta")
+		}
+	} else if os.IsNotExist(err) {
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			return fmt.Errorf("no se pudo crear la carpeta: %w", err)
+		}
+	} else {
+		return fmt.Errorf("no se puede acceder a la carpeta: %w", err)
+	}
+	probe := filepath.Join(dir, ".steplauncher-write-test")
+	file, err := os.Create(probe)
+	if err != nil {
+		return fmt.Errorf("la carpeta no es escribible: %w", err)
+	}
+	_ = file.Close()
+	_ = os.Remove(probe)
+	return nil
 }

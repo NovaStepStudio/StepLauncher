@@ -3,7 +3,7 @@ package launch
 import "strconv"
 
 const (
-	MinRAM   = 512
+	MinRAM   = 64
 	MaxRAM   = 32768
 	RAMFrac  = 0.55
 	OSResRAM = 512

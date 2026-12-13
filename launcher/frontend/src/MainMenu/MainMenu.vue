@@ -1,19 +1,25 @@
-<template>
+﻿<template>
   <div class="main-menu" :class="{ 'menu-entered': entered }">
-    <!-- Video de fondo (si el fondo es animado) -->
+    <!-- Fondo animado: GIF va con <img> (ruta de datos vía binding, sin
+         servidor de archivos ni rangos HTTP); el resto, <video> con data URI
+         leída por el binding al elegirlo (misma vía que capturas y música). -->
+    <img v-if="showBackgroundVideo && bgVideoIsGif" class="main-menu-video" :src="bgVideoSrc" alt="" />
     <video
-      v-if="showBackgroundVideo"
+      v-else-if="showBackgroundVideo"
+      :key="bgVideoSrc"
       class="main-menu-video"
-      :src="bgVideoUrl"
       autoplay
       muted
       loop
       playsinline
+      preload="auto"
       @canplay="markBackgroundVideoReady"
-      @error="markBackgroundVideoReady"
-      @timeupdate="onVideoProgress"
+      @error="onVideoError"
+      @loadedmetadata="onVideoLoadedMetadata"
       @ended="onVideoEnded"
-    />
+    >
+      <source :src="bgVideoSrc" :type="videoMimeType" />
+    </video>
 
     <!-- Velo de oscurecimiento: va después del video para taparlo también
          (si comparte capa con la imagen, el video lo tapaba y el fondo
@@ -41,7 +47,7 @@
     <MainDock data-menu-enter="up" :style="{ '--index': 2 }" @action="onDockAction" />
 
     <!-- Widget flotante de la descarga en curso (vive aunque el panel cierre) -->
-    <DownloadWidget @view="openDownloadsPanel" />
+    <DownloadWidget @view="onWidgetView" />
 
     <!-- Mini-modal de versión a jugar -->
     <VersionPicker
@@ -71,6 +77,13 @@
     <!-- Panel completo de instancias del juego -->
     <InstancesPanel v-if="instancesOpen" @close="closeInstances" />
 
+    <!-- Panel de mods (navegador de ejemplo) -->
+    <ModsPanel v-if="modsOpen" @close="closeMods" :initial-project-id="modsInitialProjectId" />
+
+  <!-- Panel de gestión de mods instalados -->
+  <ModManagerPanel v-if="modManagerOpen" @close="closeModManager" @browse-mods="openModsFromModManager" />
+
+
     <!-- Diálogo de cierres inesperados (lo abre el evento game_crashed) -->
     <CrashDialog v-if="crashVisible" />
   </div>
@@ -92,6 +105,8 @@ const ScreenshotsPanel = defineAsyncComponent(() => import('@/Screenshots/Screen
 const LogsPanel = defineAsyncComponent(() => import('@/Logs/LogsPanel.vue'))
 const AccountsPanel = defineAsyncComponent(() => import('@/Accounts/AccountsPanel.vue'))
 const InstancesPanel = defineAsyncComponent(() => import('@/Instances/InstancesPanel.vue'))
+const ModsPanel = defineAsyncComponent(() => import('@/Mods/ModsPanel.vue'))
+const ModManagerPanel = defineAsyncComponent(() => import('@/ModManager/ModManagerPanel.vue'))
 const SettingsModal = defineAsyncComponent(() => import('../Settings/SettingsModal.vue'))
 const DownloadsPanel = defineAsyncComponent(() => import('../Downloads/Downloads.vue'))
 const VersionPicker = defineAsyncComponent(
@@ -117,13 +132,16 @@ const {
   logsOpen,
   accountsOpen,
   instancesOpen,
+  modsOpen,
+  modsInitialProjectId,
+  modManagerOpen,
   newsOpen,
   onSelectSection,
   onDockAction,
   closeSettings,
   closeDownloads,
   closeNews,
-  openDownloadsPanel,
+  onWidgetView,
   closeVersionPicker,
   openDownloadsFromPicker,
   closeScreenshots,
@@ -132,12 +150,18 @@ const {
   openAccounts,
   closeAccounts,
   closeInstances,
-  bgVideoUrl,
+  closeMods,
+  closeModManager,
+  openModsFromModManager,
+  bgVideoSrc,
+  bgVideoIsGif,
+  videoMimeType,
   showBackgroundVideo,
   showBgLoader,
   markBackgroundVideoReady,
-  onVideoProgress,
   onVideoEnded,
+  onVideoError,
+  onVideoLoadedMetadata,
 } = useMainMenu()
 </script>
 <style src="./Styles/MainMenu.scss" scoped lang="scss"></style>

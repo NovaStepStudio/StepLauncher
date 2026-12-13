@@ -36,6 +36,17 @@ export interface ShotGalleryProps {
   searchPlaceholder?: string
   // Sala de la galería (vacío = la de por defecto, por accesibilidad).
   label?: string
+  // Imágenes resueltas por el anfitrión (id → URL de <img>). Los anfitriones
+  // con contenido de ejemplo (sin archivos en disco) las traen así; quien las
+  // informa evita la lectura del backend para esos ítems.
+  staticImages?: Record<string, string>
+  // Versión a tamaño completo de las imágenes estáticas (id → URL) para el
+  // visor. Si falta, el visor usa la misma miniatura.
+  staticFullImages?: Record<string, string>
+  // Muestra la fecha y el tamaño de cada captura (false = solo el nombre).
+  showMeta?: boolean
+  // Permite colocar la imagen como fondo del launcher (false = se oculta).
+  allowBackground?: boolean
 }
 
 // Crea el estado de la galería.
@@ -66,6 +77,10 @@ export function useShotGallery(props: ShotGalleryProps) {
       if (mine !== loadToken) {
         return
       }
+      // Con imagen estática no se pedida nada al backend.
+      if (props.staticImages?.[item.id] !== undefined) {
+        continue
+      }
       if (thumbUrls.value[item.id] !== undefined) {
         continue
       }
@@ -80,7 +95,12 @@ export function useShotGallery(props: ShotGalleryProps) {
   }
 
   // Miniatura resuelta de una captura (vacío = aún cargando, pinta esqueleto).
+  // La estática del anfitrión manda: es la imagen que él ya tiene resuelta.
   function thumbUrlFor(item: ScreenshotItem): string {
+    const staticImage = props.staticImages?.[item.id]
+    if (staticImage !== undefined) {
+      return staticImage
+    }
     return thumbUrls.value[item.id] ?? ''
   }
 
@@ -99,9 +119,10 @@ export function useShotGallery(props: ShotGalleryProps) {
   function preloadNeighbors(at: number): void {
     for (const next of [at - 1, at + 1]) {
       const item = sorted.value[next]
-      if (item !== undefined) {
-        void loadShotImage(item.path)
-      }
+      if (item === undefined) continue
+      // Las imágenes del anfitrión ya están resueltas: no hay backend que leer.
+      if (props.staticImages?.[item.id] !== undefined) continue
+      void loadShotImage(item.path)
     }
   }
 

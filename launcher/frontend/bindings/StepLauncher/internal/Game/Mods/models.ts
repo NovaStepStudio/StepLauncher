@@ -11,4 +11,16 @@ export interface InstalledFile {
     "title": string;
     "size": number;
     "enabled": boolean;
+
+    /**
+     * Metadatos de Modrinth guardados junto al archivo (si se descargó desde
+     * el launcher). Vacíos si vienen de otra fuente.
+     */
+    "projectId"?: string;
+    "slug"?: string;
+    "modrinthTitle"?: string;
+    "description"?: string;
+    "categories"?: string[] | null;
+    "modrinthLoader"?: string;
+    "modrinthVersion"?: string;
 }

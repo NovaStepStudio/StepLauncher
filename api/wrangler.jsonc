@@ -9,7 +9,8 @@
   "vars": {
     "API_ENV": "production",
     "ALLOWED_ORIGINS": "https://steplauncher.pages.dev,http://localhost:5173",
-    "SITE_URL": "https://steplauncher.pages.dev"
+    "SITE_URL": "https://steplauncher.pages.dev",
+    "YGGDRASIL_URL": "https://steplauncher-yggdrasil.stepnicka012.workers.dev"
   }
 
   // Cuando se necesite límite de peticiones distribuido, crear un KV y descomentar:

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"StepLauncher/internal/Game"
 	"StepLauncher/internal/System/Logger"
 )
 
@@ -51,5 +52,36 @@ func TestLauncherLogs(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, name)); err != nil {
 		t.Fatalf("el registro no esta en disco: %v", err)
+	}
+}
+
+// En Android el juego y el motor comparten carpeta de versión: cada pestaña
+// debe quedarse solo con sus archivos.
+func TestFiltersSeparateGameAndRuntimeLogs(t *testing.T) {
+	files := []game.LogFile{
+		{Name: "26.3/StepLauncher-26.3.log"},
+		{Name: "26.3/MiInstancia-26.3.log"},
+		{Name: "26.3/StepRuntime.running.log"},
+		{Name: "26.3/StepRuntime.jvm.log"},
+	}
+
+	gameFiles := filterGameLogs(append([]game.LogFile(nil), files...))
+	runtimeFiles := filterRuntimeLogs(append([]game.LogFile(nil), files...))
+
+	if len(gameFiles) != 2 {
+		t.Fatalf("se esperaban 2 registros de juego y hay %d: %+v", len(gameFiles), gameFiles)
+	}
+	for _, f := range gameFiles {
+		if strings.HasPrefix(filepath.Base(f.Name), "StepRuntime") {
+			t.Fatalf("el motor se coló en los registros de juego: %q", f.Name)
+		}
+	}
+	if len(runtimeFiles) != 2 {
+		t.Fatalf("se esperaban 2 registros del motor y hay %d: %+v", len(runtimeFiles), runtimeFiles)
+	}
+	for _, f := range runtimeFiles {
+		if !strings.HasPrefix(filepath.Base(f.Name), "StepRuntime") {
+			t.Fatalf("un registro de juego se coló en el motor: %q", f.Name)
+		}
 	}
 }

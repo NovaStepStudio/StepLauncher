@@ -80,6 +80,20 @@ declare module '@animated-color-icons/lucide-vue/LayoutGrid.vue' {
   export default component
 }
 
+declare module '@animated-color-icons/lucide-vue/Grid.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Rows.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
 declare module '@animated-color-icons/lucide-vue/Layers.vue' {
   import type { DefineComponent } from 'vue'
   import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
@@ -458,6 +472,20 @@ declare module '@animated-color-icons/lucide-vue/Trash2.vue' {
   export default component
 }
 
+declare module '@animated-color-icons/lucide-vue/MoreVertical.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Copy.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
 declare module '@animated-color-icons/lucide-vue/Pencil.vue' {
   import type { DefineComponent } from 'vue'
   import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
@@ -615,6 +643,43 @@ declare module '@animated-color-icons/lucide-vue/Sparkle.vue' {
 }
 
 declare module '@animated-color-icons/lucide-vue/UserCheck.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+// --- Iconos del navegador de mods ---
+
+declare module '@animated-color-icons/lucide-vue/ExternalLink.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Filter.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Rows3.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Users.vue' {
+  import type { DefineComponent } from 'vue'
+  import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
+  const component: DefineComponent<AnimatedIconProps>
+  export default component
+}
+
+declare module '@animated-color-icons/lucide-vue/Settings2.vue' {
   import type { DefineComponent } from 'vue'
   import type { AnimatedIconProps } from '@animated-color-icons/lucide-vue'
   const component: DefineComponent<AnimatedIconProps>

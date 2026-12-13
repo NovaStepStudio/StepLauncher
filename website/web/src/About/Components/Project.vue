@@ -1,185 +1,187 @@
 <script setup lang="ts">
-import { IconBox, IconPuzzle, IconMusic, IconPalette, IconKey, IconDownload } from '@tabler/icons-vue';
-import decoAventura from '../../../assets/decorations/adventure_characters.png';
+import type { Component } from 'vue';
+import { IconBox, IconDownload, IconKey, IconLabel, IconMusic, IconPalette, IconPuzzle } from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+
+interface Pieza {
+    icono: Component;
+    titulo: string;
+    texto: string;
+    ancha?: boolean;
+}
+
+const piezas: Pieza[] = [
+    {
+        icono: IconDownload,
+        titulo: 'Descarga y ejecución oficial',
+        texto: 'Minecraft Java y los modloaders se descargan desde fuentes oficiales y se ejecutan en tu PC. Sin intermediarios raros.',
+        ancha: true,
+    },
+    {
+        icono: IconBox,
+        titulo: 'Instancias y versiones',
+        texto: 'Cada perfil con su versión, su Java y su configuración. Cloná, verificá y organizá.',
+    },
+    {
+        icono: IconPuzzle,
+        titulo: 'Mods integrados',
+        texto: 'Modrinth dentro del launcher: mods, modpacks, shaders y texturas con todos los loaders.',
+    },
+    {
+        icono: IconMusic,
+        titulo: 'Música de fondo',
+        texto: 'Una pista ambiental en bucle con volumen propio mientras navegás el menú.',
+    },
+    {
+        icono: IconPalette,
+        titulo: 'Personalización total',
+        texto: 'Fondos, colores, fuentes y efectos con vista previa en vivo.',
+    },
+    {
+        icono: IconKey,
+        titulo: 'Cuentas con Yggdrasil público',
+        texto: 'Tu identidad en el juego — nombre, UUID, skin y capa — con un servicio de autenticación abierto a cualquier servidor que lo acepte.',
+        ancha: true,
+    },
+];
 </script>
 
 <template>
-    <div class="Project" v-reveal>
-        <div class="Head">
-            <div class="Tag">
-                <span>El proyecto</span>
-            </div>
-            <div class="Description">
+    <section class="Project">
+        <div class="Container">
+            <motion.div
+                class="Head"
+                :initial="{ opacity: 0, y: 24 }"
+                :while-in-view="{ opacity: 1, y: 0 }"
+                :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                :transition="{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }"
+            >
+                <span class="Tag">
+                    <IconLabel stroke="2" />
+                    El proyecto
+                </span>
                 <h2>Todo Minecraft en una sola app.</h2>
-                <p>Sin launchers pesados ni mil programas: descarga oficial, instancias, mods, cuentas con Yggdrasil y música conviven en StepLauncher.</p>
+                <p>Sin launchers pesados ni mil programas: descarga oficial, instancias, mods, cuentas con Yggdrasil y música de fondo conviven en StepLauncher.</p>
+            </motion.div>
+
+            <div class="Grid">
+                <motion.article
+                    v-for="(pieza, i) in piezas"
+                    :key="pieza.titulo"
+                    class="Card"
+                    :class="{ Ancha: pieza.ancha }"
+                    :initial="{ opacity: 0, y: 22 }"
+                    :while-in-view="{ opacity: 1, y: 0 }"
+                    :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                    :transition="{ duration: 0.5, delay: (i % 3) * 0.06, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <span class="CardIcon"><component :is="pieza.icono" stroke="2" /></span>
+                    <div class="CardTxt">
+                        <b>{{ pieza.titulo }}</b>
+                        <small>{{ pieza.texto }}</small>
+                    </div>
+                </motion.article>
             </div>
         </div>
-        <div class="Cards sl-stagger">
-            <div class="Card">
-                <span class="CardIcon"><IconBox stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Instancias y versiones</b>
-                    <small>Cada perfil con su versión, su Java y su configuración. Cloná, verificá y organizá.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconPuzzle stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Mods integrados</b>
-                    <small>Modrinth dentro del launcher: mods, modpacks, shaders y texturas con todos los loaders.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconMusic stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Música incluida</b>
-                    <small>Biblioteca local, playlists y cola de reproducción sin salir del launcher.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconPalette stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Personalización total</b>
-                    <small>Fondos, colores, fuentes y efectos con vista previa en vivo.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconDownload stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Descarga y ejecución oficial</b>
-                    <small>El juego y los modloaders (Forge, Fabric, Quilt, NeoForge) se descargan desde fuentes oficiales y se ejecutan en tu PC.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconKey stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Cuentas con Yggdrasil público</b>
-                    <small>Tu cuenta es tu identidad en el juego (nombre, UUID, skin y capa) y cualquier servidor puede aceptarla. También podés sumar externos.</small>
-                </div>
-            </div>
-        </div>
-        <div class="Scene">
-            <img class="DecoCard" :src="decoAventura" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
+@use '../../Home/Styles/Home' as *;
+
 .Project{
-    width: calc(100% - 10rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 4rem 5rem;
-    margin: auto;
-    gap: 1.5rem;
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
+    @include seccion;
+    background: #000;
+    .Container{
+        @include contenedor;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
     }
     .Head{
-        flex-direction:column;
-        gap: 1rem;
-        text-align:center;
-        .Tag{
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
+        @include cabecera;
+        max-width: 44rem;
+    }
+    .Grid{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .85rem;
+    }
+    .Card{
+        @include tarjeta;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .85rem;
+        padding: 1.1rem;
+        background: #ffffff04;
+        transition: background 160ms, border-color 160ms, transform 160ms;
+        &:hover{
+            background: #ffffff08;
+            border-color: #ffffff20;
+            transform: translateY(-2px);
         }
-        .Description{
-            flex-direction:column;
-            gap: .5rem;
-            h2{
-                margin: 0;
+        &.Ancha{
+            grid-column: span 2;
+        }
+        .CardIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: .6rem;
+            border: 1px solid #ffffff16;
+            background: #ffffff08;
+            svg{
+                width: 1.15rem;
+                height: 1.15rem;
+                opacity: .88;
+            }
+        }
+        .CardTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .3rem;
+            b{
                 font-family: 'Lexend';
-                font-size: 1.6rem;
+                font-size: .92rem;
                 font-weight: 600;
             }
-            p{
-                margin: 0;
-                font-size: .9rem;
+            small{
+                font-size: .78rem;
                 line-height: 1.6;
-                opacity: .65;
-                max-width: 32rem;
+                color: #ffffff78;
             }
-        }
-    }
-    .Cards{
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: .8rem;
-        width: 100%;
-        max-width: 60rem;
-        .Card{
-            align-items:flex-start;
-            gap: .7rem;
-            padding: .9rem 1rem;
-            border-radius: .7rem;
-            border: 1px solid #ffffff14;
-            background: #ffffff08;
-            .CardIcon{
-                display:flex;
-                justify-content:center;
-                align-items:center;
-                width: 2.4rem;
-                height: 2.4rem;
-                border-radius: .55rem;
-                background: #ffffff10;
-                border: 1px solid #ffffff14;
-                flex-shrink: 0;
-                svg{
-                    width: 1.2rem;
-                    height: 1.2rem;
-                }
-            }
-            .CardTxt{
-                flex-direction:column;
-                align-items:flex-start;
-                text-align:left;
-                gap: .3rem;
-                b{
-                    font-size: .82rem;
-                    font-family: 'Lexend';
-                }
-                small{
-                    font-size: .72rem;
-                    opacity: .55;
-                    line-height: 1.5;
-                }
-            }
-        }
-    }
-    // Escena del juego enmarcada con el borde del sistema:
-    // caja intencional, con sombra y sin blends ni flotación.
-    .Scene{
-        display: flex;
-        justify-content: center;
-        width: 100%;
-        .DecoCard{
-            position: relative;
-            width: min(100%, 46rem);
-            height: auto;
-            border-radius: .5rem;
-            border: 1px solid #ffffff18;
-            filter: drop-shadow(0 0 1rem #000);
-            pointer-events: none;
-            user-select: none;
-            z-index: 5;
         }
     }
 }
-@media (max-width: 1000px){
+@include movil(1000px){
     .Project{
-        width: calc(100% - 3rem);
-        padding: 3rem 1.5rem;
-        .Cards{
+        .Grid{
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .Card.Ancha{
+            grid-column: span 2;
+        }
+    }
+}
+@include movil(600px){
+    .Project{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+        }
+        .Grid{
             grid-template-columns: 1fr;
+        }
+        .Card.Ancha{
+            grid-column: span 1;
+        }
+        .Card{
+            flex-direction: row;
+            align-items: flex-start;
+            padding: .95rem;
         }
     }
 }

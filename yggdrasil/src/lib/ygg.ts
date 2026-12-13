@@ -9,7 +9,7 @@ import { stripUuid } from "./crypto";
 /** Error Yggdrasil: `{ error, errorMessage, cause? }` con su HTTP. */
 export function yggError(
   c: Context<YggEnv>,
-  status: 400 | 401 | 403 | 404 | 429 | 500 | 501,
+  status: 400 | 401 | 403 | 404 | 409 | 429 | 500 | 501,
   error: string,
   errorMessage: string,
   cause?: string,

@@ -6,7 +6,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	engineconfig "StepLauncher/internal/Config/Engine"
@@ -15,6 +14,8 @@ import (
 	"StepLauncher/internal/Game/Downloads"
 	lhistory "StepLauncher/internal/Game/History"
 	linstance "StepLauncher/internal/Game/Instance"
+	javadl "StepLauncher/internal/Game/Java"
+	javaprovider "StepLauncher/internal/Game/Java/Provider"
 	launch "StepLauncher/internal/Game/Launch"
 	"StepLauncher/internal/Game/Modloader"
 	"StepLauncher/internal/Game/Modloader/Provider"
@@ -22,6 +23,7 @@ import (
 	"StepLauncher/internal/System/Cache"
 	"StepLauncher/internal/System/Logger"
 	"StepLauncher/internal/System/Platform"
+	"StepLauncher/internal/System/Utils"
 )
 
 type EventHandler func(eventType string, data []byte)
@@ -40,11 +42,9 @@ type Engine struct {
 	instances  *linstance.InstanceManager
 	sharedDl   *downloads.Manager
 	integrity  *integrityRunner
+	java       *javadl.Manager
 
 	eventCb EventHandler
-
-	updateMu   sync.Mutex
-	lastUpdate *UpdateInfo
 }
 
 type EngineInfo struct {
@@ -248,6 +248,23 @@ func NewEngine(opts ...Option) (*Engine, error) {
 	dlManager.SetDownloadJava(cfg.DownloadJavaEnabled())
 	httpClient := dlManager.HTTPClient()
 
+	// Los proveedores de Java viven en internal/Game/Java/Provider/ (uno por
+	// archivo) y se registran aquí: el gestor solo usa el registro.
+	javaReg := javaprovider.DefaultRegistry(httpClient)
+	// Todas las instalaciones de Java (incluidas las de los proveedores) viven
+	// bajo runtime/, junto al Java oficial y al StepRuntime, para no tener dos
+	// carpetas raíz con contenido Java. En Android runtime/ está SIEMPRE en la
+	// carpeta privada de la app (ver Utils.JavaRuntimeRoot).
+	e.migrateLegacyJavaDirs()
+	javaRoot := utils.JavaRuntimeRoot(cfg.WorkDir)
+	javaMgr := javadl.NewManager(javaRoot, javaReg)
+	javaMgr.SetEventFn(func(eventType string, data []byte) {
+		if e.eventCb != nil {
+			e.eventCb(eventType, data)
+		}
+	})
+	e.java = javaMgr
+
 	launchMgr := game.NewManager(game.ManagerConfig{
 		WorkDir:         cfg.WorkDir,
 		LogDir:          cfg.LogDir,
@@ -363,12 +380,10 @@ func NewEngine(opts ...Option) (*Engine, error) {
 		if ec.JavaMode == "system" {
 			return ec.JavaMode, strings.TrimSpace(ec.JavaSystemPath)
 		}
+		if ec.JavaMode == "managed" {
+			return ec.JavaMode, strings.TrimSpace(ec.JavaManagedPath)
+		}
 		return ec.JavaMode, ec.JavaCustomPath
-	})
-	// La desofuscación del cliente es un ajuste global (sección
-	// Experimental): las instancias la heredan.
-	instMgr.SetGlobalDeobfuscateConfig(func() bool {
-		return e.config.Get().DeobfuscateClient
 	})
 	e.instances = instMgr
 
@@ -379,12 +394,20 @@ func NewEngine(opts ...Option) (*Engine, error) {
 	//    esa versión y cumple el requisito del instalador correspondiente;
 	// 2) el Java configurado en el launcher (JavaCustomPath) o el del sistema.
 	//    El Java oficial de Mojang no se descarga en tiempo de instalación.
-	runtimeDir := filepath.Join(cfg.WorkDir, "runtime")
+	runtimeDir := utils.JavaRuntimeRoot(cfg.WorkDir)
 	javaResolver := func(mcVersion, instancePath string) (string, error) {
 		if javaPath, err := launch.ResolveMinecraftJava(runtimeDir, instancePath, mcVersion); err == nil {
 			return javaPath, nil
 		}
-		return launch.ResolveJava("", "", false, cfg.JavaCustomPath)
+		ec := e.config.Get()
+		javaExec := ec.JavaCustomPath
+		switch ec.JavaMode {
+		case "system":
+			javaExec = strings.TrimSpace(ec.JavaSystemPath)
+		case "managed":
+			javaExec = strings.TrimSpace(ec.JavaManagedPath)
+		}
+		return launch.ResolveJava("", "", false, javaExec)
 	}
 	mlReg.Register(provider.NewFabricProvider(cfg.CacheDir, httpClient, cacheMgr))
 	mlReg.Register(provider.NewQuiltProvider(cfg.CacheDir, httpClient, cacheMgr))

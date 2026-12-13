@@ -1,4 +1,4 @@
-// Genera db/v1/install.sql a partir de las partes 01–07.
+// Genera db/v1/install.sql a partir de las partes 01–02.
 // Fuente de verdad: los archivos db/v1/0*.sql. El bundle resultante es lo que
 // se pega UNA vez en Supabase (SQL Editor). No editar install.sql a mano:
 // se sobrescribe en cada ejecución.
@@ -15,7 +15,7 @@ const outFile = join(v1Dir, "install.sql");
 
 const header = `-- ============================================================================
 -- StepLauncher API — Paquete v1 (instalador único, GENERADO, no editar a mano).
--- Generado con: bun run db:build  (fuente: db/v1/01_*.sql … 07_*.sql)
+-- Generado con: bun run db:build  (fuente: db/v1/01_*.sql … 02_*.sql)
 --
 -- Uso: pegar este archivo COMPLETO en Supabase → SQL Editor → Run.
 -- Sirve para instalación nueva Y para BD existentes (todo es idempotente:
@@ -54,7 +54,7 @@ const files = (await readdir(v1Dir))
   .sort();
 
 if (files.length === 0) {
-  console.error("Sin partes 01–07 en db/v1. Nada que generar.");
+  console.error("Sin partes 01–02 en db/v1. Nada que generar.");
   process.exit(1);
 }
 

@@ -35,6 +35,49 @@ export interface AppearanceConfig {
     "plain": { [_ in string]?: string } | null;
     "notificationPosition": string;
     "notificationDuration": number;
+
+    /**
+     * Posiciones de los elementos reubicables (mismo vocabulario que la
+     * rejilla del frontend). Dos elementos nunca comparten posición: el
+     * saneado lo garantiza también en configs editadas a mano.
+     */
+    "sidebarPosition": string;
+    "dockPosition": string;
+    "userWidgetPosition": string;
+    "downloadWidgetPosition": string;
+
+    /**
+     * Pantalla de carga: intro elegida, tema propio y forma de avance.
+     */
+    "introId": string;
+    "introAccent": string;
+    "introBackground": string;
+    "introSurface": string;
+    "introFont": string;
+    "introWeight": string;
+    "introSpacing": string;
+    "introScale": string;
+    "loaderStyle": string;
+
+    /**
+     * IntroVideoPath es la animación de carga personalizada (MP4/WEBM/GIF)
+     * importada a cache/backgrounds; vacío = se usa la intro elegida. Cuando
+     * existe, ocupa el 100 % del bootstrap y tapa el contenido central.
+     */
+    "introVideoPath": string;
+
+    /**
+     * IntroBgImagePath es la imagen de fondo del bootstrap (en vez del color
+     * sólido); vacío = color de la intro. Solo se ve cuando no hay animación.
+     */
+    "introBgImagePath": string;
+
+    /**
+     * IntroMediaOpacity es la opacidad 0..100 del fondo y la animación del
+     * bootstrap (100 = sólido). Permite atenuarlos para leer el contenido.
+     */
+    "introMediaOpacity": number;
+    "introCentralHidden": boolean;
     "menuSidebar": string[] | null;
     "menuDock": string[] | null;
 
@@ -126,6 +169,19 @@ export interface GameLogsConfig {
      * OpenOnCrash abre el panel de registros cuando un juego se cae.
      */
     "openOnCrash": boolean;
+
+    /**
+     * KeepDays borra los registros más viejos que esos días al arrancar y al
+     * guardar la config (0 = conservarlos para siempre).
+     */
+    "keepDays": number;
+
+    /**
+     * MaxSizeMB limita el tamaño total de la carpeta de registros (del
+     * launcher y de las partidas). Si se supera, se borran los más viejos
+     * hasta bajar del tope (0 = sin límite).
+     */
+    "maxSizeMB": number;
 }
 
 /**
@@ -169,7 +225,6 @@ export interface LauncherConfig {
      */
     "verifyIntegrity": boolean | null;
     "integritySector": string;
-    "checkForUpdatesOnStart": boolean;
     "launchAfterInstall": boolean;
 
     /**
@@ -234,10 +289,65 @@ export interface LauncherConfig {
  * MinecraftConfig agrupa los ajustes del juego (ventana, Java, proxy, GPU…).
  */
 export interface MinecraftConfig {
+    /**
+     * HardwareEnabled/HardwareAcceleration/GPUType se conservan para leer
+     * configuraciones antiguas; la interfaz ya no los usa. El comportamiento
+     * gráfico depende de los campos gpu* de abajo.
+     */
     "hardwareEnabled": boolean;
     "hardwareAcceleration": boolean;
     "gpuType": string;
     "gpuPreset": string;
+
+    /**
+     * GPUDevice identifica la GPU concreta elegida ("auto" = la del
+     * sistema, "off" = no fijar ninguna). Lo devuelve la detección de GPU.
+     */
+    "gpuDevice": string;
+
+    /**
+     * GPUBackend elige la ruta de render: auto, native, zink o software.
+     */
+    "gpuBackend": string;
+
+    /**
+     * GPUShaderCacheDisabled apaga la caché de shaders de Mesa (estabilidad).
+     */
+    "gpuShaderCacheDisabled": boolean;
+
+    /**
+     * GPUThreading activa la carga de trabajo GL en un hilo aparte.
+     * Nil equivale a true.
+     */
+    "gpuThreading"?: boolean | null;
+
+    /**
+     * GPUVsyncOff desactiva la sincronización vertical del juego.
+     */
+    "gpuVsyncOff": boolean;
+
+    /**
+     * AndroidRenderer elige el perfil gráfico del motor en Android: auto
+     * (GL4ES sobre GLES2; Zink desde 1.21.11), gles2, gles3, zink (Vulkan) o
+     * mobileglues (GL de escritorio sobre el GLES del sistema). En escritorio
+     * no se usa: allí manda gpuBackend.
+     */
+    "androidRenderer": string;
+
+    /**
+     * LwjglStack fuerza la pila LWJGL del motor en Android: auto, lwjgl33
+     * o lwjgl34. Sirve para probar una versión con la otra pila cuando la
+     * detección por classpath no acierta.
+     */
+    "lwjglStack": string;
+
+    /**
+     * AndroidSdlMode avisa a MainActivity de que la versión que se va a
+     * lanzar abre la ventana con SDL3 (26.3 en adelante). Se escribe como
+     * marcador antes de mostrar la SurfaceView, porque el puente Java debe
+     * inicializarse antes de que arranque la JVM. No se muestra en la UI.
+     */
+    "androidSdlMode"?: boolean;
     "javaMode": string;
     "javaCustomPath": string;
 
@@ -246,6 +356,12 @@ export interface MinecraftConfig {
      * automático por PATH). Lo elige el usuario en Juego > Java.
      */
     "javaSystemPath": string;
+
+    /**
+     * JavaManagedPath es el binario de un Java descargado por el launcher
+     * (modo managed). Se elige en Juego > Java > Java descargado.
+     */
+    "javaManagedPath": string;
     "proxyEnabled": boolean;
     "proxyHost": string;
     "proxyPort": number;
@@ -255,6 +371,18 @@ export interface MinecraftConfig {
     "windowWidth": number;
     "windowHeight": number;
     "fullscreen": boolean;
+
+    /**
+     * GameMargin es el margen horizontal en dp de la ventana del juego en
+     * Android (0 = pantalla completa). La altura siempre es el 100 %.
+     */
+    "gameMargin": number;
+
+    /**
+     * GameMarginSide indica en qué lado se recorta el ancho: both, left o
+     * right. Sirve para esquivar la cámara frontal en horizontal.
+     */
+    "gameMarginSide": string;
     "javaArgs": string;
     "gameArgs": string;
     "offlineMode": boolean;
@@ -277,20 +405,6 @@ export interface MinecraftConfig {
      * a mano tal cual los pida el agente y se añaden tras "-javaagent:ruta=".
      */
     "customAgentArgs": string;
-
-    /**
-     * CustomClientEnabled descarga y ejecuta el JAR del cliente personalizado
-     * de NovaStepStudios vía --javaagent (Experimental: solo Minecraft 26.1
-     * en adelante; en versiones viejas exige DeobfuscateClient).
-     */
-    "customClientEnabled": boolean;
-
-    /**
-     * DeobfuscateClient desofusca el cliente para compatibilidad con el
-     * cliente personalizado (Experimental: solo Minecraft vainilla, sin
-     * modloaders, que esperan código ofuscado y fallan con el desofuscado).
-     */
-    "deobfuscateClient": boolean;
 
     /**
      * SeparateGameDir: true = <workDir>/game, false = workDir como gameDir

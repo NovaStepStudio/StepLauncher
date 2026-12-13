@@ -9,7 +9,7 @@ import type { SafeEnv } from "../env";
  * El token Bearer del usuario viaja como Authorization y Supabase aplica sus políticas.
  */
 export function supabaseForUser(env: SafeEnv, accessToken: string): SupabaseClient {
-  return createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  return createClient(env.supabaseUrl, env.supabasePublishableKey, {
     global: { headers: { Authorization: `Bearer ${accessToken}` } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -18,10 +18,10 @@ export function supabaseForUser(env: SafeEnv, accessToken: string): SupabaseClie
 /**
  * Cliente administrativo (bypass RLS). USO RESTRINGIDO:
  * - Solo en servidor, solo cuando sea imprescindible (p. ej. alta de cuenta).
- * - Nunca loguear la service key ni devolverla al cliente.
+ * - Nunca loguear la secret key ni devolverla al cliente.
  */
 export function supabaseAdmin(env: SafeEnv): SupabaseClient {
-  return createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
+  return createClient(env.supabaseUrl, env.supabaseSecretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

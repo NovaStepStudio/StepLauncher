@@ -471,8 +471,36 @@ export const appearanceSection: SettingSection = {
           kind: 'switch',
           key: 'accountCard',
           label: 'Tarjeta de cuenta',
-          hint: 'Muestra la tarjeta con tu avatar y tu nombre abajo a la izquierda. Si la apagas, la cuenta aparece como un botón del menú (y lo colocas donde quieras): nunca están las dos.',
+          hint: 'Muestra la tarjeta con tu avatar y tu nombre en la posición elegida en Posicionamiento. Si la apagas, la cuenta aparece como un botón del menú (y lo colocas donde quieras): nunca están las dos.',
           default: true,
+        },
+      ],
+    },
+    {
+      id: 'positioning',
+      label: 'Posicionamiento',
+      description: 'Elige dónde se coloca cada elemento de la interfaz.',
+      icon: LayoutGrid,
+      fields: [
+        {
+          kind: 'notice',
+          key: 'positioningNotice',
+          label: 'Posicionamiento',
+          text: 'Elige un elemento y pulsa una casilla del mapa. Si ya hay otro, se intercambian. Dos elementos nunca comparten sitio.',
+        },
+      ],
+    },
+    {
+      id: 'loadingScreen',
+      label: 'Pantalla de carga',
+      description: 'Intros, animación propia, fondo, colores y forma de mostrar el avance.',
+      icon: Layers,
+      fields: [
+        {
+          kind: 'notice',
+          key: 'loadingScreenNotice',
+          label: 'Pantalla de carga',
+          text: 'Cambia la intro, pon tu propia animación o fondo, o ajusta los colores y la tipografía: se guardan al toque y se aplican desde el primer fotograma del siguiente arranque.',
         },
       ],
     },

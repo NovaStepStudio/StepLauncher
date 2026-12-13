@@ -4,10 +4,15 @@
 
 # URL pública del proyecto Supabase (la misma que usa api/).
 SUPABASE_URL="https://xyzcompany.supabase.co"
-# Clave anónima (pública, limitada por RLS). Valida sesiones si hiciera falta.
-SUPABASE_ANON_KEY="PEGAR_ANON_KEY_SOLO_LOCAL"
-# Clave de servicio (solo servidor, bypass RLS). Verifica logins y lee profiles.
-SUPABASE_SERVICE_ROLE_KEY="PEGAR_SERVICE_ROLE_SOLO_LOCAL_Y_WRANGLER_SECRET"
+# Clave publicable (sb_publishable_…, pública, limitada por RLS). Valida sesiones si hiciera falta.
+SUPABASE_PUBLISHABLE_KEY="PEGAR_PUBLISHABLE_KEY_SOLO_LOCAL"
+# Clave secreta (sb_secret_…, solo servidor, bypass RLS). Verifica logins y lee profiles.
+SUPABASE_SECRET_KEY="PEGAR_SECRET_KEY_SOLO_LOCAL_Y_WRANGLER_SECRET"
+
+# Puente con la API principal (mismo token que en api/.dev.vars). Sin token: flujo directo a Supabase.
+# Generarlo con: bun run gen:token-api --write-dev-vars (escribe ambos .dev.vars a la vez).
+STEP_API_URL="http://localhost:8787"
+SERVICE_TOKEN_API="PEGAR_TOKEN_SERVICIO_SOLO_LOCAL"
 
 # Clave privada RSA (PEM, formato PKCS8) para firmar `textures` (SHA1withRSA).
 # Generar con: openssl genrsa -out ygg.pem 2048 (y extraer la pública para verificar).

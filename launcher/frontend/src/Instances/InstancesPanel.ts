@@ -3,7 +3,7 @@
 // versiones); aquí solo se pintan, filtran y piden sus acciones. El detalle
 // lleva su propia lógica (InstanceDetail): el panel solo guarda qué
 // instancia está abierta. Los textos van en la plantilla.
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import type { UiSelectOption } from '@/Common/Components/Ui/UiSelect/UiSelect'
 import { notify } from '@/Common/Components/Ui/Index'
 import { popEscapeHandler, pushEscapeHandler, useEscape } from '@/Common/Composables/Escape'
@@ -175,6 +175,10 @@ export function useInstancesPanel(emitClose: () => void) {
   // Icono resuelto de una instancia (vacío = aún cargando o sin icono).
   function iconUrlFor(entry: GameInstance): string {
     return iconUrls.value[entry.name] ?? ''
+  }
+
+  function descriptionFor(name: string): string {
+    return details.value[name]?.description ?? ''
   }
 
   // Fondo resuelto de una instancia (vacío = aún cargando o sin fondo).
@@ -410,9 +414,19 @@ export function useInstancesPanel(emitClose: () => void) {
     void load()
   }
 
-  // Tras crear: vuelve a la lista recargada.
+  // Tras crear: vuelve a la lista recargada. Los modpacks tardan un poco más
+  // en quedar registrados, así que se repite la carga unas veces para refrescar
+  // la lista sin tener que cerrar y abrir el panel.
   function afterCreated(): void {
     closeTop()
+    let tries = 0
+    const timer = window.setInterval(() => {
+      tries += 1
+      void load()
+      if (tries >= 6) {
+        window.clearInterval(timer)
+      }
+    }, 1500)
   }
 
   // Tras borrar en el detalle: vuelve a la lista recargada.
@@ -435,6 +449,28 @@ export function useInstancesPanel(emitClose: () => void) {
 
   // Carga inicial al abrir.
   void load()
+
+  // Mientras haya creaciones de modpack en curso, refresca periódicamente la
+  // lista para que la instancia aparezca en cuanto el backend la libere.
+  let pollTimer: number | null = null
+  watch(provisioning, (value) => {
+    if (pollTimer !== null) {
+      window.clearInterval(pollTimer)
+      pollTimer = null
+    }
+    if (value.length > 0) {
+      pollTimer = window.setInterval(() => {
+        void load()
+      }, 3000)
+    }
+  }, { immediate: true })
+
+  onUnmounted(() => {
+    if (pollTimer !== null) {
+      window.clearInterval(pollTimer)
+      pollTimer = null
+    }
+  })
 
   // Escape cierra el detalle/alta primero y luego el panel.
   useEscape(requestClose)
@@ -472,6 +508,7 @@ export function useInstancesPanel(emitClose: () => void) {
     sorted,
     summary,
     iconUrlFor,
+    descriptionFor,
     bannerUrlFor,
     loaderLabelFor,
     playVersionFor,

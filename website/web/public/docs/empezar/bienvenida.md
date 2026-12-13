@@ -11,10 +11,10 @@
 - Modo **instancias**: perfiles aislados con recursos compartidos (`shared`) y carpeta propia por instancia (`instances/<Nombre>`).
 - **Modloaders** (Forge, Fabric, Quilt y NeoForge) y mods desde **Modrinth**.
 - **Cuentas con Yggdrasil** público, con skins y capas.
-- **Música** con playlists sin salir del launcher.
+- **Música de fondo**: una pista en bucle mientras navegás el menú, con volumen propio.
 - **Personalización** total de la interfaz con vista previa en vivo.
 
-Lo acompañan esta **web pública** (descargas, historial de versiones, FAQ, documentación y panel de cuenta) y una **API de cuentas y comunidad**. Todo el código es abierto bajo licencia **GPL-3.0**.
+Lo acompañan esta **web pública** (descargas, FAQ, documentación y panel de cuenta; las notas de cada versión viven en los releases de GitHub) y una **API de cuentas y comunidad**. Todo el código es abierto bajo licencia **GPL-3.0**.
 
 ## Global e instancias, en dos líneas
 
@@ -35,7 +35,7 @@ StepLauncher **no gira alrededor de instancias**: tiene dos formas de jugar. El 
 | Pieza | Dónde vive | Qué hace |
 |---|---|---|
 | App de escritorio | Repo `launcher/` (Go + Wails + Vue) | Jugar, descargar versiones, instancias, Java, mods, música, cuentas |
-| Esta web | Repo `website/` (Vue 3 + Vite) | Landing, descargas, historial, FAQ, docs, panel de cuenta |
+| Esta web | Repo `website/` (Vue 3 + Vite) | Landing, descargas, FAQ, docs y panel de cuenta |
 | API y comunidad | Futuro `api/` + Supabase | Cuentas, perfiles, cosméticos, amigos, notificaciones |
 | Releases | GitHub Releases | Estables, betas y alphas con notas y checksums |
 

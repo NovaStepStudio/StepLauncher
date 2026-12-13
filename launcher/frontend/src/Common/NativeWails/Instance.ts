@@ -7,13 +7,18 @@
 import * as InstanceBindings from '@wailsjs/internal/App/Services/instanceservice'
 import * as GameBindings from '@wailsjs/internal/App/Services/gameservice'
 import * as ModLoaderBindings from '@wailsjs/internal/App/Services/modloaderservice'
-import * as ModsBindings from '@wailsjs/internal/App/Services/modsservice'
 import type { InstanceLaunchResult as BindingLaunchResult } from '@wailsjs/internal/Game/Instance/models'
 import type { ProvisionInfo as BindingProvision } from '@wailsjs/internal/Game/Instance/models'
 import type { ScreenshotInfo as BindingShot } from '@wailsjs/internal/App/Services/models'
 import type { ScreenshotItem } from '@/Screenshots/Types'
 import { ReadLocalFile } from '@wailsjs/internal/App/Services/systemservice'
+import { deleteInstalledContent, listInstalledContent, revealInstalledContent, setInstalledContentEnabled } from './Mods'
+import type { InstalledContent } from './Mods'
+import { restartForNewGame } from './Game'
 import { tryNative } from './Calls'
+
+// Mod instalado en una instancia (alias histórico para no romper el detalle).
+export type InstalledInstanceMod = InstalledContent
 
 // Instancia resumida para la lista (launcher filtra nulos y ordena).
 export interface GameInstance {
@@ -93,6 +98,8 @@ export interface InstanceLaunchSettings {
   serverAddress: string
   serverPort: number | null
   detailedLogs: boolean | null
+  backupSchedule: string
+  backupInterval: number | null
 }
 
 // Detalle de una instancia (metadatos + config de lanzamiento resumida).
@@ -198,6 +205,8 @@ function toInstanceSettings(config: Record<string, unknown>): InstanceLaunchSett
     serverAddress: typeof config['serverAddress'] === 'string' ? (config['serverAddress'] as string) : '',
     serverPort: typeof serverPort === 'number' && Number.isFinite(serverPort) && serverPort > 0 ? Math.floor(serverPort) : null,
     detailedLogs: cleanTri(config['detailedLogs']),
+    backupSchedule: typeof config['backupSchedule'] === 'string' ? (config['backupSchedule'] as string) : '',
+    backupInterval: cleanPositive(config['backupInterval']),
   }
 }
 
@@ -230,6 +239,9 @@ export interface InstanceConfigDraft {
   fullscreen: boolean | null
   customResolution: boolean | null
   detailedLogs: boolean | null
+  // Respaldo automático (vacío/null = sin cambios).
+  backupSchedule: string
+  backupInterval: number | null
   // Resolución propia (nula = la global).
   resWidth: number | null
   resHeight: number | null
@@ -263,6 +275,8 @@ export function updateGameInstanceConfig(name: string, draft: InstanceConfigDraf
         serverAddress: draft.serverAddress,
         serverPort: draft.serverPort,
         detailedLogs: draft.detailedLogs,
+        backupSchedule: draft.backupSchedule,
+        backupInterval: draft.backupInterval ?? undefined,
       })
       return null
     } catch (error) {
@@ -307,77 +321,29 @@ export function listGameInstanceShots(name: string): Promise<ScreenshotItem[]> {
   }, [])
 }
 
-// Mod instalado en una instancia (mods, resourcepacks…).
-export interface InstalledInstanceMod {
-  kind: string
-  name: string
-  title: string
-  size: number
-  enabled: boolean
-}
-
 // Mods instalados en una instancia (vacío sin backend).
 export function listGameInstanceMods(name: string): Promise<InstalledInstanceMod[]> {
   const clean = name.trim()
   if (clean === '') {
     return Promise.resolve([])
   }
-  return tryNative(async () => {
-    const raw = await ModsBindings.ListInstalledContent('instance', clean)
-    if (raw === null) {
-      return []
-    }
-    const out: InstalledInstanceMod[] = []
-    for (const entry of raw) {
-      if (entry === null || entry === undefined || typeof entry !== 'object') {
-        continue
-      }
-      const name = typeof entry.name === 'string' ? entry.name : ''
-      if (name === '') {
-        continue
-      }
-      out.push({
-        kind: typeof entry.kind === 'string' ? entry.kind : '',
-        name,
-        title: typeof entry.title === 'string' && entry.title !== '' ? entry.title : name,
-        size: typeof entry.size === 'number' ? entry.size : 0,
-        enabled: entry.enabled === true,
-      })
-    }
-    return out.sort((left, right) => left.title.localeCompare(right.title, 'es'))
-  }, [])
+  return listInstalledContent('instance', clean)
 }
 
 // Activa o apaga un mod (false sin backend).
 export function setGameInstanceModEnabled(name: string, kind: string, mod: string, enabled: boolean): Promise<boolean> {
-  return tryNative(
-    async () => {
-      await ModsBindings.SetInstalledContentEnabled('instance', name, kind, mod, enabled)
-      return true
-    },
-    false,
-  )
+  return setInstalledContentEnabled('instance', name, kind, mod, enabled)
 }
 
 // Borra un mod instalado (false sin backend).
 export function deleteGameInstanceMod(name: string, kind: string, mod: string): Promise<boolean> {
-  return tryNative(
-    async () => {
-      await ModsBindings.DeleteInstalledContent('instance', name, kind, mod)
-      return true
-    },
-    false,
-  )
+  return deleteInstalledContent('instance', name, kind, mod)
 }
 
 // Enseña un mod en el explorador (sin backend no hace nada).
 export function revealGameInstanceMod(name: string, kind: string, mod: string): Promise<void> {
-  return tryNative(
-    async () => {
-      await ModsBindings.RevealInstalledContent('instance', name, kind, mod)
-    },
-    undefined,
-  )
+  void revealInstalledContent('instance', name, kind, mod)
+  return Promise.resolve()
 }
 
 // Borrador de metadatos (lo que edita el detalle).
@@ -770,21 +736,35 @@ export interface InstanceLaunchResult {
 // lanza excepción: el fallo vuelve como motivo para enseñarlo en vez de
 // dejar el botón colgado.
 export function launchGameInstance(name: string): Promise<InstanceLaunchResult> {
-  return tryNative(
-    async () => {
-      try {
-        const resp = await GameBindings.LaunchInstance(name, '', '', '', '', '')
-        return { resp, error: null }
-      } catch (failure) {
-        const message =
-          failure instanceof Error && failure.message !== ''
-            ? failure.message
-            : 'Error desconocido al iniciar.'
-        return { resp: null, error: message }
+  return (async () => {
+    // Android: si este proceso ya creó la JVM, la instancia se relanza tras
+    // reiniciar la app (HotSpot no admite dos JVM por proceso).
+    const restart = await restartForNewGame('instance', name)
+    if (restart !== 'none') {
+      return {
+        resp: null,
+        error:
+          restart === 'restarting'
+            ? 'Reiniciando StepLauncher para iniciar una nueva partida…'
+            : 'Necesitas reiniciar StepLauncher para jugar otra vez.',
       }
-    },
-    { resp: null, error: null },
-  )
+    }
+    return tryNative(
+      async () => {
+        try {
+          const resp = await GameBindings.LaunchInstance(name, '', '', '', '', '')
+          return { resp, error: null }
+        } catch (failure) {
+          const message =
+            failure instanceof Error && failure.message !== ''
+              ? failure.message
+              : 'Error desconocido al iniciar.'
+          return { resp: null, error: message }
+        }
+      },
+      { resp: null, error: null },
+    )
+  })()
 }
 
 // Modloader instalado en una instancia (nulo = vainilla o sin backend).

@@ -38,6 +38,13 @@ func (t *Tray) SetReopen(fn func()) {
 	t.reopen = fn
 }
 
+// SetRuntime redirige el tray al motor/handler nuevos tras mover la carpeta
+// de trabajo. El icono y el menú ya registrados se conservan.
+func (t *Tray) SetRuntime(eng *engine.Engine, handler *app.App) {
+	t.engine = eng
+	t.handler = handler
+}
+
 // New crea el gestor del tray sin mostrarlo; Setup lo registra en el sistema.
 func New(app *application.App, eng *engine.Engine, handler *app.App) *Tray {
 	return &Tray{app: app, engine: eng, handler: handler}
@@ -178,11 +185,15 @@ func (t *Tray) buildMenu() *application.Menu {
 	t.menu.Add("Recargar Interfaz").OnClick(func(*application.Context) {
 		if win := t.mainWindow(); win != nil {
 			win.Reload()
+			return
 		}
+		// Si la ventana se destruyó (cierre sin minimizar), se recrea para que
+		// la opción siga siendo útil en lugar de no hacer nada.
+		t.reopenMainWindow()
 	})
 
 	t.menu.Add("Página Principal").OnClick(func(*application.Context) {
-		_ = t.app.Browser.OpenURL("https://stepgame.pages.dev")
+		_ = t.app.Browser.OpenURL("https://steplauncher.pages.dev")
 	})
 
 	t.menu.Add("GitHub").OnClick(func(*application.Context) {

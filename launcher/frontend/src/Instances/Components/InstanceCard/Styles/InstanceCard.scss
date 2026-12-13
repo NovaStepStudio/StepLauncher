@@ -1,7 +1,7 @@
-// Estilos de la tarjeta de instancia de la lista. Dos vistas sobre la
-// misma pieza: tarjeta con fondo (por defecto) y fila densa para tener
-// muchas instancias a la vista. Superficies planas con los colores de
-// personalización, sin gradientes.
+// Estilos de la tarjeta de instancia de la lista. Secciones: banner/visuel
+// (h="--" mas grande), identidad (icono + titulo + menu de tres puntos),
+// descripción, datos en pastillas, etiquetas, progreso, clonado y acciones.
+// Superficies planas con los colores de personalización, sin gradientes.
 .instance-card {
   display: flex;
   flex-direction: column;
@@ -12,10 +12,20 @@
   background: var(--sl-panel-bg);
   color: var(--color-text);
   box-shadow: var(--ui-shadow-sm);
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
+  z-index: 0;
   transition:
     border-color var(--ui-duration-fast) var(--ui-ease),
     translate var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-menu-open {
+    z-index: 50;
+
+    &:hover {
+      translate: 0 0;
+    }
+  }
 
   &:hover {
     border-color: var(--color-border-strong);
@@ -27,17 +37,31 @@
   }
 }
 
+// Todas las tarjetas (vista de tarjetas) comparten la misma altura.
+.instance-card:not(.is-rows) {
+  min-height: 15rem;
+}
+
 // Recibe una descarga: la pastilla de progreso va encendida.
 .instance-card.is-busy {
   border-color: var(--color-border-strong);
 }
 
-// Fondo de la tarjeta (solo vista de tarjetas).
+// Fondo en la vista en filas (va detrǭs del contenido).
+.instance-card {
+  position: relative;
+}
+
+// Fondo de la tarjeta (solo vista de tarjetas), mǭs alto.
 .instance-card-banner {
   position: relative;
   display: block;
-  min-height: 5.2rem;
+  min-height: 8rem;
+  height: 8rem;
   background: var(--color-surface-3);
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
 }
 
 .instance-card-banner-image {
@@ -67,7 +91,41 @@
   font-weight: 800;
 }
 
-// Marcas rápidas (fijar y favorita).
+// Fondo de la tarjeta en la vista en filas.
+.instance-card-banner-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.instance-card-banner-bg-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  filter: saturate(0.75) contrast(0.9) brightness(0.85);
+}
+
+.instance-card-banner-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.72);
+}
+
+.instance-card.is-rows > :not(.instance-card-banner-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.instance-card.is-rows.has-banner {
+  background: transparent;
+}
+
+// Marcas rǭpidas (fijar y favorita).
 .instance-card-quick {
   display: flex;
   gap: 0.3rem;
@@ -102,7 +160,6 @@
     box-shadow: var(--ui-focus-ring);
   }
 
-  // Sobre fondo de panel (vista en filas): sin fondo propio.
   &.is-plain {
     background: transparent;
     color: var(--color-text-faint);
@@ -118,19 +175,37 @@
   }
 }
 
-// Identidad: toda la zona abre el detalle (icono + título).
+// Cuerpo de la tarjeta (debajo del banner).
+.instance-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  min-width: 0;
+  padding: 0.75rem 0.85rem 0.8rem;
+}
+
+// Identidad: icono + título + menú de opciones de tres puntos.
+.instance-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  position: relative;
+}
+
 .instance-card-open {
   display: flex;
   align-items: center;
   gap: 0.7rem;
   flex: 1;
   min-width: 0;
-  padding: 0.75rem 0.85rem 0.35rem;
   border: none;
   background: transparent;
   color: inherit;
   cursor: pointer;
   text-align: left;
+  padding: 0;
 
   &:focus-visible {
     outline: none;
@@ -146,7 +221,6 @@
   width: 2.7rem;
   height: 2.7rem;
   border-radius: var(--ui-radius-md);
-  background: var(--color-primary-soft);
   color: var(--color-text);
   overflow: hidden;
 }
@@ -164,11 +238,6 @@
   gap: 0.5rem;
   min-width: 0;
   flex: 1;
-}
-
-// Marcas de la vista en fila (van fuera del botón de abrir).
-.instance-card-quick.is-inline {
-  flex-shrink: 0;
 }
 
 .instance-card-titles {
@@ -193,12 +262,109 @@
   color: var(--color-text-muted);
 }
 
+// Ancla del men exports de tres puntos.
+.instance-card-menu-anchor {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.instance-card-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: none;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    color: var(--color-text);
+    background: var(--color-surface-2);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Fondo para cerrar el men exports al pulsar fuera.
+.instance-card-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: transparent;
+}
+
+// Mini modal del men exports.
+.instance-card-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 100;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  padding: 0.35rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--sl-panel-bg);
+  box-shadow: var(--ui-shadow-md);
+}
+
+.instance-card-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-3);
+  }
+
+  &.is-danger {
+    color: var(--color-danger);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Descripcion de la instancia.
+.instance-card-description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 // Datos en pastillas.
 .instance-card-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
-  padding: 0.35rem 0.85rem 0;
 }
 
 .instance-card-chip {
@@ -215,7 +381,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
-  padding: 0.45rem 0.85rem 0;
 }
 
 .instance-card-tag {
@@ -227,12 +392,11 @@
   font-weight: 700;
 }
 
-// Descarga en curso: barra fina + fase.
+// Descarga en curso.
 .instance-card-progress {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  padding: 0.5rem 0.85rem 0;
 }
 
 .instance-card-progress-bar {
@@ -262,16 +426,44 @@
   font-variant-numeric: tabular-nums;
 }
 
+// Clonado dentro de la tarjeta.
+.instance-card-clone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+}
+
+.instance-card-clone-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.instance-card-clone-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 // Acción principal al pie de la tarjeta.
 .instance-card-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
-  padding: 0.7rem 0.85rem 0.8rem;
 }
 
-// Vista densa: una fila con icono, títulos, datos y acción en línea.
+// Marcas de la vista en fila (van fuera del botón de abrir).
+.instance-card-quick.is-inline {
+  flex-shrink: 0;
+}
+
+// Vista densa: una fila (layout rows).
 .instance-card.is-rows {
   flex-direction: row;
   align-items: center;
@@ -280,9 +472,49 @@
   border-radius: var(--ui-radius-md);
   padding: 0.4rem 0.85rem 0.4rem 0.4rem;
 
-  .instance-card-open {
-    flex: 1 1 14rem;
+  .instance-card-content {
     padding: 0;
+    flex: 1 1 14rem;
+    gap: 0.35rem;
+  }
+
+  .instance-card-identity {
+    // Deja hueco solo en la fila del título para la barra flotante; los datos
+    // de abajo pueden usar todo el ancho y no quedan un hueco lateral enorme.
+    padding-right: 6.6rem;
+  }
+
+  .instance-card-description {
+    -webkit-line-clamp: 1;
+    font-size: 0.74rem;
+  }
+
+  .instance-card-menu-anchor {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .instance-card-row-quick {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+
+    .instance-card-tool.is-plain {
+      background: rgba(4, 6, 9, 0.65);
+
+      &.is-on {
+        background: rgba(4, 6, 9, 0.85);
+      }
+    }
+  }
+
+  .instance-card-banner {
+    display: none;
   }
 
   .instance-card-meta {
@@ -304,6 +536,10 @@
     padding: 0;
     flex-shrink: 0;
   }
+
+  .instance-card-identity {
+    gap: 0.5rem;
+  }
 }
 
 // En estrecho la tarjeta densa se apila.
@@ -318,7 +554,11 @@
     }
 
     .instance-card-actions {
-      justify-content: stretch;
+      justify-content: space-between;
+
+      > * {
+        flex: 1;
+      }
     }
   }
 }

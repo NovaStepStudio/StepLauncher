@@ -47,7 +47,7 @@ sha256sum steplauncher-*
 3. Compará el resultado con la línea correspondiente del `CHECKSUMS-SHA256.txt`. Si coincide, el archivo llegó intacto y es el publicado por el proyecto.
 
 > [!TIP]
-> El actualizador interno también verifica con ese mismo archivo: en Windows aplica el `*-installer.exe` de tu arquitectura al cerrar; en Linux/macOS avisa y abre el release para instalación manual.
+> Las actualizaciones del launcher son **manuales**: la copia que instalaste es la que queda en tu PC hasta que bajes una versión nueva desde esta web o GitHub y la instales encima. El launcher puede avisar si salió un release, pero nunca se actualiza solo por detrás.
 
 ## Windows
 

@@ -1,0 +1,53 @@
+{
+  "version": "9",
+  "descripcion": "Contenido de StepRuntime embebido en el launcher y desplegado en Android en una carpeta privada ejecutable.",
+  "bin": {
+    "arm64/stepruntime": "CLI C compilado con NDK r26d para aarch64-linux-android26, PIE dinámico con interpreter /system/bin/linker64 (igual que el JRE).",
+    "x86_64/stepruntime": "Mismo CLI en PIE dinámico para x86_64-linux-android26 (emulador). Se elige según runtime.GOARCH."
+  },
+  "jre": {
+    "origen": "Ya NO se embebe en la APK. En Android el primer lanzamiento descarga OpenJDK 17 ARM64 de PojavLauncherTeam (proveedor pojav-android, release jre17-ec28559) y lo deja elegido como Java administrado. Ver Engine.EnsureAndroidJava."
+  },
+  "lwjgl": {
+    "origen": "PojavLauncher commit b12ad048, jre_lwjgl3glfw/libs (LWJGL 3.3.3-snapshot). Es la pila de Minecraft 1.17-1.21.11.",
+    "verificacion": "SHA256SUMS"
+  },
+  "lwjgl34": {
+    "origen": "Amethyst/Amethyst-Android lwjgl3/3.4.1 (LWJGL 3.4.1 con GLFW/SDL parcheados para Android). Se usa cuando el classpath del juego trae LWJGL 3.4.x (Minecraft 26.1+).",
+    "vulkan": "lwjgl-vulkan.jar es la build 3.4.1-snapshot de Amethyst (la misma que el resto de la pila). Minecraft 26.3 sondea Vulkan en el arranque (tryLoadingVulkan -> VK.create); sin este JAR se mezclaba el VK 3.4.3 del juego con el core 3.4.1 del motor y el sondeo moría en un segfault nativo. Con VK 3.4.1 el sondeo en Android falla limpio (libvulkan.so.1 no existe) y el juego sigue hasta SDL3.",
+    "verificacion": "SHA256SUMS",
+    "seleccion": "StepRuntime detecta la pila por la versión de org.lwjgl:lwjgl en el classpath (o por lwjgl-sdl); no hay listas por versión de Minecraft."
+  },
+  "classes": {
+    "pojav-patched.jar": "Clases GLFW/CallbackBridge/GLFWNativeEGL y shim android/util (ArrayMap y compañía) compiladas desde jre_lwjgl3glfw/src/main/java con javac 21 --release 8 y android.jar (API 35); 29 clases en bytecode Java 8 (major 52) para que carguen en el JRE 17 de Pojav y en OpenJDK 8.",
+    "pojav-patched-341.jar": "Mismas clases parcheadas sobre LWJGL 3.4.1 (Amethyst), 30 clases Java 8: GLFW con los métodos IME que usa 26.x, CallbackBridge con nativeGetAndroidDPI/nativeNotifyLauncher resueltos en Java porque el libpojavexec del motor no los exporta, org.lwjgl.sdl y el shim android/util.",
+    "exit-guard.jar": "SecurityManager mínimo (steplauncher.runtime.ExitGuard) que convierte el System.exit() de Minecraft en una excepción: la JVM comparte proceso con la app y, al cerrar o crashear el juego, el launcher sigue vivo para volver al menú. Se carga con -Xbootclasspath/a. Fuente en StepRuntime/java/ExitGuard."
+  },
+  "agent": {
+    "stepagent.jar": "Agente JVM (Premain-Class dev.novastep.stepagent.StepAgent) que inicializa org.lwjgl.system.Library y LibFFI en premain para la pila 3.4.x. El GLFW 3.4.1 parcheado ejecuta GLFWErrorCallback.createPrint() en su <clinit> antes de Library.loadNative(); sin este orden, LibFFI busca sus nativos en libpojavexec y 26.x muere con UnsatisfiedLinkError. Fuente en agent/src y manifiesto en agent/MANIFEST.MF."
+  },
+  "mobileglues": {
+    "origen": "MobileGlues V2.0.1.1 (MobileGL-Dev/MobileGlues-release, MobileGlues_2.0.1.1.apk), binario arm64-v8a libmobileglues.so.",
+    "sha256": "c50a436eac5f70a77cd446ebbe1978dd6c2bb4089b1bf4468020a09a9f169fbc",
+    "licencia": "LGPL-2.1. Texto en licenses/MobileGlues-LGPL-2.1.txt. Se distribuye como biblioteca compartida sin modificar; puede sustituirse por otra compilación compatible.",
+    "uso": "Renderer manual mobileglues: POJAV_RENDERER=opengles3_desktopgl, POJAVEXEC_EGL=<ruta absoluta>/libmobileglues.so, MG_DIR_PATH=<files>/StepLauncher/mobileglues y -Dorg.lwjgl.opengl.libname=libmobileglues.so."
+  },
+  "natives": {
+    "origen": "ZalithLauncher jniLibs/arm64-v8a + natives LWJGL3/OpenAL de PojavLauncher + libpojavexec.so compilado desde los fuentes C de PojavLauncher con NDK r26d.",
+    "lwjgl": "liblwjgl.so, liblwjgl_opengl.so, liblwjgl_stb.so, liblwjgl_tinyfd.so, liblwjgl_nanovg.so, libfreetype.so y libopenal.so son las compilaciones aarch64 de PojavLauncher: LWJGL3 las busca en java.library.path y sin ellas el motor no arranca.",
+    "perfiles": "gles2 (GL4ES), gles3 (GL4ES sobre ES 3.0), zink/freedreno (Vulkan), mobileglues (GL 4.x sobre GLES del sistema)",
+    "osmesa": "libOSMesa.so trae el DT_SONAME corregido a libOSMesa.so (el original era libOSMesa.so., con un punto final): sin esa corrección, precargar el archivo por ruta absoluta no satisfacía el dlopen(\"libOSMesa.so\") de libpojavexec y el perfil zink se quedaba sin renderer."
+  },
+  "natives34": {
+    "origen": "Amethyst/Amethyst-Android 3.4.1 (LWJGL) + openal-soft, spirv-cross y shaderc arm64; spirv-cross se recortó con llvm-strip del NDK r26d.",
+    "lwjgl": "liblwjgl.so, liblwjgl_opengl.so, liblwjgl_stb.so, liblwjgl_tinyfd.so, liblwjgl_nanovg.so, liblwjgl_spng.so, liblwjgl_vma.so, libfreetype.so, libopenal.so, libshaderc.so, libspirv-cross-c-shared.so y libc++_shared.so. Solo sustituyen a los módulos LWJGL; GL4ES/ANGLE/OSMesa/libpojavexec siguen en natives/ y ambas carpetas van en java.library.path.",
+    "allocator": "Sin jemalloc en Android: el motor añade -Dorg.lwjgl.system.allocator=system para la pila 3.4.",
+    "sdl3": "libSDL3.so y libSDL2.so (arm64-v8a) del AAR SDL-release.aar de Amethyst/Amethyst-Android v3_openjdk, licencia zlib (licencias incluidas en natives34/licenses). Se usan cuando el classpath trae lwjgl-sdl (Minecraft 26.3+). MainActivity inicializa el puente org.libsdl.app antes de mostrar la Surface; hashes en SDL_SHA256SUMS.",
+    "sdl3_limitacion": "Los .so de SDL vienen compilados con NDK r27 y LOAD alineado a 4 KB: requieren reconstrucción con NDK r28+ o modo de compatibilidad 16 KB. Igual que el resto de natives heredados."
+  },
+  "limitaciones": [
+    "Se incluyen arm64 y x86_64; los natives actuales son arm64-v8a, así que el render completo está probado solo para arm64.",
+    "Sin controles táctiles complejos: un dedo mueve el cursor y pulsa el botón izquierdo, un segundo dedo pulsa el derecho; no hay teclado ni gamepad virtuales.",
+    "Los .so heredados estan a 4 KB; requieren reconstruccion con NDK r28+ para Android 15 estricto."
+  ]
+}

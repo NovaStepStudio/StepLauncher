@@ -1,0 +1,307 @@
+// Banco de pruebas de intros: catálogo sobrio y ajustes en chips.
+// Nada se guarda: los cambios viven en el composable LoadingScreen.
+.loading-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 0.9rem;
+}
+
+.loading-editor-intros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.loading-intro-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.65rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(.is-active) {
+    background: var(--color-surface-3);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+}
+
+.loading-intro-index {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.8rem;
+  height: 1.8rem;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-3);
+  color: var(--color-text-faint);
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  .is-active & {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
+.loading-intro-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  small {
+    color: var(--color-text-faint);
+    font-size: 0.66rem;
+    line-height: 1.35;
+  }
+}
+
+.loading-editor-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.loading-editor-title {
+  margin: 0.4rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// Colores apilados, uno por fila: cada control conserva su etiqueta y su
+// ancho, sin comprimir tres selectores de color en la misma línea.
+.loading-editor-colors {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.loading-editor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+// Selectores de archivo de la animación y el fondo del bootstrap.
+.loading-editor-file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+
+.loading-editor-file-label {
+  color: var(--color-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.loading-editor-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.2rem 0.3rem 0.2rem 0.6rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+}
+
+.loading-editor-file-name {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.loading-editor-hint {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.loading-editor-chip {
+  padding: 0.35rem 0.65rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(.is-active) {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+// Reproducción: se pinta por encima del modal de ajustes, con el tema
+// publicado en --sl-intro-* (solo lo consumen las intros).
+.intro-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background-color: var(--sl-intro-bg, var(--color-background));
+  animation: var(--sl-anim-overlay);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--sl-intro-bg-image, none);
+    background-position: center;
+    background-size: cover;
+    opacity: var(--sl-intro-media-opacity, 1);
+    pointer-events: none;
+  }
+}
+
+.intro-preview-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--sl-intro-media-opacity, 1);
+}
+
+.intro-preview-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-preview-feedback {
+  position: absolute;
+  bottom: 3.5rem;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: min(22rem, calc(100vw - 3rem));
+  transform: translateX(-50%);
+
+  p {
+    margin: 0;
+    color: var(--color-text-faint);
+    font-family: var(--sl-intro-font, var(--font-sans));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+}
+
+.intro-preview-dots {
+  display: flex;
+  gap: 0.45rem;
+
+  i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--sl-intro-accent, var(--color-primary));
+    animation: sl-loader-dot 1000ms var(--ui-ease) infinite;
+
+    &:nth-child(2) { animation-delay: 130ms; }
+    &:nth-child(3) { animation-delay: 260ms; }
+  }
+}
+
+.intro-preview-orbit {
+  position: relative;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--sl-intro-surface, var(--color-surface-3));
+  border-top-color: var(--sl-intro-accent, var(--color-primary));
+  border-radius: var(--ui-radius-pill);
+  animation: sl-spin 900ms linear infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1px dashed var(--sl-intro-accent, var(--color-primary));
+    border-radius: var(--ui-radius-pill);
+    opacity: 0.35;
+  }
+}
+
+.intro-preview-pulse {
+  position: relative;
+  width: 7rem;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-surface, var(--color-surface-3));
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 100%;
+    border-radius: var(--ui-radius-pill);
+    background: var(--sl-intro-accent, var(--color-primary));
+    animation: sl-loader-scan 1400ms var(--ui-ease) infinite;
+  }
+}
+
+.intro-preview-bar {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-surface, var(--color-surface-3));
+  overflow: hidden;
+
+  span {
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: var(--sl-intro-accent, var(--color-primary));
+  }
+}
+
+.intro-preview-actions {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  display: flex;
+  gap: 0.5rem;
+}

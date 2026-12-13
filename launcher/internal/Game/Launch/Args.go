@@ -35,13 +35,39 @@ func BuildVarsMap(cfg VarConfig, verID, verType, assetsIndexID, classpath, nativ
 		sep = ":"
 	}
 
+	// Una cuenta sin conexión no tiene token ni, a veces, UUID/XUID. Si el
+	// valor queda vacío, `strings.Fields` elimina el hueco y el argumento
+	// siguiente (por ejemplo --userProperties en 1.7.10 o --userType en
+	// 1.12.2) pasa a ser el valor de --accessToken: el juego falla al
+	// arrancar. Se usan marcadores válidos en su lugar.
+	accessToken := strings.TrimSpace(cfg.AccessToken)
+	if accessToken == "" {
+		accessToken = "0"
+	}
+	uuid := strings.TrimSpace(cfg.UUID)
+	if uuid == "" {
+		uuid = "00000000-0000-0000-0000-000000000000"
+	}
+	username := strings.TrimSpace(cfg.Username)
+	if username == "" {
+		username = "Player"
+	}
+	xuid := strings.TrimSpace(cfg.XUID)
+	if xuid == "" {
+		xuid = "0"
+	}
+	clientID := strings.TrimSpace(cfg.ClientID)
+	if clientID == "" {
+		clientID = "0"
+	}
+
 	m := map[string]string{
-		"auth_player_name":    cfg.Username,
-		"auth_access_token":   cfg.AccessToken,
-		"auth_uuid":           cfg.UUID,
-		"auth_xuid":           cfg.XUID,
-		"auth_session":        cfg.AccessToken,
-		"clientid":            cfg.ClientID,
+		"auth_player_name":    username,
+		"auth_access_token":   accessToken,
+		"auth_uuid":           uuid,
+		"auth_xuid":           xuid,
+		"auth_session":        accessToken,
+		"clientid":            clientID,
 		"game_directory":      cfg.GameDir,
 		"game_assets":         cfg.AssetsDir,
 		"assets_root":         cfg.AssetsDir,

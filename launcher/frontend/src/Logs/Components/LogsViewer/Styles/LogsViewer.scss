@@ -1,15 +1,12 @@
-// Visor de registros: superficie plana a sangre (sin burbuja ni marco
-// redondeado), monoespaciado y con su propio scroll. El texto va a 13 px
-// fijos: el tamaño no se personaliza.
+// Visor de registros: a sangre con el panel (sin burbuja ni marco: la caja
+// visible era el fondo que tapaba el texto), monoespaciado y con su propio
+// scroll. El texto va a 13 px fijos: el tamaño no se personaliza.
 .logs-viewer {
   display: flex;
   flex: 1;
   min-width: 0;
   min-height: 0;
-  background: var(--color-surface);
-  border-radius: var(--ui-radius-lg);
-  margin: 0.75rem;
-  box-shadow: var(--sl-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+  background: transparent;
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -26,7 +23,7 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--color-text);
-  background: var(--color-background);
+  background: transparent;
   border: none;
   border-radius: 0;
   tab-size: 4;

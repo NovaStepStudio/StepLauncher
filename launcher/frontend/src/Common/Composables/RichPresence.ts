@@ -7,6 +7,7 @@
 // estado del juego y solo guarda la sección para cuando termine.
 // Identificadores en inglés; comentarios y textos en español.
 import { setRichPresenceSection, type RichPresenceSection } from '@/Common/NativeWails/Index'
+import { isAndroid } from './Platform'
 
 // Reexportada para que quien navega importe solo de aquí.
 export type { RichPresenceSection }
@@ -19,6 +20,10 @@ let currentTarget = ''
 // (target vacío si la sección no tiene uno). Repetir el mismo par no avisa otra
 // vez: el backend ya lo tiene.
 export function setPresenceSection(section: RichPresenceSection, target = ''): void {
+  // Android no tiene cliente de Discord: ni se guarda el estado ni se avisa.
+  if (isAndroid) {
+    return
+  }
   const clean = target.trim()
   if (currentSection === section && currentTarget === clean) {
     return

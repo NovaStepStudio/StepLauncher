@@ -4,7 +4,7 @@
       <p class="download-widget-title">{{ titleText }}</p>
       <div
         class="download-widget-bar"
-        :class="{ 'is-busy': isLoaderBusy }"
+        :class="{ 'is-busy': isBusy }"
         role="progressbar"
         :aria-valuenow="percent"
         aria-valuemin="0"
@@ -12,7 +12,7 @@
         :aria-label="titleText"
       >
         <div
-          v-if="!isLoaderBusy"
+          v-if="!isBusy"
           class="download-widget-fill"
           :style="{ width: `${percent}%` }"
         />
@@ -50,12 +50,12 @@ import { useDownloadWidget } from './DownloadWidget'
 
 // Cableado mínimo: descarga compartida y aviso para abrir el panel.
 const emit = defineEmits<{
-  (event: 'view'): void
+  (event: 'view', kind: 'game' | 'java'): void
 }>()
 const {
   visible,
   percent,
-  isLoaderBusy,
+  isBusy,
   titleText,
   metaText,
   canPause,
@@ -63,6 +63,6 @@ const {
   view,
   togglePause,
   cancel,
-} = useDownloadWidget(() => emit('view'))
+} = useDownloadWidget((kind) => emit('view', kind))
 </script>
 <style src="./Styles/DownloadWidget.scss" scoped lang="scss"></style>

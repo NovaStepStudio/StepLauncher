@@ -1,18 +1,33 @@
-// Página única de acceso: entrar, crear cuenta y recuperar contraseña.
-// El registro queda pendiente de confirmación (plantilla Supabase Confirm sign up);
-// el login sin confirmar ofrece reenviar; el recupero usa Reset password.
-// `?tab=` sincroniza la pestaña (login | register | recovery).
+// Página única de acceso: entrar o crear cuenta con pestañas.
+// Se pide solo nombre de usuario, correo y contraseña. Sin recupero:
+// quien pierda su cuenta o tenga problemas va al Discord (bloque inferior).
+// `?tab=` sincroniza la pestaña (login | register).
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { IconLogin, IconUserPlus, IconKey, IconEye, IconEyeOff, IconAlertCircle, IconCircleCheck } from '@tabler/icons-vue';
-import AccountHero from '@/Auth/Components/AccountHero.vue';
+import {
+    IconLogin,
+    IconUserPlus,
+    IconEye,
+    IconEyeOff,
+    IconAlertCircle,
+    IconAt,
+    IconUser,
+    IconMail,
+    IconLock,
+    IconLoader2,
+    IconBrandDiscord,
+    IconArrowUpRight,
+} from '@tabler/icons-vue';
 import SliderTabs from '@/Auth/Components/SliderTabs.vue';
 import { useAuth } from '@/Auth/Composables/useAuth';
 import { validarIdentificador, validarEmail, validarUsername, validarPassword } from '@/Auth/validation';
-import { ApiError, reenviarConfirmacion, pedirRecupero } from '@/Auth/Api';
+import { ApiError } from '@/Auth/Api';
 
-type Tab = 'login' | 'register' | 'recovery';
+// Servidor oficial de Discord de la comunidad (mismo enlace que el footer).
+const DISCORD_URL = 'https://discord.gg/37dYy9apwE';
+
+type Tab = 'login' | 'register';
 
 const ruta = useRoute();
 const router = useRouter();
@@ -21,11 +36,10 @@ const { login, register, ocupado } = useAuth();
 const pestanas = [
     { key: 'login', label: 'Entrar', icon: IconLogin },
     { key: 'register', label: 'Crear cuenta', icon: IconUserPlus },
-    { key: 'recovery', label: 'Recuperar', icon: IconKey },
 ] as const;
 
 function tabDe(query: unknown): Tab {
-    if (query === 'register' || query === 'recovery') return query;
+    if (query === 'register') return query;
     return 'login';
 }
 
@@ -45,553 +59,536 @@ watch(tab, (nueva) => {
 
 function destino(): string {
     const next = ruta.query.next;
-    return typeof next === 'string' && next.startsWith('/') ? next : '/dashboard';
+    return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
 }
 
 // --- Formulario de entrar ------------------------------------------------------
 const identifier = ref('');
 const password = ref('');
-const verClave = ref(false);
+const verClaveLogin = ref(false);
 const errorIdentificador = ref('');
-const errorClave = ref('');
+const errorClaveLogin = ref('');
 const errorLogin = ref('');
-const sinConfirmar = ref(false);
-const emailReenvio = ref('');
-const errorReenvio = ref('');
-const avisoReenvio = ref('');
-const enviandoReenvio = ref(false);
 
 async function enviarLogin() {
     errorIdentificador.value = validarIdentificador(identifier.value);
-    errorClave.value = password.value ? '' : 'Ingresá tu contraseña.';
+    errorClaveLogin.value = password.value ? '' : 'Ingresá tu contraseña.';
     errorLogin.value = '';
-    sinConfirmar.value = false;
-    avisoReenvio.value = '';
-    if (errorIdentificador.value || errorClave.value) return;
+    if (errorIdentificador.value || errorClaveLogin.value) return;
     try {
         await login(identifier.value, password.value);
         await router.push(destino());
     } catch (err) {
-        if (err instanceof ApiError && err.code === 'email_not_confirmed') {
-            sinConfirmar.value = true;
-            const posible = identifier.value.trim().toLowerCase();
-            emailReenvio.value = posible.includes('@') ? posible : '';
-            errorLogin.value = err.message;
-            return;
-        }
         errorLogin.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
     }
 }
 
-async function reenviarDesdeLogin() {
-    errorReenvio.value = validarEmail(emailReenvio.value);
-    avisoReenvio.value = '';
-    if (errorReenvio.value) return;
-    enviandoReenvio.value = true;
-    try {
-        await reenviarConfirmacion({ email: emailReenvio.value.trim().toLowerCase(), type: 'signup' });
-        avisoReenvio.value = 'Listo: si ese correo está pendiente, te llega un nuevo enlace.';
-    } catch (err) {
-        errorReenvio.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
-    } finally {
-        enviandoReenvio.value = false;
-    }
-}
-
 // --- Formulario de registro -----------------------------------------------------
-const email = ref('');
 const username = ref('');
+const email = ref('');
 const nuevaClave = ref('');
-const confirm = ref('');
-const errorEmail = ref('');
+const verClaveRegistro = ref(false);
 const errorUsername = ref('');
-const errorPassword = ref('');
-const errorConfirm = ref('');
+const errorEmail = ref('');
+const errorClaveRegistro = ref('');
 const errorRegister = ref('');
-const pendienteEmail = ref('');
-const avisoReenvioRegistro = ref('');
-const errorReenvioRegistro = ref('');
-const enviandoReenvioRegistro = ref(false);
 
 async function enviarRegistro() {
-    errorEmail.value = validarEmail(email.value);
     errorUsername.value = validarUsername(username.value);
-    errorPassword.value = validarPassword(nuevaClave.value);
-    errorConfirm.value = confirm.value === nuevaClave.value ? '' : 'Las contraseñas no coinciden.';
+    errorEmail.value = validarEmail(email.value);
+    errorClaveRegistro.value = validarPassword(nuevaClave.value);
     errorRegister.value = '';
-    if (errorEmail.value || errorUsername.value || errorPassword.value || errorConfirm.value) return;
+    if (errorUsername.value || errorEmail.value || errorClaveRegistro.value) return;
     try {
-        const res = await register(email.value, username.value, nuevaClave.value);
-        if (res.pendiente) {
-            pendienteEmail.value = email.value.trim().toLowerCase();
-            return;
-        }
+        await register(email.value, username.value, nuevaClave.value);
         await router.push(destino());
     } catch (err) {
         errorRegister.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
-    }
-}
-
-async function reenviarRegistro() {
-    errorReenvioRegistro.value = '';
-    avisoReenvioRegistro.value = '';
-    if (!pendienteEmail.value) return;
-    enviandoReenvioRegistro.value = true;
-    try {
-        await reenviarConfirmacion({ email: pendienteEmail.value, type: 'signup' });
-        avisoReenvioRegistro.value = 'Listo: revisá tu bandeja (y el spam).';
-    } catch (err) {
-        errorReenvioRegistro.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
-    } finally {
-        enviandoReenvioRegistro.value = false;
-    }
-}
-
-// --- Formulario de recupero -------------------------------------------------------
-const emailRecupero = ref('');
-const errorRecupero = ref('');
-const avisoRecupero = ref('');
-const errorRecuperoApi = ref('');
-const enviandoRecupero = ref(false);
-
-async function enviarRecupero() {
-    errorRecupero.value = validarEmail(emailRecupero.value);
-    errorRecuperoApi.value = '';
-    avisoRecupero.value = '';
-    if (errorRecupero.value) return;
-    enviandoRecupero.value = true;
-    try {
-        await pedirRecupero(emailRecupero.value.trim().toLowerCase());
-        avisoRecupero.value = 'Listo: si ese correo está registrado, te llega un enlace para restablecer.';
-        emailRecupero.value = '';
-    } catch (err) {
-        errorRecuperoApi.value = err instanceof ApiError ? err.message : 'Servicio no disponible. Probá más tarde.';
-    } finally {
-        enviandoRecupero.value = false;
     }
 }
 </script>
 
 <template>
     <div class="Auth">
-        <AccountHero
-            titulo="Mi cuenta"
-            subtitulo="Entrá o creá tu cuenta."
-            descripcion="Un solo lugar para iniciar sesión, registrarte gratis o recuperar tu contraseña con un enlace a tu correo."
-            insignia="Gratis para siempre"
-        />
-        <div class="FormWrap" v-reveal>
-            <div class="Card sl-stagger">
+        <div class="Inner">
+            <header class="Head">
+                <span class="Tag sl-enter" style="--sl-delay: 0s">
+                    <IconUser stroke="2" />
+                    Cuenta StepLauncher
+                </span>
+                <h1 :key="tab" class="Title sl-fade" style="--sl-delay: .08s">
+                    {{ tab === 'login' ? 'Entrar a tu cuenta' : 'Crear tu cuenta' }}
+                </h1>
+                <p class="Bajada sl-enter" style="--sl-delay: .16s">
+                    {{ tab === 'login' ? 'Iniciá sesión con tu correo o tu nombre de usuario.' : 'Un nombre, un correo y una contraseña. Nada más.' }}
+                </p>
+            </header>
+
+            <div class="Card" v-reveal>
                 <SliderTabs v-model="tab" :tabs="pestanas" />
-                <form v-if="tab === 'login'" class="Form" @submit.prevent="enviarLogin" novalidate>
+
+                <form v-if="tab === 'login'" class="Form sl-fade" @submit.prevent="enviarLogin" novalidate>
                     <div class="Field">
                         <label for="auth-id">Correo o usuario</label>
-                        <input
-                            id="auth-id"
-                            v-model="identifier"
-                            type="text"
-                            autocomplete="username"
-                            placeholder="Steve_01 o correo@ejemplo.com"
-                            :aria-invalid="!!errorIdentificador"
-                        >
+                        <div class="InputRow" :class="{ error: !!errorIdentificador }">
+                            <IconAt stroke="2" />
+                            <input
+                                id="auth-id"
+                                v-model="identifier"
+                                type="text"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                placeholder="Steve_01 o correo@ejemplo.com"
+                                :aria-invalid="!!errorIdentificador"
+                                @input="errorIdentificador = ''"
+                            >
+                        </div>
                         <small v-if="errorIdentificador" class="FieldError">{{ errorIdentificador }}</small>
                     </div>
                     <div class="Field">
                         <label for="auth-pass">Contraseña</label>
-                        <div class="PassRow">
+                        <div class="InputRow" :class="{ error: !!errorClaveLogin }">
+                            <IconLock stroke="2" />
                             <input
                                 id="auth-pass"
                                 v-model="password"
-                                :type="verClave ? 'text' : 'password'"
+                                :type="verClaveLogin ? 'text' : 'password'"
                                 autocomplete="current-password"
                                 placeholder="Tu contraseña"
-                                :aria-invalid="!!errorClave"
+                                :aria-invalid="!!errorClaveLogin"
+                                @input="errorClaveLogin = ''"
                             >
-                            <button type="button" class="IconBtn" :aria-label="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="verClave = !verClave">
-                                <component :is="verClave ? IconEyeOff : IconEye" stroke="2" />
+                            <button type="button" class="IconBtn" :aria-label="verClaveLogin ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="verClaveLogin = !verClaveLogin">
+                                <component :is="verClaveLogin ? IconEyeOff : IconEye" stroke="2" />
                             </button>
                         </div>
-                        <small v-if="errorClave" class="FieldError">{{ errorClave }}</small>
+                        <small v-if="errorClaveLogin" class="FieldError">{{ errorClaveLogin }}</small>
                     </div>
                     <p v-if="errorLogin" class="FormError" role="alert">
                         <IconAlertCircle stroke="2" />
                         {{ errorLogin }}
                     </p>
-                    <div v-if="sinConfirmar" class="Resend">
-                        <div class="Field">
-                            <label for="auth-resend">Correo para reenviar la confirmación</label>
-                            <input
-                                id="auth-resend"
-                                v-model="emailReenvio"
-                                type="email"
-                                autocomplete="email"
-                                placeholder="correo@ejemplo.com"
-                                :aria-invalid="!!errorReenvio"
-                            >
-                            <small v-if="errorReenvio" class="FieldError">{{ errorReenvio }}</small>
-                        </div>
-                        <p v-if="avisoReenvio" class="Ok" role="status">
-                            <IconCircleCheck stroke="2" />
-                            {{ avisoReenvio }}
-                        </p>
-                        <button type="button" class="GhostBtn" :disabled="enviandoReenvio" @click="reenviarDesdeLogin">
-                            {{ enviandoReenvio ? 'Enviando...' : 'Reenviar confirmación' }}
-                        </button>
-                    </div>
                     <button class="BtnPrimary" type="submit" :disabled="ocupado">
-                        <IconLogin stroke="2" />
+                        <IconLoader2 v-if="ocupado" class="Spin" stroke="2" />
+                        <IconLogin v-else stroke="2" />
                         {{ ocupado ? 'Entrando...' : 'Entrar' }}
                     </button>
-                    <p class="Switch">
-                        ¿Olvidaste tu contraseña?
-                        <button type="button" class="LinkBtn" @click="tab = 'recovery'">Recuperala acá</button>
-                    </p>
                 </form>
-                <form v-else-if="tab === 'register'" class="Form" @submit.prevent="enviarRegistro" novalidate>
-                    <template v-if="!pendienteEmail">
-                        <div class="Field">
-                            <label for="auth-email">Correo</label>
-                            <input
-                                id="auth-email"
-                                v-model="email"
-                                type="email"
-                                autocomplete="email"
-                                placeholder="correo@ejemplo.com"
-                                :aria-invalid="!!errorEmail"
-                            >
-                            <small v-if="errorEmail" class="FieldError">{{ errorEmail }}</small>
-                        </div>
-                        <div class="Field">
-                            <label for="auth-user">Nombre de usuario</label>
+
+                <form v-else class="Form sl-fade" @submit.prevent="enviarRegistro" novalidate>
+                    <div class="Field">
+                        <label for="auth-user">Nombre de usuario</label>
+                        <div class="InputRow" :class="{ error: !!errorUsername }">
+                            <IconUser stroke="2" />
                             <input
                                 id="auth-user"
                                 v-model="username"
                                 type="text"
                                 autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
                                 placeholder="Steve_01"
                                 :aria-invalid="!!errorUsername"
+                                @input="errorUsername = ''"
                             >
-                            <small v-if="errorUsername" class="FieldError">{{ errorUsername }}</small>
-                            <small v-else class="Hint">De 3 a 20 caracteres: letras, números y . _ -</small>
                         </div>
-                        <div class="Field">
-                            <label for="auth-new">Contraseña</label>
-                            <div class="PassRow">
-                                <input
-                                    id="auth-new"
-                                    v-model="nuevaClave"
-                                    :type="verClave ? 'text' : 'password'"
-                                    autocomplete="new-password"
-                                    placeholder="Mínimo 8 caracteres"
-                                    :aria-invalid="!!errorPassword"
-                                >
-                                <button type="button" class="IconBtn" :aria-label="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="verClave = !verClave">
-                                    <component :is="verClave ? IconEyeOff : IconEye" stroke="2" />
-                                </button>
-                            </div>
-                            <small v-if="errorPassword" class="FieldError">{{ errorPassword }}</small>
-                        </div>
-                        <div class="Field">
-                            <label for="auth-confirm">Repetí la contraseña</label>
-                            <input
-                                id="auth-confirm"
-                                v-model="confirm"
-                                :type="verClave ? 'text' : 'password'"
-                                autocomplete="new-password"
-                                placeholder="Una vez más, por las dudas"
-                                :aria-invalid="!!errorConfirm"
-                            >
-                            <small v-if="errorConfirm" class="FieldError">{{ errorConfirm }}</small>
-                        </div>
-                        <p v-if="errorRegister" class="FormError" role="alert">
-                            <IconAlertCircle stroke="2" />
-                            {{ errorRegister }}
-                        </p>
-                        <button class="BtnPrimary" type="submit" :disabled="ocupado">
-                            <IconUserPlus stroke="2" />
-                            {{ ocupado ? 'Creando...' : 'Crear mi cuenta' }}
-                        </button>
-                    </template>
-                    <template v-else>
-                        <p class="Ok" role="status">
-                            <IconCircleCheck stroke="2" />
-                            Cuenta creada: te enviamos un correo a {{ pendienteEmail }} para confirmarla.
-                        </p>
-                        <p v-if="avisoReenvioRegistro" class="Ok" role="status">
-                            <IconCircleCheck stroke="2" />
-                            {{ avisoReenvioRegistro }}
-                        </p>
-                        <p v-if="errorReenvioRegistro" class="FormError" role="alert">
-                            <IconAlertCircle stroke="2" />
-                            {{ errorReenvioRegistro }}
-                        </p>
-                        <button type="button" class="GhostBtn" :disabled="enviandoReenvioRegistro" @click="reenviarRegistro">
-                            {{ enviandoReenvioRegistro ? 'Enviando...' : 'Reenviar correo' }}
-                        </button>
-                        <p class="Switch">
-                            ¿Ya la confirmaste?
-                            <button type="button" class="LinkBtn" @click="tab = 'login'">Entrá acá</button>
-                        </p>
-                    </template>
-                </form>
-                <form v-else class="Form" @submit.prevent="enviarRecupero" novalidate>
-                    <div class="Field">
-                        <label for="auth-recover">Correo de tu cuenta</label>
-                        <input
-                            id="auth-recover"
-                            v-model="emailRecupero"
-                            type="email"
-                            autocomplete="email"
-                            placeholder="correo@ejemplo.com"
-                            :aria-invalid="!!errorRecupero"
-                        >
-                        <small v-if="errorRecupero" class="FieldError">{{ errorRecupero }}</small>
-                        <small v-else class="Hint">Abrí el enlace y elegí tu contraseña nueva ahí mismo.</small>
+                        <small v-if="errorUsername" class="FieldError">{{ errorUsername }}</small>
+                        <small v-else class="Hint">De 3 a 20 caracteres: letras, números y . _ -</small>
                     </div>
-                    <p v-if="errorRecuperoApi" class="FormError" role="alert">
+                    <div class="Field">
+                        <label for="auth-email">Correo</label>
+                        <div class="InputRow" :class="{ error: !!errorEmail }">
+                            <IconMail stroke="2" />
+                            <input
+                                id="auth-email"
+                                v-model="email"
+                                type="email"
+                                autocomplete="email"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                placeholder="correo@ejemplo.com"
+                                :aria-invalid="!!errorEmail"
+                                @input="errorEmail = ''"
+                            >
+                        </div>
+                        <small v-if="errorEmail" class="FieldError">{{ errorEmail }}</small>
+                    </div>
+                    <div class="Field">
+                        <label for="auth-new">Contraseña</label>
+                        <div class="InputRow" :class="{ error: !!errorClaveRegistro }">
+                            <IconLock stroke="2" />
+                            <input
+                                id="auth-new"
+                                v-model="nuevaClave"
+                                :type="verClaveRegistro ? 'text' : 'password'"
+                                autocomplete="new-password"
+                                placeholder="Mínimo 8 caracteres"
+                                :aria-invalid="!!errorClaveRegistro"
+                                @input="errorClaveRegistro = ''"
+                            >
+                            <button type="button" class="IconBtn" :aria-label="verClaveRegistro ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="verClaveRegistro = !verClaveRegistro">
+                                <component :is="verClaveRegistro ? IconEyeOff : IconEye" stroke="2" />
+                            </button>
+                        </div>
+                        <small v-if="errorClaveRegistro" class="FieldError">{{ errorClaveRegistro }}</small>
+                    </div>
+                    <p v-if="errorRegister" class="FormError" role="alert">
                         <IconAlertCircle stroke="2" />
-                        {{ errorRecuperoApi }}
+                        {{ errorRegister }}
                     </p>
-                    <p v-if="avisoRecupero" class="Ok" role="status">
-                        <IconCircleCheck stroke="2" />
-                        {{ avisoRecupero }}
-                    </p>
-                    <button class="BtnPrimary" type="submit" :disabled="enviandoRecupero">
-                        <IconKey stroke="2" />
-                        {{ enviandoRecupero ? 'Enviando...' : 'Enviar enlace' }}
+                    <button class="BtnPrimary" type="submit" :disabled="ocupado">
+                        <IconLoader2 v-if="ocupado" class="Spin" stroke="2" />
+                        <IconUserPlus v-else stroke="2" />
+                        {{ ocupado ? 'Creando tu cuenta...' : 'Crear mi cuenta' }}
                     </button>
-                    <p class="Switch">
-                        ¿Te acordaste?
-                        <button type="button" class="LinkBtn" @click="tab = 'login'">Volver a entrar</button>
+                    <p class="Legal">
+                        Al crear tu cuenta aceptás los
+                        <RouterLink to="/terms">Términos</RouterLink>
+                        y la
+                        <RouterLink to="/privacy">Política de privacidad</RouterLink>.
                     </p>
                 </form>
             </div>
+
+            <a class="Help" :href="DISCORD_URL" target="_blank" rel="noopener" aria-label="Unite al Discord para recibir ayuda">
+                <span class="HelpIcon"><IconBrandDiscord stroke="2" /></span>
+                <span class="HelpTxt">
+                    <b>¿Perdiste tu cuenta o tenés problemas?</b>
+                    <small>Unite al Discord para recibir ayuda.</small>
+                </span>
+                <IconArrowUpRight class="HelpArrow" stroke="2" />
+            </a>
         </div>
     </div>
 </template>
 
 <style scoped lang="scss">
 .Auth{
+    position: relative;
     display: flex;
     flex-direction: column;
+    align-items: center;
     background: #000;
-}
-.FormWrap{
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    padding: 2.5rem 1.5rem 4rem 1.5rem;
+    padding: 7.5rem 1.5rem 4rem 1.5rem;
+    overflow: clip;
+    // Fondo con la imagen 1.webp fundida a negro, mismo patrón que el hero
+    // de Cuenta: la imagen se apaga hacia abajo y no pelea con el panel.
+    &::before{
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        mask: linear-gradient(#0008 50%, transparent);
+        background: linear-gradient(#000000b3, #000000b3), url('../../assets/background/1.webp');
+        background-position: center center;
+        background-size: cover;
+        pointer-events: none;
+    }
+    .Inner{
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 26.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+    }
+    .Head{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: .85rem;
+        text-align: center;
+        .Tag{
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .28rem .7rem;
+            border-radius: 99rem;
+            border: 1px solid #ffffff24;
+            background: #ffffff0a;
+            font-size: .68rem;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: #ffffffc4;
+            svg{
+                width: .95rem;
+                height: .95rem;
+                opacity: .8;
+            }
+        }
+        .Title{
+            margin: 0;
+            font-family: 'Lexend';
+            font-size: clamp(1.9rem, 6vw, 2.6rem);
+            font-weight: 650;
+            line-height: 1.05;
+            letter-spacing: -.03em;
+            text-wrap: balance;
+        }
+        .Bajada{
+            margin: 0;
+            max-width: 22rem;
+            font-size: .9rem;
+            line-height: 1.6;
+            color: #ffffff9e;
+            text-wrap: balance;
+        }
+    }
     .Card{
         display: flex;
         flex-direction: column;
-        gap: 1.2rem;
-        width: 100%;
-        max-width: 26rem;
-        padding: 1.8rem;
-        border-radius: .9rem;
-        border: 1px solid #ffffff18;
-        background: #ffffff08;
-        .Form{
+        gap: 1.15rem;
+        padding: 1.4rem;
+        border-radius: 1rem;
+        border: 1px solid #ffffff14;
+        background: #070708;
+        box-shadow: 0 30px 80px -30px #000;
+    }
+    .Form{
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        .Field{
             display: flex;
             flex-direction: column;
-            gap: 1rem;
-            .Field{
+            gap: .45rem;
+            label{
+                font-size: .68rem;
+                font-weight: 600;
+                font-family: 'Lexend';
+                text-transform: uppercase;
+                letter-spacing: .08em;
+                color: #ffffff8a;
+            }
+            .InputRow{
                 display: flex;
-                flex-direction: column;
-                gap: .45rem;
-                label{
-                    font-size: .75rem;
-                    font-weight: 600;
-                    font-family: 'Lexend';
-                    opacity: .75;
+                align-items: center;
+                gap: .55rem;
+                padding: .15rem .4rem .15rem .85rem;
+                border-radius: .65rem;
+                border: 1px solid #ffffff20;
+                background: #00000066;
+                transition: border-color 150ms, box-shadow 150ms;
+                &:focus-within{
+                    border-color: #ffffff60;
+                    box-shadow: 0 0 0 4px #ffffff0d;
+                }
+                &.error{
+                    border-color: #ff9d9d80;
+                }
+                > svg{
+                    flex-shrink: 0;
+                    width: 1.05rem;
+                    height: 1.05rem;
+                    color: #ffffff73;
                 }
                 input{
-                    width: 100%;
-                    padding: .65rem .85rem;
-                    border-radius: .55rem;
-                    border: 1px solid #ffffff25;
-                    background: #00000080;
-                    color: #fff;
-                    font-size: .85rem;
-                    font-family: inherit;
+                    flex: 1;
+                    min-width: 0;
+                    padding: .6rem .1rem;
+                    border: 0;
                     outline: none;
-                    transition: border-color 150ms;
+                    background: transparent;
+                    color: #fff;
+                    font-size: .88rem;
+                    font-family: inherit;
                     &::placeholder{
                         color: #ffffff45;
                     }
-                    &:focus{
-                        border-color: #ffffff60;
-                    }
                 }
-                .Hint{
-                    font-size: .7rem;
-                    opacity: .45;
-                }
-                .FieldError{
-                    font-size: .72rem;
-                    color: #ff9d9d;
-                }
-                .PassRow{
+                .IconBtn{
                     display: flex;
-                    gap: .5rem;
-                    .IconBtn{
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        flex-shrink: 0;
-                        width: 2.6rem;
-                        border-radius: .55rem;
-                        border: 1px solid #ffffff25;
-                        background: #ffffff08;
-                        color: #ffffffa6;
-                        cursor: pointer;
-                        transition: background 150ms, color 150ms;
-                        svg{
-                            width: 1.1rem;
-                            height: 1.1rem;
-                        }
-                        &:hover{
-                            background: #ffffff14;
-                            color: #fff;
-                        }
-                    }
-                }
-            }
-            .FormError{
-                display: flex;
-                align-items: center;
-                gap: .5rem;
-                margin: 0;
-                padding: .65rem .85rem;
-                border-radius: .55rem;
-                border: 1px solid #ff9d9d45;
-                background: #ff6b6b14;
-                font-size: .8rem;
-                line-height: 1.5;
-                svg{
+                    justify-content: center;
+                    align-items: center;
                     flex-shrink: 0;
-                    width: 1.1rem;
-                    height: 1.1rem;
-                    color: #ff9d9d;
-                }
-            }
-            .Ok{
-                display: flex;
-                align-items: center;
-                gap: .5rem;
-                margin: 0;
-                padding: .65rem .85rem;
-                border-radius: .55rem;
-                border: 1px solid #9dffb045;
-                background: #9dffb014;
-                font-size: .8rem;
-                line-height: 1.5;
-                color: #9dffb0;
-                svg{
-                    flex-shrink: 0;
-                    width: 1.1rem;
-                    height: 1.1rem;
-                }
-            }
-            .Resend{
-                display: flex;
-                flex-direction: column;
-                gap: .8rem;
-                padding: 1rem;
-                border-radius: .55rem;
-                border: 1px solid #ffffff18;
-                background: #ffffff05;
-            }
-            .GhostBtn{
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: .4rem;
-                padding: .6rem 1.1rem;
-                border-radius: .55rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff08;
-                color: #fff;
-                font-size: .8rem;
-                font-weight: 600;
-                font-family: inherit;
-                cursor: pointer;
-                transition: background 150ms, opacity 150ms;
-                &:hover:not(:disabled){
-                    background: #ffffff14;
-                }
-                &:disabled{
-                    opacity: .5;
-                    cursor: wait;
-                }
-            }
-            .BtnPrimary{
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                gap: .45rem;
-                padding: .7rem 1.3rem;
-                border-radius: .55rem;
-                border: 1px solid #fff;
-                background: #fff;
-                color: #000;
-                font-size: .85rem;
-                font-weight: 700;
-                font-family: inherit;
-                cursor: pointer;
-                transition: filter 150ms, transform 150ms, opacity 150ms;
-                svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
-                }
-                &:hover:not(:disabled){
-                    filter: brightness(.85);
-                    transform: translateY(-1px);
-                }
-                &:disabled{
-                    opacity: .6;
-                    cursor: wait;
-                }
-            }
-            .Switch{
-                margin: 0;
-                text-align: center;
-                font-size: .8rem;
-                opacity: .75;
-                .LinkBtn{
+                    width: 2.2rem;
+                    height: 2.2rem;
                     padding: 0;
+                    border-radius: .5rem;
                     border: 0;
                     background: transparent;
-                    color: #fff;
-                    font-size: inherit;
-                    font-weight: 600;
-                    font-family: inherit;
+                    color: #ffffff8a;
                     cursor: pointer;
-                    text-decoration: underline;
-                    text-underline-offset: 3px;
-                    &:hover{
-                        opacity: .75;
+                    transition: background 150ms, color 150ms;
+                    svg{
+                        width: 1.05rem;
+                        height: 1.05rem;
                     }
+                    &:hover{
+                        background: #ffffff0d;
+                        color: #fff;
+                    }
+                }
+            }
+            .Hint{
+                font-size: .7rem;
+                color: #ffffff59;
+            }
+            .FieldError{
+                font-size: .72rem;
+                color: #ff9d9d;
+            }
+        }
+        .FormError{
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin: 0;
+            padding: .65rem .85rem;
+            border-radius: .65rem;
+            border: 1px solid #ff9d9d45;
+            background: #ff6b6b14;
+            font-size: .8rem;
+            line-height: 1.5;
+            svg{
+                flex-shrink: 0;
+                width: 1.1rem;
+                height: 1.1rem;
+                color: #ff9d9d;
+            }
+        }
+        .BtnPrimary{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: .45rem;
+            width: 100%;
+            padding: .82rem 1.3rem;
+            border-radius: 99rem;
+            border: 1px solid #fff;
+            background: #fff;
+            color: #000;
+            font-size: .86rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: filter 150ms, transform 150ms, opacity 150ms;
+            svg{
+                width: 1.1rem;
+                height: 1.1rem;
+                flex-shrink: 0;
+            }
+            .Spin{
+                animation: sl-spin 900ms linear infinite;
+            }
+            &:hover:not(:disabled){
+                filter: brightness(.86);
+                transform: translateY(-1px);
+            }
+            &:disabled{
+                opacity: .6;
+                cursor: wait;
+            }
+        }
+        .Legal{
+            margin: 0;
+            text-align: center;
+            font-size: .72rem;
+            line-height: 1.6;
+            color: #ffffff73;
+            a{
+                color: #fff;
+                text-underline-offset: 3px;
+                &:hover{
+                    opacity: .75;
                 }
             }
         }
     }
+    .Help{
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        padding: 1rem 1.1rem;
+        border-radius: 1rem;
+        border: 1px solid #ffffff14;
+        background: #ffffff05;
+        color: #fff;
+        text-decoration: none;
+        transition: border-color 150ms, background 150ms, transform 150ms;
+        .HelpIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: .65rem;
+            border: 1px solid #ffffff16;
+            background: #ffffff08;
+            svg{
+                width: 1.15rem;
+                height: 1.15rem;
+                opacity: .9;
+            }
+        }
+        .HelpTxt{
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            b{
+                font-family: 'Lexend';
+                font-size: .85rem;
+                font-weight: 600;
+            }
+            small{
+                font-size: .75rem;
+                line-height: 1.5;
+                color: #ffffff73;
+            }
+        }
+        .HelpArrow{
+            flex-shrink: 0;
+            width: 1.05rem;
+            height: 1.05rem;
+            color: #ffffff8a;
+        }
+        &:hover{
+            border-color: #ffffff2e;
+            background: #ffffff0a;
+            transform: translateY(-1px);
+        }
+    }
+}
+@keyframes sl-spin{
+    to{ transform: rotate(360deg); }
 }
 @media (max-width: 600px){
-    .FormWrap{
-        padding: 2rem 1rem 3rem 1rem;
+    .Auth{
+        padding: 6rem 1rem 3rem 1rem;
         .Card{
-            min-width: 0;
-            padding: 1.2rem;
-            .Form{
-                .GhostBtn{
-                    width: 100%;
-                    min-height: 2.75rem;
+            padding: 1.1rem;
+        }
+        .Form{
+            .BtnPrimary{
+                min-height: 2.75rem;
+            }
+        }
+        .Help{
+            padding: .9rem;
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce){
+    .Auth{
+        .Form{
+            .BtnPrimary{
+                .Spin{
+                    animation: none;
                 }
-                .BtnPrimary{
-                    width: 100%;
-                    min-height: 2.75rem;
+                &:hover:not(:disabled){
+                    transform: none;
                 }
+            }
+        }
+        .Help{
+            &:hover{
+                transform: none;
             }
         }
     }

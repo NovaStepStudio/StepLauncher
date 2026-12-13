@@ -4,7 +4,6 @@ import { IconArrowUp, IconBrandGithub, IconLifebuoy, IconSearch, IconX } from '@
 import FaqGroup from '@/Faq/Components/FaqGroup.vue';
 import FaqItem from '@/Faq/Components/FaqItem.vue';
 import ReporteSeguridad from '@/Faq/Components/ReporteSeguridad.vue';
-import decoPig from '../../assets/decorations/alexExplore.png';
 import { ANALISIS_TRIAGE, ANALISIS_VIRUSTOTAL, CAPTURA_SMARTSCREEN } from '@/Faq/reportes';
 import { FAQ_KEY, metaDelGrupo, visiblesDelGrupo, type FaqContexto } from '@/Faq/faq';
 
@@ -46,7 +45,7 @@ function limpiar() {
 }
 
 // Atajos de búsqueda: completan el buscador y bajan a las respuestas.
-const sugerencias = ['mods', 'virus', 'smartscreen', 'yggdrasil', 'java'];
+const sugerencias = ['mods', 'java', 'android', 'virus', 'actualizar', 'yggdrasil'];
 
 function elegir(s: string) {
     consulta.value = s;
@@ -92,7 +91,6 @@ onUnmounted(() => observador?.disconnect());
 <template>
     <div class="Faq" id="faq-top">
         <div class="Top">
-            <img class="DecoCard" :src="decoPig" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <div class="Intro sl-enter">
                 <p class="Ruta">
                     <IconLifebuoy stroke="2" />
@@ -159,7 +157,7 @@ onUnmounted(() => observador?.disconnect());
                     <FaqGroup id="general" titulo="General">
                         <FaqItem pregunta="¿Qué es StepLauncher?">
                             <p>StepLauncher es un launcher gratuito y de código abierto para Minecraft: Java Edition, desarrollado por NovaStepStudio. Reúne en una sola app de escritorio todo lo que necesitás para jugar: descarga y ejecución del juego desde fuentes oficiales, instancias con su versión y su Java, modloaders (Forge, Fabric, Quilt y NeoForge), mods de Modrinth, cuentas con Yggdrasil público, música y personalización total.</p>
-                            <p>Lo acompañan esta web (descargas, historial y tu panel de cuenta) y una API de cuentas y comunidad. Todo el código es abierto bajo licencia GPL-3.0 y el proyecto está en beta, en desarrollo activo. Es independiente: no está afiliado a Mojang Studios ni a Microsoft. Conocé más en <RouterLink to="/about">Acerca de</RouterLink>.</p>
+                            <p>Lo acompañan esta web (descargas y tu panel de cuenta; las notas de cada versión viven en los releases de GitHub) y una API de cuentas y comunidad. Todo el código es abierto bajo licencia GPL-3.0 y el proyecto está en beta, en desarrollo activo. Es independiente: no está afiliado a Mojang Studios ni a Microsoft. Conocé más en <RouterLink to="/about">Acerca de</RouterLink>.</p>
                         </FaqItem>
                         <FaqItem pregunta="¿StepLauncher tiene algún costo económico?">
                             <p>No: es gratis para siempre, sin compras, suscripciones ni funciones bloqueadas. Lo único que necesitás por tu cuenta es el derecho a jugar Minecraft según las políticas de Mojang y Microsoft: StepLauncher no vende el juego ni otorga licencias.</p>
@@ -169,7 +167,13 @@ onUnmounted(() => observador?.disconnect());
                             <p>Dos consejos para estar tranquilo: descargalo siempre desde esta web o desde el GitHub oficial, nunca desde enlaces de terceros; y recordá que está en beta, así que puede tener errores. Tus mundos y configuraciones viven en tu computadora: hacé copias de seguridad.</p>
                         </FaqItem>
                         <FaqItem pregunta="¿En qué sistemas funciona?">
-                            <p>En Windows, Linux y macOS: la misma app, con descargas separadas en <RouterLink to="/download">Descarga</RouterLink>. Es una app de escritorio: no hay versión web jugable ni app de celular.</p>
+                            <p>En Windows, Linux y macOS: la misma app, con descargas separadas en <RouterLink to="/download">Descarga</RouterLink>. La versión para <b>Android 15 o superior</b> está en desarrollo activo: el APK (~57 MB) se publicará en GitHub con la 2.7 y puede tener errores. Todo el detalle está en <RouterLink to="/docs/movil-vs-escritorio">Móvil vs. escritorio</RouterLink>.</p>
+                        </FaqItem>
+                        <FaqItem pregunta="¿Cómo se actualiza StepLauncher?">
+                            <p>Manual, cuando vos decidís: la copia que instalaste queda en tu PC hasta que bajes una versión nueva desde esta web o GitHub y la instales encima. El launcher puede avisar que salió un release, pero nunca se actualiza solo por detrás. Tus instancias y mundos se conservan.</p>
+                        </FaqItem>
+                        <FaqItem pregunta="¿Cuánto espacio y RAM necesito?">
+                            <p>El launcher es liviano: entre <b>1 y 1,5 GB de RAM</b> para que respire cómodo y unos <b>~20 MB</b> de espacio en escritorio (el APK móvil pesa ~57 MB). Arquitectura 64 bits en todas las plataformas. La RAM del juego la elegís por instancia en Ajustes > Juego.</p>
                         </FaqItem>
                         <FaqItem pregunta="¿Por qué elegir StepLauncher sobre otros launchers?">
                             <ul>
@@ -181,7 +185,7 @@ onUnmounted(() => observador?.disconnect());
                             </ul>
                         </FaqItem>
                         <FaqItem pregunta="¿Qué características diferencian a StepLauncher?">
-                            <p>La combinación de todo en un solo lugar: reproductor de música con playlists sin salir del launcher, personalización total con vista previa en vivo, servicio propio de autenticación Yggdrasil abierto a cualquier servidor, panel web con skins y capas en 3D, amigos y notificaciones, historial de errores explicado en español, e instancias que se pueden clonar, verificar y respaldar.</p>
+                            <p>La combinación de todo en un solo lugar: música de fondo en bucle mientras navegás el menú, personalización total con vista previa en vivo, servicio propio de autenticación Yggdrasil abierto a cualquier servidor, panel web con skins y capas en 3D, amigos y notificaciones, historial de errores explicado en español, e instancias que se pueden clonar, verificar y respaldar.</p>
                         </FaqItem>
                     </FaqGroup>
                     <FaqGroup id="seguridad" titulo="Seguridad y antivirus">
@@ -254,7 +258,7 @@ onUnmounted(() => observador?.disconnect());
                             <p>StepLauncher respeta las políticas de Mojang y Microsoft (EULA y términos de uso): no vende el juego ni otorga licencias.</p>
                         </FaqItem>
                         <FaqItem pregunta="¿Qué Java necesito?">
-                            <p>Depende de la versión: cada versión de Minecraft pide un Java específico, y cada instancia guarda el suyo con su configuración. Elegí el Java que corresponda a la versión que vas a jugar y queda configurado por instancia, sin afectar a las demás.</p>
+                            <p>Depende de la versión: las viejas (hasta 1.16.x) piden Java 8, las del medio 16/17 y las modernas (1.20.5 en adelante) 21. El launcher lo resuelve solo en modo automático u oficial de Mojang, o usa el runtime que descargaste o el de tu sistema según el modo elegido en Ajustes > Juego > Java. En Android corre un JRE 17 ARM64 pensado para el teléfono. El detalle está en <RouterLink to="/docs/java">Java</RouterLink>.</p>
                         </FaqItem>
                         <FaqItem pregunta="¿Es una cuenta premium? ¿Necesito tener el juego comprado?">
                             <p>No: la cuenta de StepLauncher no es premium ni genera cuentas del juego. Su Yggdrasil es una identidad alternativa e independiente que no desbloquea ni reemplaza la autenticación oficial: los servidores que exigen cuenta de Mojang o Microsoft la siguen exigiendo.</p>
@@ -320,33 +324,21 @@ onUnmounted(() => observador?.disconnect());
 </template>
 
 <style scoped lang="scss">
+@use '../Home/Styles/Home' as *;
+
 .Faq{
     display: flex;
     flex-direction: column;
     align-items: center;
     background: #000;
-    padding: 6.5rem 1.5rem 4rem 1.5rem;
+    padding: 8rem 1.5rem 4rem 1.5rem;
     .Top{
-        position: relative;
         display: flex;
         flex-direction: column;
         gap: 1.6rem;
         width: 100%;
-        max-width: 72rem;
+        max-width: 78rem;
         margin-bottom: 2.5rem;
-        // Mascota de ayuda: tarjeta enmarcada a la derecha de la
-        // intro, con sombra y sin blends ni flotación.
-        .DecoCard{
-            position: absolute;
-            right: 5rem;
-            bottom: 10rem;
-            height: 15rem;
-            width: auto;
-            filter: drop-shadow(0 0 1rem #000);
-            pointer-events: none;
-            user-select: none;
-            z-index: 5;
-        }
         .Intro{
             display: flex;
             flex-direction: column;
@@ -354,54 +346,45 @@ onUnmounted(() => observador?.disconnect());
             gap: .9rem;
             padding: 1.8rem 0 0 0;
             .Ruta{
-                display: flex;
-                align-items: center;
-                gap: .45rem;
+                @include etiqueta;
                 margin: 0;
-                font-size: .7rem;
-                text-transform: uppercase;
-                letter-spacing: .12em;
-                opacity: .55;
-                font-family: 'Lexend';
                 svg{
-                    width: 1rem;
-                    height: 1rem;
+                    width: .95rem;
+                    height: .95rem;
                 }
                 i{
                     width: 3px;
                     height: 3px;
                     border-radius: 99rem;
-                    background: #fff;
-                    opacity: .6;
+                    background: #ffffff59;
                 }
                 .Aqui{
-                    opacity: 1;
                     color: #fff;
                 }
             }
             h1{
                 margin: 0;
                 font-family: 'Lexend';
-                font-size: 2.6rem;
-                font-weight: 650;
-                line-height: 1.1;
-                letter-spacing: -.02em;
+                font-size: clamp(2.3rem, 5vw, 3.6rem);
+                font-weight: 700;
+                line-height: 1.02;
+                letter-spacing: -.03em;
             }
             .Bajada{
                 margin: 0;
-                max-width: 32rem;
+                max-width: 36rem;
                 font-size: .92rem;
-                line-height: 1.65;
-                opacity: .65;
+                line-height: 1.7;
+                color: #ffffff9e;
             }
             .Search{
                 display: flex;
                 align-items: center;
                 gap: .6rem;
                 width: 100%;
-                max-width: 32rem;
-                padding: .8rem 1rem;
-                border-radius: .8rem;
+                max-width: 34rem;
+                padding: .8rem 1.1rem;
+                border-radius: 99rem;
                 border: 1px solid #ffffff2e;
                 background: #ffffff0d;
                 box-shadow: 0 0 0 4px #ffffff08;
@@ -577,7 +560,7 @@ onUnmounted(() => observador?.disconnect());
         align-items: start;
         gap: 2rem;
         width: 100%;
-        max-width: 72rem;
+        max-width: 78rem;
         scroll-margin-top: 5rem;
         .Side{
             position: sticky;
@@ -588,7 +571,11 @@ onUnmounted(() => observador?.disconnect());
             gap: .15rem;
             max-height: calc(100dvh - 7rem);
             overflow-y: auto;
-            padding-left: .2rem;
+            padding: 1rem .8rem;
+            border: 1px solid #ffffff10;
+            border-radius: 1rem;
+            background: #ffffff03;
+            box-sizing: border-box;
             b{
                 margin-bottom: .4rem;
                 padding-left: .9rem;
@@ -728,26 +715,27 @@ onUnmounted(() => observador?.disconnect());
         align-items: center;
         gap: 1.2rem;
         width: 100%;
-        max-width: 72rem;
+        max-width: 78rem;
         margin-top: 2.5rem;
-        padding: 1.3rem 1.5rem;
+        padding: 1.4rem 1.5rem;
         border-radius: 1rem;
-        border: 1px solid #fff;
-        background: #fff;
-        color: #000;
+        border: 1px solid #ffffff14;
+        background: #070708;
+        color: #fff;
         .AyudaTxt{
             display: flex;
             flex-direction: column;
             gap: .25rem;
             b{
                 font-family: 'Lexend';
-                font-size: .95rem;
+                font-size: .98rem;
+                font-weight: 600;
             }
             p{
                 margin: 0;
                 font-size: .8rem;
-                line-height: 1.6;
-                opacity: .65;
+                line-height: 1.65;
+                color: #ffffff73;
             }
         }
         .Acciones{
@@ -760,33 +748,37 @@ onUnmounted(() => observador?.disconnect());
                 justify-content: center;
                 align-items: center;
                 gap: .4rem;
-                padding: .6rem 1.1rem;
-                border-radius: .55rem;
-                font-size: .8rem;
+                padding: .65rem 1.2rem;
+                border-radius: 99rem;
+                border: 1px solid transparent;
+                font-size: .82rem;
                 font-weight: 700;
                 font-family: inherit;
                 text-decoration: none;
                 cursor: pointer;
-                transition: filter 150ms, background 150ms;
+                transition: background 150ms, border-color 150ms, transform 150ms;
+                &:hover{
+                    transform: translateY(-1px);
+                }
                 svg{
                     width: 1rem;
                     height: 1rem;
                 }
             }
             .BtnPrimary{
-                background: #000;
-                color: #fff;
-                border: 1px solid #000;
+                background: #fff;
+                color: #000;
+                border-color: #fff;
                 &:hover{
-                    filter: brightness(1.6);
+                    background: #e6e6e6;
                 }
             }
             .Btn{
-                background: transparent;
-                color: #000;
-                border: 1px solid #00000030;
+                background: #ffffff0a;
+                color: #fff;
+                border-color: #ffffff22;
                 &:hover{
-                    background: #0000000d;
+                    background: #ffffff16;
                 }
             }
         }
@@ -795,9 +787,6 @@ onUnmounted(() => observador?.disconnect());
 @media (max-width: 1000px){
     .Faq{
         .Top{
-            .DecoCard{
-                display: none;
-            }
             .Intro{
                 padding-top: .5rem;
                 h1{
@@ -821,8 +810,9 @@ onUnmounted(() => observador?.disconnect());
                 gap: .5rem;
                 max-height: none;
                 overflow-x: auto;
-                padding-bottom: .3rem;
-                padding-left: 0;
+                padding: 0 0 .3rem 0;
+                border: 0;
+                background: transparent;
                 b{
                     display: none;
                 }

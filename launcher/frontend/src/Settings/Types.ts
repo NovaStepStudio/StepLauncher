@@ -14,7 +14,7 @@ export type SettingSectionId =
   | 'storage'
   | 'appearance'
   | 'shortcuts'
-  | 'experimental'
+  | 'about'
 
 // Condición de visibilidad: el campo solo se muestra si otro vale (o no) lo indicado.
 export interface FieldVisibility {

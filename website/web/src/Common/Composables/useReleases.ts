@@ -16,8 +16,10 @@ const OWNER = 'NovaStepStudio';
 const REPO = 'StepLauncher';
 const WORKER_BASE = 'https://steplauncher.stepnicka012.workers.dev/updates/steplauncher';
 
-const CLAVE_RELEASES = 'sl:releases';
+const CLAVE_RELEASES = 'sl:releases:v2';
 const CLAVE_REPO = 'sl:repo';
+const CLAVE_DOWNLOADS = 'sl:downloads';
+const SHIELDS_DOWNLOADS_URL = 'https://img.shields.io/github/downloads/NovaStepStudio/StepLauncher/total';
 
 export interface ReleaseAsset {
     name: string;
@@ -43,7 +45,7 @@ export interface RepoInfo {
     url: string;
 }
 
-export type PlatformKey = 'windows' | 'macos' | 'linux' | 'other';
+export type PlatformKey = 'windows' | 'macos' | 'linux' | 'android' | 'other';
 
 export type ReleaseChannel = 'stable' | 'beta' | 'alpha';
 
@@ -57,12 +59,16 @@ export function channelOf(tag: string, prerelease: boolean): ReleaseChannel {
 
 const releases = ref<GithubRelease[]>([]);
 const repo = ref<RepoInfo>({ stars: 0, forks: 0, url: `https://github.com/${OWNER}/${REPO}` });
+const downloads = ref<number | null>(null);
 const loaded = ref(false);
 const loading = ref(false);
 const error = ref('');
 
 export function platformOf(fileName: string): PlatformKey {
     const n = fileName.toLowerCase();
+    // Android va primero: sus nombres pueden traer "linux" en la UA del asset
+    // y el APK debe caer en su propio grupo apenas GitHub lo publique (2.7+).
+    if (n.endsWith('.apk') || n.endsWith('.aab') || n.includes('android')) return 'android';
     if (n.endsWith('.exe') || n.endsWith('.msi') || n.includes('windows') || n.includes('win64') || n.includes('win-') || n.includes('-win') || n.includes('win32')) return 'windows';
     if (n.endsWith('.dmg') || n.includes('macos') || n.includes('darwin') || n.includes('apple')) return 'macos';
     if (n.endsWith('.appimage') || n.endsWith('.deb') || n.endsWith('.rpm') || n.endsWith('.tar.gz') || n.includes('linux')) return 'linux';
@@ -81,13 +87,14 @@ export function archOf(fileName: string): string {
 // Tipo de paquete: instalador vs portable/binario suelto.
 export function kindOf(fileName: string): string {
     const n = fileName.toLowerCase();
+    if (n.endsWith('.apk') || n.endsWith('.aab')) return 'APK';
     if (n.includes('installer') || n.endsWith('.msi') || n.endsWith('.deb') || n.endsWith('.rpm')) return 'Instalador';
     if (n.endsWith('.zip') || n.endsWith('.appimage')) return 'Portable';
     return '';
 }
 
 export function assetsByPlatform(rel: GithubRelease | undefined): Record<PlatformKey, ReleaseAsset[]> {
-    const groups: Record<PlatformKey, ReleaseAsset[]> = { windows: [], macos: [], linux: [], other: [] };
+    const groups: Record<PlatformKey, ReleaseAsset[]> = { windows: [], macos: [], linux: [], android: [], other: [] };
     if (!rel) return groups;
     for (const a of rel.assets) groups[platformOf(a.name)].push(a);
     return groups;
@@ -130,6 +137,43 @@ async function fetchJson(url: string): Promise<RawRelease[]> {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`${url} respondió ${res.status}`);
     return (await res.json()) as RawRelease[];
+}
+
+// Trae TODAS las releases (no solo las últimas 10): el total de descargas
+// del proyecto vive repartido en el historial completo. Se corta cuando
+// una página viene incompleta o vacía, con un tope por seguridad.
+async function fetchTodasLasReleases(): Promise<RawRelease[]> {
+    const todas: RawRelease[] = [];
+    for (let pagina = 1; pagina <= 5; pagina++) {
+        const lote = await fetchJson(
+            `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=100&page=${pagina}`,
+        );
+        todas.push(...lote);
+        if (lote.length < 100) break;
+    }
+    return todas;
+}
+
+// Convierte el texto compacto de shields ("239", "1.2k", "3.4M") a número.
+function numeroCompacto(raw: string): number {
+    const texto = raw.trim().toLowerCase().replace(/,/g, '');
+    const match = texto.match(/^(\d+(?:\.\d+)?)\s*([kmb])?/);
+    if (!match) return 0;
+    const base = Number(match[1] ?? '0');
+    const sufijo = match[2] ?? '';
+    const escala = sufijo === 'k' ? 1e3 : sufijo === 'm' ? 1e6 : sufijo === 'b' ? 1e9 : 1;
+    return Math.round(base * escala);
+}
+
+// El badge de shields.io es la misma cifra que muestra el README y no
+// consume cuota de la API de GitHub.
+async function descargasDesdeBadge(): Promise<number> {
+    const res = await fetch(SHIELDS_DOWNLOADS_URL);
+    if (!res.ok) throw new Error(`shields.io respondió ${res.status}`);
+    const svg = await res.text();
+    const match = svg.match(/<title>downloads:\s*([^<]+)<\/title>/i);
+    if (!match) throw new Error('shields.io no devolvió las descargas');
+    return numeroCompacto(match[1] ?? '');
 }
 
 function mapearReleases(raw: RawRelease[]): GithubRelease[] {
@@ -180,11 +224,34 @@ async function loadReleases() {
         return;
     }
     try {
-        releases.value = mapearReleases(await fetchJson(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=10`));
+        releases.value = mapearReleases(await fetchTodasLasReleases());
     } catch {
         releases.value = await cargarDesdeWorker();
     }
     if (releases.value.length > 0) guardarCache(CLAVE_RELEASES, releases.value);
+}
+
+async function loadDownloads() {
+    const enCache = leerCache<number>(CLAVE_DOWNLOADS);
+    if (typeof enCache === 'number' && enCache > 0) {
+        downloads.value = enCache;
+        return;
+    }
+    try {
+        const total = await descargasDesdeBadge();
+        if (total > 0) {
+            downloads.value = total;
+            guardarCache(CLAVE_DOWNLOADS, total);
+            return;
+        }
+    } catch {
+        // Sin shields se usa la suma del historial de releases.
+    }
+    const total = releases.value.reduce(
+        (suma, release) => suma + release.assets.reduce((parcial, asset) => parcial + asset.downloads, 0),
+        0,
+    );
+    if (total > 0) downloads.value = total;
 }
 
 async function loadRepo() {
@@ -214,11 +281,16 @@ export function useReleases() {
         } finally {
             loading.value = false;
         }
-        // Estrellas/forks: mejor esfuerzo, no bloquean las descargas.
+        // Estrellas/forks y descargas totales: mejor esfuerzo, no bloquean.
         try {
             await loadRepo();
         } catch {
             // Se conservan los valores previos.
+        }
+        try {
+            await loadDownloads();
+        } catch {
+            // Si todo falla, la UI muestra el guion.
         }
     }
 
@@ -234,5 +306,5 @@ export function useReleases() {
         releases.value.filter((r) => !r.draft && channelOf(r.tag, r.prerelease) === 'alpha'),
     );
 
-    return { releases, repo, loaded, loading, error, load, stable, prerelease, main, betas, alphas, assetsByPlatform };
+    return { releases, repo, downloads, loaded, loading, error, load, stable, prerelease, main, betas, alphas, assetsByPlatform };
 }

@@ -110,27 +110,36 @@ func IsNativeClassifierEntry(lib Library) bool {
 }
 
 func ResolveNativeArtifact(lib Library, os, arch string) *Artifact {
-	exact := globalutils.NativeClassifierFor(os, arch)
-	if exact == "" {
+	candidates := globalutils.NativeClassifierCandidatesFor(os, arch)
+	if len(candidates) == 0 {
 		return nil
 	}
 
-	if lib.Name != "" && strings.HasSuffix(strings.ToLower(lib.Name), ":"+exact) {
-		if lib.Downloads != nil && lib.Downloads.Artifact != nil && lib.Downloads.Artifact.URL != "" {
-			return lib.Downloads.Artifact
+	// Entrada con el clasificador en el propio nombre maven
+	// (org.lwjgl:lwjgl:3.4.3:natives-linux): las versiones modernas publican
+	// cada jar nativo como una librería separada con su artifact.
+	if lib.Name != "" && lib.Downloads != nil && lib.Downloads.Artifact != nil &&
+		lib.Downloads.Artifact.URL != "" {
+		lower := strings.ToLower(lib.Name)
+		for _, candidate := range candidates {
+			if candidate != "" && strings.HasSuffix(lower, ":"+strings.ToLower(candidate)) {
+				return lib.Downloads.Artifact
+			}
 		}
-		return nil
 	}
 
 	if lib.Natives != nil && lib.Downloads != nil && lib.Downloads.Classifiers != nil {
-		key := NativeClassifierKey(lib, os, arch)
-		if key != "" {
+		// El clasificador que declara el propio version.json (p. ej. 1.8.9).
+		if key := NativeClassifierKey(lib, os, arch); key != "" {
 			if a, ok := lib.Downloads.Classifiers[key]; ok && a.URL != "" {
 				return &a
 			}
 		}
-		if a, ok := lib.Downloads.Classifiers[exact]; ok && a.URL != "" {
-			return &a
+		// Del más específico (arquitectura) al genérico del SO.
+		for _, candidate := range candidates {
+			if a, ok := lib.Downloads.Classifiers[candidate]; ok && a.URL != "" {
+				return &a
+			}
 		}
 	}
 
@@ -344,7 +353,7 @@ func BuildJavaRuntimeTasks(ver *VersionJSON, cfg Config) ([]DownloadTask, error)
 	if err := FetchJSON(cfg, list[0].Manifest.URL, "java/"+component+"/"+key, &jm); err != nil {
 		return nil, fmt.Errorf("fetch java manifest: %w", err)
 	}
-	runtimeBase := filepath.Join(cfg.WorkDir, "runtime")
+	runtimeBase := globalutils.JavaRuntimeRoot(cfg.WorkDir)
 	if cfg.JavaRuntimeDir != "" {
 		runtimeBase = cfg.JavaRuntimeDir
 	}

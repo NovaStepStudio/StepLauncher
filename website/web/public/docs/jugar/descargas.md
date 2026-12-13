@@ -49,7 +49,7 @@ Los instaladores del propio launcher, en cambio, se verifican con **SHA-256** de
 | Reintentos | Cuántas veces insiste por archivo | 15 |
 | Espera por stall | Cuánto espera sin avance antes de reintentar | 60 s |
 | Descargar Java | Si incluye el Java Runtime oficial | Activado |
-| Proxy | Solo para Minecraft (el actualizador usa conexión directa) | Apagado salvo que lo necesites |
+| Proxy | Solo para las descargas de Minecraft | Apagado salvo que lo necesites |
 | Verificar integridad | SHA1 + reparación automática | Activado |
 | Caché (TTL) | Cuánto guarda manifiestos, assets, versiones y modloaders | 24 h (48 h assets/Java) |
 

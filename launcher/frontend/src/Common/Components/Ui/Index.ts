@@ -26,3 +26,6 @@ export type {
   UiNotificationType,
 } from './UiNotifications/UiNotifications'
 export { clearNotifications, dismissNotification, notify } from './UiNotifications/UiNotifications'
+export { default as UiConfirm } from './UiConfirm/UiConfirm.vue'
+export type { ConfirmOptions } from './UiConfirm/UiConfirm'
+export { confirmAction } from './UiConfirm/UiConfirm'

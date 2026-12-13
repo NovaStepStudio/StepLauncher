@@ -1,12 +1,11 @@
 # Web y comunidad
 
-> Qué ofrece esta web además del launcher: descargas, historial, FAQ, panel de cuenta y comunidad.
+> Qué ofrece esta web además del launcher: descargas, FAQ, panel de cuenta y comunidad. Las notas de cada versión viven en los releases de GitHub.
 
 ## Esta web, sección por sección
 
 - **Inicio (`/`):** presentación, características y accesos a descarga.
 - **Descarga (`/download`):** última estable + betas/alphas, por plataforma, directo de GitHub.
-- **Historial (`/changelog`):** todas las versiones con sus notas Markdown originales, filtros por canal y buscador.
 - **FAQ (`/faq`):** respuestas cortas con buscador, temas y reportes de seguridad (Triage, VirusTotal, SmartScreen).
 - **Docs (`/docs`):** esta documentación que estás leyendo, renderizada con Marked desde `/docs/*.md`.
 - **Acerca de (`/about`):** proyecto, cómo funciona, stack y ecosistema.

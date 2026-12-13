@@ -1,0 +1,818 @@
+// Subpantalla de detalles de un mod (ficha real de Modrinth con pestañas).
+.mod-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.mod-detail-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.9rem 1.4rem 0.7rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.mod-detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.mod-detail-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.8rem;
+  height: 2.8rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-md);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.mod-detail-icon-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mod-detail-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.mod-detail-overline {
+  margin: 0;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.mod-detail-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mod-detail-subtitle {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mod-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.mod-detail-category {
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+// Tab bar con indicador deslizante.
+.mod-detail-tabs {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: transparent;
+}
+
+.mod-detail-tabs-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-primary);
+  transition: transform var(--ui-duration-normal) var(--ui-ease);
+  z-index: 1;
+}
+
+.mod-detail-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--ui-duration-fast) var(--ui-ease);
+  white-space: nowrap;
+  flex: 1;
+
+  &:hover {
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  &.is-active {
+    color: var(--color-text);
+  }
+}
+
+.mod-detail-tab-badge {
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+// Cuerpo del detalle (el contenido, galería incluida, no puede rebasarlo).
+.mod-detail-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem 1.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  // Las pestañas de lista y los estados ocupan un ancho cómodo de lectura.
+  & > *:not(.mod-detail-description) {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+}
+
+.mod-detail-description {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1rem;
+  align-items: start;
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+}
+
+// Tarjetas planas de la ficha y de los bloques.
+.mod-detail-card,
+.mod-detail-side-card {
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+}
+
+.mod-detail-about {
+  padding: 1.2rem 1.4rem 1.5rem;
+}
+
+.mod-detail-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.7rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.mod-detail-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.mod-detail-card-note {
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+// Ficha lateral.
+.mod-detail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.mod-detail-side-card {
+  padding: 1rem 1.1rem;
+}
+
+.mod-detail-side-title {
+  margin: 0 0 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.mod-detail-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+
+  & div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  & dt {
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+  }
+
+  & dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+}
+
+.mod-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.7rem;
+}
+
+.mod-detail-tag {
+  padding: 0.16rem 0.5rem;
+  border: var(--sl-border-width) var(--sl-border-style) color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+
+  &.is-muted {
+    border-color: var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+}
+
+.mod-detail-side-label {
+  margin: 0.55rem 0 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-text-faint);
+}
+
+.mod-detail-side-value {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.mod-detail-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.mod-detail-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.42rem 0.5rem;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
+}
+
+// Markdown de la descripción y de los changelogs (v-html saneado).
+.mod-markdown {
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+
+  & :deep(> :first-child) {
+    margin-top: 0;
+  }
+
+  & :deep(> :last-child) {
+    margin-bottom: 0;
+  }
+
+  & :deep(h1),
+  & :deep(h2),
+  & :deep(h3),
+  & :deep(h4),
+  & :deep(h5),
+  & :deep(h6) {
+    margin: 1.3rem 0 0.5rem;
+    color: var(--color-text);
+    font-family: var(--font-display);
+    line-height: 1.3;
+  }
+
+  & :deep(h1) {
+    font-size: 1.2rem;
+  }
+
+  & :deep(h2) {
+    font-size: 1.08rem;
+  }
+
+  & :deep(h3) {
+    font-size: 0.98rem;
+  }
+
+  & :deep(h4),
+  & :deep(h5),
+  & :deep(h6) {
+    font-size: 0.9rem;
+  }
+
+  & :deep(p) {
+    margin: 0.6rem 0;
+  }
+
+  & :deep(a) {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 2px;
+
+    &:hover {
+      text-decoration-color: var(--color-text);
+    }
+  }
+
+  & :deep(ul),
+  & :deep(ol) {
+    margin: 0.6rem 0;
+    padding-left: 1.35rem;
+  }
+
+  & :deep(li + li) {
+    margin-top: 0.2rem;
+  }
+
+  & :deep(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ui-radius-md);
+  }
+
+  & :deep(hr) {
+    margin: 1.1rem 0;
+    border: 0;
+    border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  }
+
+  & :deep(blockquote) {
+    margin: 0.8rem 0;
+    padding: 0.55rem 0.9rem;
+    border-left: 3px solid var(--color-border-strong);
+    border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+  }
+
+  & :deep(code) {
+    padding: 0.08rem 0.32rem;
+    border-radius: 4px;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: 0.85em;
+  }
+
+  & :deep(pre) {
+    margin: 0.7rem 0;
+    padding: 0.7rem 0.9rem;
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--color-surface-2);
+    overflow-x: auto;
+
+    & code {
+      padding: 0;
+      background: transparent;
+    }
+  }
+
+  & :deep(table) {
+    width: 100%;
+    margin: 0.8rem 0;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  & :deep(th),
+  & :deep(td) {
+    padding: 0.42rem 0.6rem;
+    border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  & :deep(th) {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-weight: 700;
+  }
+
+  & :deep(input[type='checkbox']) {
+    margin-right: 0.35rem;
+    accent-color: var(--color-primary);
+  }
+
+  &.is-compact {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+}
+
+// Barra de filtros del apartado de versiones.
+.mod-detail-version-toolbar {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.6fr) repeat(4, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  width: 100%;
+
+  :deep(.ui-text),
+  :deep(.ui-select) {
+    width: 100%;
+  }
+}
+
+.mod-detail-version-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.15rem;
+  margin: 0 0 0.1rem;
+  color: var(--color-text-faint);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-detail-changelog-item {
+  padding: 1rem 1.2rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+}
+
+.mod-detail-changelog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.6rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.mod-detail-changelog-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.mod-detail-changelog-name {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.mod-detail-changelog-side {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.mod-detail-changelog-date {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Píldora de versión y canal de publicación.
+.mod-detail-version-pill {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mod-detail-type {
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--ui-radius-pill);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.is-release {
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+
+  &.is-beta {
+    background: color-mix(in srgb, var(--color-warning) 16%, transparent);
+    color: var(--color-warning);
+  }
+
+  &.is-alpha {
+    background: color-mix(in srgb, var(--color-danger) 16%, transparent);
+    color: var(--color-danger);
+  }
+}
+
+// Versiones descargables.
+.mod-detail-versions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mod-detail-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+}
+
+.mod-detail-version-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.mod-detail-version-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mod-detail-version-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.mod-detail-version-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.mod-detail-version-tag {
+  padding: 0.12rem 0.45rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+
+  &.is-muted {
+    border-color: transparent;
+    background: transparent;
+    padding-inline: 0;
+    color: var(--color-text-faint);
+  }
+}
+
+.mod-detail-version-file {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mod-detail-version-side {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+.mod-detail-version-date {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Paginador de historial y versiones.
+.mod-detail-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.4rem 0 0;
+}
+
+.mod-detail-page-label {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+// Estados de carga y error.
+.mod-detail-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.2rem 1.4rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+}
+
+.mod-detail-skel-line,
+.mod-detail-skel-thumb,
+.mod-detail-skel-row {
+  display: block;
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-2);
+  animation: sl-pulse-soft calc(1400ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+}
+
+.mod-detail-skel-line {
+  width: 100%;
+  height: 0.78rem;
+
+  &.is-title {
+    width: 38%;
+    height: 1.25rem;
+  }
+
+  &.is-short {
+    width: 58%;
+  }
+}
+
+.mod-detail-skeleton.is-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.mod-detail-skel-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--ui-radius-md);
+}
+
+.mod-detail-skel-row {
+  width: 100%;
+  height: 4.4rem;
+  border-radius: var(--ui-radius-lg);
+}
+
+.mod-detail-feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 2rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+  text-align: center;
+}
+
+.mod-detail-feedback-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 1000px) {
+  .mod-detail-description {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 950px) {
+  .mod-detail-version-toolbar {
+    grid-template-columns: minmax(12rem, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .mod-detail-topbar {
+    align-items: flex-start;
+  }
+
+  .mod-detail-category {
+    display: none;
+  }
+
+  .mod-detail-version-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mod-detail-version-side {
+    justify-content: flex-end;
+  }
+
+  .mod-detail-skeleton.is-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

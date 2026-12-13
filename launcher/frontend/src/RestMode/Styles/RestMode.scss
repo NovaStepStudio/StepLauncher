@@ -1,0 +1,77 @@
+// Estilos del modo reposo del launcher.
+// Superficie plana y oscura, sin animaciones: mientras el juego corre el
+// WebView no debe gastar CPU ni GPU. La ficha se queda siempre centrada: el
+// margen de la SurfaceView no debe desplazar el contenido del reposo.
+.rest-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+.rest-mode-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: min(26rem, 100%);
+  padding: 1.75rem 1.5rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--ui-shadow-lg);
+  text-align: center;
+}
+
+.rest-mode-mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.35rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+.rest-mode-overline {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.rest-mode-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.rest-mode-version {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.rest-mode-instance {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.rest-mode-hint {
+  max-width: 22rem;
+  margin: 0.65rem 0 0;
+  color: var(--color-text-faint);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

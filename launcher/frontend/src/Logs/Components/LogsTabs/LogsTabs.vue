@@ -36,6 +36,19 @@
       <span>Logs del Launcher</span>
       <span v-if="launcherCount > 0" class="logs-tab-badge">{{ launcherCount }}</span>
     </button>
+    <button
+      v-if="showStepRuntime"
+      type="button"
+      role="tab"
+      class="logs-tab"
+      :class="{ 'is-active': tab === 'stepruntime' }"
+      :aria-selected="tab === 'stepruntime'"
+      @click="select('stepruntime')"
+    @keydown="onKeydown('stepruntime', $event)"
+    >
+      <span>StepRuntime</span>
+      <span v-if="stepRuntimeCount > 0" class="logs-tab-badge">{{ stepRuntimeCount }}</span>
+    </button>
   </div>
 </template>
 

@@ -8,8 +8,8 @@
 import { computed, ref } from 'vue'
 import type { CSSProperties } from 'vue'
 import { notify } from '@/Common/Components/Ui/Index'
-import { applyCustomBackground } from '@/Common/Composables/Background'
-import { readScreenshotAsDataUrl, setScreenshotAsBackground } from '@/Common/NativeWails/Index'
+import { applyCustomBackground, loadBackgroundFromBackend } from '@/Common/Composables/Background'
+import { downloadGalleryImageAsBackground, readScreenshotAsDataUrl, setScreenshotAsBackground } from '@/Common/NativeWails/Index'
 import { displayShotDate, formatShotSize, loadShotImage } from '../../Shots'
 import type { ScreenshotItem } from '../../Types'
 
@@ -25,6 +25,16 @@ export interface ScreenshotViewerProps {
   items: ScreenshotItem[]
   // Índice visible en esa lista.
   index: number
+  // Imágenes resueltas por el anfitrión (id → URL de <img>) para ítems de
+  // ejemplo sin archivo en disco; presentes, se saltan la lectura del backend.
+  staticImages?: Record<string, string>
+  // Versión a tamaño completo de las imágenes estáticas (id → URL) para el
+  // visor. Si falta, se usa la misma imagen estática.
+  staticFullImages?: Record<string, string>
+  // Muestra la fecha y el tamaño (false = solo el índice de la galería).
+  showMeta?: boolean
+  // Permite colocar la imagen como fondo del launcher (false = se oculta).
+  allowBackground?: boolean
 }
 
 // Crea el estado del visor.
@@ -82,6 +92,14 @@ export function useScreenshotViewer(props: ScreenshotViewerProps) {
       return
     }
     const mine = (loadToken += 1)
+    // Con imagen estática no se pide nada al backend. Para el visor manda la
+    // versión completa si el anfitrión la tiene; si no, la miniatura.
+    const staticImage = props.staticFullImages?.[item.id] ?? props.staticImages?.[item.id]
+    if (staticImage !== undefined) {
+      fullLoading.value = false
+      fullUrl.value = staticImage
+      return
+    }
     fullLoading.value = true
     try {
       const url = await loadShotImage(item.path)
@@ -151,8 +169,30 @@ export function useScreenshotViewer(props: ScreenshotViewerProps) {
   // Coloca la visible como fondo del launcher (persiste en el backend y se
   // aplica en vivo).
   async function applyAsBackground(): Promise<void> {
+    if (props.allowBackground === false) {
+      return
+    }
     const item = current.value
     if (item === null || applying.value) {
+      return
+    }
+    // Las imágenes de galerías remotas se descargan primero en cache del
+    // launcher (se persisten como fondo y se aplican en vivo).
+    const staticImage = props.staticImages?.[item.id] ?? props.staticFullImages?.[item.id]
+    if (staticImage !== undefined) {
+      applying.value = true
+      try {
+        const remoteUrl = props.staticFullImages?.[item.id] ?? staticImage
+        const rel = await downloadGalleryImageAsBackground(remoteUrl, '', '', item.name)
+        if (rel === '') {
+          notify({ type: 'danger', title: 'No se pudo aplicar', message: 'No se pudo guardar la imagen como fondo.' })
+          return
+        }
+        await loadBackgroundFromBackend()
+        notify({ type: 'success', title: 'Fondo actualizado', message: item.name })
+      } finally {
+        applying.value = false
+      }
       return
     }
     applying.value = true

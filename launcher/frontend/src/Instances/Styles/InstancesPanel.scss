@@ -237,8 +237,14 @@
 // Rejilla de tarjetas de instancia (o una sola columna en vista de filas).
 .instances-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: 0.8rem;
+
+  // En la vista en tarjetas todas las filas comparten la misma altura, de
+  // modo que ninguna tarjeta queda desalineada por tener más contenido.
+  &:not(.is-rows) {
+    grid-auto-rows: 22rem;
+  }
 }
 
 .instances-grid.is-rows {
@@ -325,16 +331,65 @@
   border-radius: var(--ui-radius-sm);
 }
 
-// En estrecho las herramientas bajan a su propia fila.
+// En estrecho el subtítulo va en su propia fila y las herramientas se
+// acomodan solas: nunca más columnas de las que caben, sin desbordes.
+@media (max-width: 1100px) {
+  .instances-page {
+    gap: 0.9rem;
+    padding: 1rem 1rem 1.6rem;
+  }
+
+  .instances-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .instances-tools {
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .instances-tools {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  // "Crear" ocupa toda la fila en vez de quedarse en media celda.
+  .instances-tools > .ui-button {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 }
 
 @media (max-width: 640px) {
+  .instances-topbar {
+    flex-wrap: wrap;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .instances-titles {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .instances-title {
+    font-size: 1.05rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .instances-tools {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  // El mínimo de 10 rem del desplegable no debe forzar un scroll horizontal.
+  .instances-tools > .ui-select {
+    min-width: 0;
+  }
+
+  .instances-tools > .ui-button {
+    justify-self: stretch;
   }
 
   .instances-summary {

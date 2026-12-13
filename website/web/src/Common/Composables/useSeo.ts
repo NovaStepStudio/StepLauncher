@@ -1,6 +1,6 @@
 // ============================================================================
 // Composable useSeo — OpenGraph y metadatos dinámicos por ruta.
-// Cada dominio (/, /download, /about, /changelog, /auth, ...) muestra su
+// Cada dominio (/, /download, /about, /auth, ...) muestra su
 // propio título, descripción, canónica y OpenGraph para que lo compartido
 // coincida con lo que se está viendo. Los crawlers sin JS leen el index.html
 // (valores de inicio = home); el router actualiza el DOM en cada navegación.

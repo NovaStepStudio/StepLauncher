@@ -3,7 +3,7 @@
 // crear un respaldo zip, clonar la instancia, verificar la integridad de
 // sus versiones y borrarla. Solo necesita el nombre, así que no ata al
 // padre (que puede recargar la ficha mientras esto trabaja).
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { notify } from '@/Common/Components/Ui/Index'
 import {
   backupGameInstance,
@@ -11,7 +11,9 @@ import {
   cloneGameInstance,
   deleteGameInstance,
   gameInstanceVerifyStatus,
+  getGameInstance,
   startGameInstanceVerify,
+  updateGameInstanceConfig,
   verifyGameInstance,
   type InstanceVerifyResult,
   type InstanceVerifyState,
@@ -54,6 +56,10 @@ export function useInstanceMore(
   let verifyTimer = 0
   // Borrado armado (pide el segundo toque).
   const confirmDelete = ref<boolean>(false)
+  // Respaldo automático.
+  const backupSchedule = ref<string>('off')
+  const backupInterval = ref<string>('24')
+  const savingBackupSchedule = ref<boolean>(false)
 
   // Verificando ahora mismo (barra en vivo).
   const verifying = computed<boolean>(() => verifyState.value.state === 'verifying')
@@ -112,6 +118,41 @@ export function useInstanceMore(
   function cancelClone(): void {
     cloneOpen.value = false
     cloneError.value = ''
+  }
+
+  // Guarda la planificación de respaldos automáticos.
+  async function saveBackupSchedule(): Promise<void> {
+    if (savingBackupSchedule.value) {
+      return
+    }
+    savingBackupSchedule.value = true
+    try {
+      const failure = await updateGameInstanceConfig(props.name, {
+        version: '',
+        javaExec: '',
+        minRam: null,
+        maxRam: null,
+        useOfficialJava: null,
+        fullscreen: null,
+        customResolution: null,
+        resWidth: null,
+        resHeight: null,
+        javaArgs: null,
+        gameArgs: null,
+        serverAddress: '',
+        serverPort: null,
+        detailedLogs: null,
+        backupSchedule: backupSchedule.value,
+        backupInterval: backupSchedule.value === 'hours' || backupSchedule.value === 'days' ? Math.max(1, Number.parseInt(backupInterval.value, 10) || 1) : null,
+      })
+      if (failure !== null) {
+        notify({ type: 'danger', title: 'No se pudo guardar', message: failure })
+        return
+      }
+      notify({ type: 'success', title: 'Respaldo automático', message: backupSchedule.value })
+    } finally {
+      savingBackupSchedule.value = false
+    }
   }
 
   // Clona la instancia.
@@ -196,6 +237,16 @@ export function useInstanceMore(
   }
 
   // Si la pestaña se desmonta, para el sondeo de la verificación.
+  onMounted(() => {
+    void (async () => {
+      const detail = await getGameInstance(props.name)
+      if (detail !== null) {
+        backupSchedule.value = detail.settings.backupSchedule.trim() !== '' ? detail.settings.backupSchedule : 'off'
+        backupInterval.value = detail.settings.backupInterval !== null ? String(detail.settings.backupInterval) : '24'
+      }
+    })()
+  })
+
   onUnmounted(() => {
     stopVerifyPoll()
   })
@@ -203,6 +254,9 @@ export function useInstanceMore(
   return {
     backingUp,
     backupPath,
+    backupSchedule,
+    backupInterval,
+    savingBackupSchedule,
     cloneOpen,
     cloneName,
     cloneCopyVersions,
@@ -219,6 +273,7 @@ export function useInstanceMore(
     openClone,
     cancelClone,
     submitClone,
+    saveBackupSchedule,
     startVerify,
     cancelVerify,
     remove,

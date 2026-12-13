@@ -6,5 +6,36 @@
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
-  max-width: 52rem;
+  // El ancho y centrado los da el panel de detalle: todas las pestañas
+  // comparten el mismo marco y no "saltan" al cambiar de una a otra.
+  padding: 0.9rem 1rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.instance-launch-adds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.instance-launch-group {
+  padding: 0.3rem 0.1rem 0.5rem;
+  border: none;
+  background: transparent;
+}
+
+.instance-launch-group > .instance-grid {
+  margin-top: 0.45rem;
+}
+
+@media (max-width: 700px) {
+  .instance-launch {
+    padding: 0.75rem;
+  }
+
+  .instance-launch .ui-select {
+    min-width: 0;
+  }
 }

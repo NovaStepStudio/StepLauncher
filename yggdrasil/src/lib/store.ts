@@ -2,12 +2,12 @@
 // - Usuarios: `auth.users` vía `signInWithPassword` (verifica contraseña real).
 // - Perfiles: `public.profiles` (`username` + `mc_uuid`, únicos).
 // - Tokens/sesiones: tablas propias `ygg_tokens` / `ygg_joins` (ver `db/`).
-// Todo acceso usa `service_role` en servidor y nunca expone filas crudas.
+// Todo acceso usa la secret key en servidor y nunca expone filas crudas.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { YggEnvSafe } from "../env";
 import type { McProfile, YggToken } from "../types/app";
-import { hyphenateUuid, joinExpiryIso, newAccessToken, tokenExpiryIso } from "./crypto";
+import { hyphenateUuid, joinExpiryIso, newAccessToken, sha256Hex, tokenExpiryIso } from "./crypto";
 
 export interface LoginOk {
   userId: string;
@@ -16,7 +16,7 @@ export interface LoginOk {
 
 /** Cliente administrativo (bypass RLS). Solo en servidor, jamás al cliente. */
 export function adminClient(env: YggEnvSafe): SupabaseClient {
-  return createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
+  return createClient(env.supabaseUrl, env.supabaseSecretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
@@ -31,12 +31,12 @@ export async function verifyCredentials(
   email: string,
   password: string,
 ): Promise<LoginOk | null> {
-  const anon = createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  const anon = createClient(env.supabaseUrl, env.supabasePublishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data, error } = await anon.auth.signInWithPassword({ email, password });
   if (error || !data.user || !data.session) return null;
-  // Sin email confirmado no se juega (igual que `api/` exige confirmación).
+  // Sin email confirmado no se juega (las cuentas de `api/` nacen confirmadas).
   if (!data.user.email_confirmed_at && !data.user.confirmed_at) return null;
   return { userId: data.user.id, email: data.user.email ?? null };
 }
@@ -44,7 +44,7 @@ export async function verifyCredentials(
 /**
  * Resuelve un identificador (email o nombre de jugador) a email.
  * Reutiliza la función `email_for_username` creada por `api/` (revocada salvo
- * `service_role`, por eso solo funciona con el cliente admin).
+ * la secret key, por eso solo funciona con el cliente admin).
  */
 export async function resolveEmail(env: YggEnvSafe, identifier: string): Promise<string | null> {
   const id = identifier.trim();
@@ -358,7 +358,7 @@ export async function checkJoin(
 }
 
 /** Interruptores del juego de una cuenta (`profiles.mc_realms_enabled`, `mc_friends_enabled`). */
-// Usa el cliente admin (documentado: `service_role` en servidor) porque el
+// Usa el cliente admin (documentado: la secret key en servidor) porque el
 // juego llama sin sesión de Supabase; solo devuelve dos booleanos, nada sensible.
 export interface StepFeatures {
   realms: boolean;
@@ -493,7 +493,7 @@ export async function touchTokenPresence(
  * - `lastSeen`: actividad más reciente entre el último heartbeat
  *   (`ygg_tokens.last_seen_at`), la emisión del token (`issued_at`) y los
  *   joins (`ygg_joins.created_at/verified_at`); `0` si no hay registro.
- * Solo lee con `service_role`, igual que el resto de este archivo, y nunca
+ * Solo lee con la secret key, igual que el resto de este archivo, y nunca
  * expone filas crudas.
  */
 export async function fetchFriendsPresence(env: YggEnvSafe, userId: string): Promise<FriendPresence[]> {
@@ -595,4 +595,169 @@ export async function fetchFriendsPresence(env: YggEnvSafe, userId: string): Pro
     const legacy = beatMs === 0 && tokenMs > 0;
     return { id: f.id, online: fresh || legacy, lastSeen };
   });
+}
+
+/**
+ * Respaldo directo de actividad del launcher sobre `profiles` (ADR-Y18):
+ * se usa solo cuando el puente con la API no está configurado o falla, para
+ * que último inicio y versiones del launcher se rellenen igual. Espeja lo
+ * que hace `POST /v1/service/accounts/activity` de la API; best-effort: si
+ * la escritura falla (p. ej. columnas aún no aplicadas), se registra y el
+ * juego sigue. Usa la secret key en servidor, como el resto de este archivo.
+ */
+export async function reportLauncherActivity(
+  env: YggEnvSafe,
+  userId: string,
+  datos: { launcherVersion?: string; mcVersion?: string },
+): Promise<void> {
+  try {
+    const payload: Record<string, string> = { last_launcher_at: new Date().toISOString() };
+    if (datos.launcherVersion) payload["last_launcher_version"] = datos.launcherVersion;
+    if (datos.mcVersion) payload["last_mc_version"] = datos.mcVersion;
+    const { error } = await adminClient(env).from("profiles").update(payload).eq("user_id", userId);
+    if (error) console.error("reportLauncherActivity:", error.message);
+  } catch (e) {
+    console.error("reportLauncherActivity:", (e as Error)?.message ?? e);
+  }
+}
+
+/**
+ * Respaldo directo de presencia del launcher sobre `profiles` (ADR-Y18),
+ * espejo de `POST /v1/service/accounts/presence` de la API: al venir guarda
+ * el SHA-256 del `clientToken` normalizado (sin guiones, minúsculas); al ir,
+ * solo apaga si es la sesión vigente. Best-effort como la actividad.
+ */
+export async function reportLauncherPresence(
+  env: YggEnvSafe,
+  userId: string,
+  clientToken: string | undefined,
+  online: boolean,
+): Promise<void> {
+  try {
+    const admin = adminClient(env);
+    if (online) {
+      const payload: Record<string, unknown> = {
+        launcher_online: true,
+        last_launcher_at: new Date().toISOString(),
+        launcher_revoked_at: null,
+      };
+      if (clientToken) {
+        payload["launcher_client_token_hash"] = await sha256Hex(clientToken.replace(/-/g, "").toLowerCase());
+      }
+      const { error } = await admin.from("profiles").update(payload).eq("user_id", userId);
+      if (error) console.error("reportLauncherPresence:", error.message);
+      return;
+    }
+    if (clientToken) {
+      const hash = await sha256Hex(clientToken.replace(/-/g, "").toLowerCase());
+      const { data } = await admin
+        .from("profiles")
+        .select("launcher_client_token_hash")
+        .eq("user_id", userId)
+        .maybeSingle();
+      const actual = (data as { launcher_client_token_hash?: unknown } | null)?.launcher_client_token_hash;
+      if (actual !== hash) return;
+    }
+    const { error } = await admin
+      .from("profiles")
+      .update({ launcher_online: false, launcher_client_token_hash: null })
+      .eq("user_id", userId);
+    if (error) console.error("reportLauncherPresence:", error.message);
+  } catch (e) {
+    console.error("reportLauncherPresence:", (e as Error)?.message ?? e);
+  }
+}
+
+/** Ajustes de la cuenta para el dashboard del launcher (sin datos sensibles). */
+export interface AccountSettings {
+  username: string;
+  publicProfile: boolean;
+  online: boolean;
+  lastHealthAt: string | null;
+}
+
+export async function fetchAccountSettings(env: YggEnvSafe, userId: string): Promise<AccountSettings | null> {
+  const admin = adminClient(env);
+  const { data, error } = await admin
+    .from("profiles")
+    .select("username, launcher_online, last_launcher_at")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error || !data) return null;
+  const row = data as { username?: unknown; launcher_online?: unknown; last_launcher_at?: unknown };
+  return {
+    username: typeof row.username === "string" ? row.username : "",
+    publicProfile: true,
+    online: row.launcher_online === true,
+    lastHealthAt: typeof row.last_launcher_at === "string" ? row.last_launcher_at : null,
+  };
+}
+
+export type UpdateUsernameResult = { ok: true } | { taken: true } | { error: string };
+
+/**
+ * Renombra al jugador (unicidad vía RPC como en `api/`). El UUID offline lo
+ * sigue el trigger de la BD al cambiar el username, salvo premium enlazado.
+ */
+export async function updateAccountUsername(
+  env: YggEnvSafe,
+  userId: string,
+  username: string,
+): Promise<UpdateUsernameResult> {
+  const admin = adminClient(env);
+  const { data: taken, error: rpcError } = await admin.rpc("username_taken", { p_username: username });
+  if (rpcError) return { error: rpcError.message };
+  if (taken === true) return { taken: true };
+  const { error } = await admin.from("profiles").update({ username }).eq("user_id", userId);
+  if (error) {
+    if (error.code === "23505") return { taken: true };
+    return { error: error.message };
+  }
+  return { ok: true };
+}
+
+/**
+ * Guarda una skin/capa PNG en el bucket público `avatars` de la API
+ * (`<user_id>/skin.png|cape.png`, nombre canónico siempre) y enlaza el
+ * perfil. Para skins guarda además `skin_model` (`classic` por defecto,
+ * `slim` para brazos delgados tipo Alex). Devuelve la URL pública.
+ */
+export async function storeUploadedTexture(
+  env: YggEnvSafe,
+  userId: string,
+  kind: "skin" | "cape",
+  bytes: Uint8Array,
+  skinModel: "classic" | "slim" = "classic",
+): Promise<string | null> {
+  const admin = adminClient(env);
+  const path = `${userId}/${kind}.png`;
+  const { error } = await admin.storage
+    .from("avatars")
+    .upload(path, new Blob([bytes.buffer as ArrayBuffer], { type: "image/png" }), { upsert: true, contentType: "image/png" });
+  if (error) {
+    console.error(`storeUploadedTexture (${kind}):`, error.message);
+    return null;
+  }
+  const url = admin.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  if (kind === "skin") {
+    await admin.from("profiles").update({ skin_url: url, skin_model: skinModel }).eq("user_id", userId);
+  } else {
+    await admin.from("profiles").update({ cape_url: url }).eq("user_id", userId);
+  }
+  return url;
+}
+
+/**
+ * Borra la cuenta Step completa (auth + perfil en cascada) y revoca los
+ * tokens Yggdrasil. Devuelve el mensaje de error o null si salió bien.
+ */
+export async function deleteStepAccount(env: YggEnvSafe, userId: string): Promise<string | null> {
+  const admin = adminClient(env);
+  await revokeAllForUser(env, userId);
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) {
+    console.error("deleteStepAccount:", error.message);
+    return error.message;
+  }
+  return null;
 }

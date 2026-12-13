@@ -1,5 +1,7 @@
 package config
 
+import platform "StepLauncher/internal/System/Platform"
+
 // SetGameLogsConfig guarda los ajustes del panel de registros del juego.
 func (m *Manager) SetGameLogsConfig(cfg GameLogsConfig) error {
 	m.mu.Lock()
@@ -224,14 +226,6 @@ func (m *Manager) SetIntegritySector(s string) error {
 	return m.Save()
 }
 
-func (m *Manager) SetCheckForUpdatesOnStart(v bool) error {
-	m.mu.Lock()
-	m.cfg.Launcher.CheckForUpdatesOnStart = v
-	m.mu.Unlock()
-	m.logf("CheckForUpdatesOnStart -> %v", v)
-	return m.Save()
-}
-
 func (m *Manager) SetLaunchAfterInstall(v bool) error {
 	m.mu.Lock()
 	m.cfg.Launcher.LaunchAfterInstall = v
@@ -263,8 +257,12 @@ func (m *Manager) SetUIScale(percent int) error {
 	if percent < 50 {
 		percent = 50
 	}
-	if percent > 200 {
-		percent = 200
+	maxUIScale := 200
+	if platform.IsAndroid() {
+		maxUIScale = 125
+	}
+	if percent > maxUIScale {
+		percent = maxUIScale
 	}
 	m.cfg.Personalization.UIScale = percent
 	m.mu.Unlock()

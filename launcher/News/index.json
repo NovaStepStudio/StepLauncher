@@ -1,7 +1,15 @@
 {
-  "latest": "2.6.0",
+  "latest": "2.7.0",
   "old":"./v1/Releases/index.json",
   "content": [
+    {
+      "version": "2.7.0",
+      "path": "./StepLauncher-2.7.0/news.json",
+      "title": "StepLauncher 2.7.0 — Panel de mods y lista de contenido",
+      "date": "2026-10-25",
+      "type": "changes",
+      "changelog": "./StepLauncher-2.7.0/StepLauncher-2.7.0.md"
+    },
     {
       "version": "2.6.0",
       "path": "./StepLauncher-2.6.0/news.json",

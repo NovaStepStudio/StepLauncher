@@ -38,7 +38,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.9rem 1.1rem 0.4rem;
+  padding: 0.9rem 1.1rem 0.8rem;
+}
+
+.settings-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .settings-title {
@@ -49,19 +55,46 @@
   text-shadow: var(--sl-display-shadow, none);
 }
 
+// Plegado es solo el icono; al desplegarse crece lo justo para escribir.
 .settings-search {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin: 0.4rem 1.1rem 0.6rem;
-  padding: 0.55rem 0.7rem;
+  gap: 0.5rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0 0.45rem;
   border-radius: var(--ui-radius-md);
-  background: var(--color-surface-2);
   color: var(--color-text-muted);
+  transition:
+    width var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover {
+    background: var(--color-surface-2);
+  }
+
+  &.is-expanded {
+    width: 13rem;
+    background: var(--color-surface-2);
+  }
+}
+
+.settings-search-toggle {
+  display: grid;
+  place-items: center;
+  // Ocupa todo el contenido del contenedor para que el icono quede centrado.
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }
 
 .settings-search-input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: transparent;
   color: var(--color-text);
@@ -420,6 +453,13 @@
   box-shadow: var(--ui-shadow-lg);
   overflow: hidden;
   animation: var(--sl-anim-panel);
+}
+
+// Gestor de Java: necesita más ancho para las tarjetas de proveedor y las
+// compilaciones (el resto de subpaneles mantiene su medida).
+.settings-subpanel--wide {
+  width: min(920px, 100%);
+  max-height: min(680px, 100%);
 }
 
 .settings-subheader {

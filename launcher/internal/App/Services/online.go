@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"net"
 	"sync"
 	"time"
@@ -16,13 +17,22 @@ const (
 	// Vigencia de la caché: menos que el sondeo del frontend para que un corte
 	// se note en la siguiente pasada.
 	onlineCacheTTL = 10 * time.Second
-	// Margen del dial: corto, para no dejar esperando al binding.
-	onlineDialTimeout = 2 * time.Second
+	// Presupuesto total del sondeo. Se lanzan todos los destinos a la vez y en
+	// cuanto uno responde hay red, así que rara vez se agota.
+	onlineProbeBudget = 3 * time.Second
 )
 
-// Destinos de sondeo en IP literal (no dependen del DNS, que también cae sin
-// red). Con que uno conteste ya hay salida a internet.
-var onlineProbeTargets = []string{"1.1.1.1:443", "8.8.8.8:53"}
+// Destinos de sondeo. Se prueban varios en paralelo porque una red puede
+// bloquear una IP concreta (firewalls de empresa, ISPs) sin que el usuario
+// esté sin internet. Los literales de IP no dependen del DNS; los nombres son
+// los servicios que el launcher necesita de verdad.
+var onlineProbeTargets = []string{
+	"1.1.1.1:443",
+	"8.8.8.8:53",
+	"9.9.9.9:53",
+	"launchermeta.mojang.com:443",
+	"api.modrinth.com:443",
+}
 
 // Último sondeo conocido. El mutex solo cubre estos campos: el dial va fuera
 // para no bloquear ni el hilo principal ni a otro binding.
@@ -33,18 +43,35 @@ var (
 	onlinePending bool
 )
 
-// probeInternet diala los destinos de sondeo: si alguno contesta, hay red.
+// probeInternet diala los destinos de sondeo en paralelo: si alguno contesta,
+// hay red. El presupuesto total está acotado para no dejar colgado al binding.
 func probeInternet() bool {
+	ctx, cancel := context.WithTimeout(context.Background(), onlineProbeBudget)
+	defer cancel()
+
+	success := make(chan struct{}, 1)
 	for _, target := range onlineProbeTargets {
-		conn, err := net.DialTimeout("tcp", target, onlineDialTimeout)
-		if err != nil {
-			continue
-		}
-		// Solo importa que haya conectado: se cierra ya.
-		_ = conn.Close()
-		return true
+		go func(address string) {
+			var dialer net.Dialer
+			conn, err := dialer.DialContext(ctx, "tcp", address)
+			if err != nil {
+				return
+			}
+			// Solo importa que haya conectado: se cierra ya.
+			_ = conn.Close()
+			select {
+			case success <- struct{}{}:
+			default:
+			}
+		}(target)
 	}
-	return false
+
+	select {
+	case <-success:
+		return true
+	case <-ctx.Done():
+		return false
+	}
 }
 
 // IsOnline dice si hay internet ahora mismo (sin cachear: el frontend lo pide

@@ -11,7 +11,7 @@ onMounted(() => load());
 </script>
 
 <template>
-    <div class="Footer">
+    <footer class="Footer">
         <div class="Content">
             <div class="Brand">
                 <div class="BrandName">
@@ -26,7 +26,6 @@ onMounted(() => load());
                     <b>Navegación</b>
                     <RouterLink to="/">Inicio</RouterLink>
                     <RouterLink to="/download">Descarga</RouterLink>
-                    <RouterLink to="/changelog">Historial</RouterLink>
                     <RouterLink to="/docs">Docs</RouterLink>
                     <RouterLink to="/branding">Branding</RouterLink>
                     <RouterLink to="/faq">FAQ</RouterLink>
@@ -64,159 +63,181 @@ onMounted(() => load());
             <span>© 2026 NovaStepStudio • GPL-3.0</span>
             <i></i>
             <span>Hecho con Wails + Vue</span>
+            <i></i>
+            <span>Windows · macOS · Linux</span>
         </div>
-    </div>
+        <div class="Wordmark" aria-hidden="true">StepLauncher</div>
+    </footer>
 </template>
 
 <style scoped lang="scss">
 .Footer{
     position: relative;
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 3rem 5rem;
-    gap: 2rem;
-    margin: auto;
-    border-top: 1px solid #ffffff14;
-    z-index: 1;
-    &::after{
-        content:'';
-        position:absolute;
-        inset:0;
-        width: 100%;
-        height:100%;
-        background: linear-gradient(#000000e6,#000000f2), url('../../assets/background/5.webp');
-        background-position: center center;
-        background-size: cover;
-        z-index: -1;
-    }
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
-    }
+    padding: 4rem 0 3.5rem 0;
+    background: #000;
+    border-top: 1px solid #ffffff12;
+    overflow: clip;
+    box-sizing: border-box;
     .Content{
-        width: 100%;
-        justify-content: space-between;
+        width: min(calc(100% - 4rem), 78rem);
+        margin-inline: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 2fr);
+        align-items: start;
+        gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    .Brand{
+        display: flex;
+        flex-direction: column;
         align-items: flex-start;
-        gap: 2rem;
-        .Brand{
-            flex-direction:column;
-            align-items:flex-start;
-            gap: .7rem;
-            max-width: 22rem;
-            .BrandName{
-                gap: .5rem;
-                img{
-                    width: 2.2rem;
-                    height: 2.2rem;
-                    object-fit: contain;
-                }
-                b{
-                    font-family: 'Lexend';
-                    font-size: 1.1rem;
-                }
+        gap: .85rem;
+        max-width: 23rem;
+        .BrandName{
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            img{
+                width: 2.2rem;
+                height: 2.2rem;
+                object-fit: contain;
             }
-            p{
-                margin: 0;
-                font-size: .8rem;
-                line-height: 1.6;
-                opacity: .55;
-            }
-            .BadgeMain{
-                font-size: .65rem;
-                font-weight: 700;
-                padding: .25rem .6rem;
-                border-radius: 99rem;
-                background: #fff;
-                color: #000;
-                border: 1px solid #fff;
+            b{
+                font-family: 'Lexend';
+                font-size: 1.08rem;
+                font-weight: 600;
+                letter-spacing: -.02em;
             }
         }
-        .Columns{
-            gap: 3rem;
+        p{
+            margin: 0;
+            font-size: .82rem;
+            line-height: 1.65;
+            color: #ffffff73;
+        }
+        .BadgeMain{
+            font-size: .65rem;
+            font-weight: 700;
+            padding: .28rem .65rem;
+            border-radius: 99rem;
+            background: #fff;
+            color: #000;
+            border: 1px solid #fff;
+        }
+    }
+    .Columns{
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem 2rem;
+        .Column{
+            display: flex;
+            flex-direction: column;
             align-items: flex-start;
-            .Column{
-                flex-direction:column;
-                align-items:flex-start;
-                gap: .5rem;
-                b{
-                    font-size: .7rem;
-                    text-transform: uppercase;
-                    letter-spacing: .12em;
-                    opacity: .4;
-                    font-family: 'Lexend';
-                    margin-bottom: .2rem;
+            gap: .5rem;
+            min-width: 0;
+            b{
+                margin-bottom: .35rem;
+                padding-bottom: .55rem;
+                border-bottom: 1px solid #ffffff20;
+                font-family: 'Lexend';
+                font-size: .68rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .12em;
+                color: #ffffff8a;
+            }
+            a{
+                display: inline-flex;
+                align-items: center;
+                gap: .4rem;
+                font-size: .82rem;
+                color: #ffffff9e;
+                text-decoration: none;
+                transition: color 150ms, transform 150ms;
+                svg{
+                    width: 1rem;
+                    height: 1rem;
+                    opacity: .75;
                 }
-                a{
-                    display:flex;
-                    justify-content:center;
-                    align-items:center;
-                    gap: .4rem;
-                    font-size: .82rem;
-                    color: #ffffffa6;
-                    text-decoration: none;
-                    transition: color 150ms;
-                    svg{
-                        width: 1rem;
-                        height: 1rem;
-                    }
-                    &:hover{
-                        color: #fff;
-                    }
+                &:hover{
+                    color: #fff;
+                    transform: translateX(2px);
                 }
             }
         }
+    }
+    .Wordmark{
+        width: min(calc(100% - 2rem), 78rem);
+        margin: 3.25rem auto 0 auto;
+        padding: .12em 0 .18em 0;
+        font-family: 'Lexend';
+        font-size: clamp(3rem, 10.2vw, 8.25rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -.055em;
+        text-align: center;
+        white-space: nowrap;
+        color: #ffffff05;
+        -webkit-text-stroke: 1px #ffffff14;
+        user-select: none;
+        pointer-events: none;
     }
     .Bottom{
-        gap: .6rem;
-        width: 100%;
-        padding-top: 1.2rem;
-        border-top: 1px solid #ffffff10;
+        width: min(calc(100% - 4rem), 78rem);
+        margin: 3rem auto 0 auto;
+        padding-top: 1.35rem;
+        border-top: 1px solid #ffffff0f;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: .65rem;
         font-size: .72rem;
-        opacity: .45;
+        color: #ffffff57;
         i{
             width: 3px;
             height: 3px;
             border-radius: 99rem;
-            background: #fff;
+            background: #ffffff47;
+            flex-shrink: 0;
         }
     }
 }
 @media (max-width: 800px){
     .Footer{
-        width: calc(100% - 3rem);
-        padding: 2.5rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) 1.5rem;
+        padding: 3rem 0 calc(2.75rem + env(safe-area-inset-bottom, 0px)) 0;
         .Content{
-            flex-direction:column;
-            align-items: stretch;
-            .Brand{
-                align-items:center;
-                text-align:center;
-                max-width: 100%;
-                p{
-                    max-width: 26rem;
-                }
+            width: calc(100% - 2rem);
+            grid-template-columns: 1fr;
+            gap: 2.2rem;
+        }
+        .Brand{
+            align-items: center;
+            text-align: center;
+            max-width: 100%;
+            p{
+                max-width: 26rem;
             }
-            .Columns{
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 1.5rem 1rem;
-                .Column{
-                    a{
-                        // Área táctil amplia sin cambiar el visual.
-                        padding: .35rem 0;
-                    }
+        }
+        .Columns{
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.6rem 1rem;
+            .Column{
+                a{
+                    // Área táctil amplia sin cambiar el visual.
+                    padding: .35rem 0;
                 }
             }
         }
         .Bottom{
+            width: calc(100% - 2rem);
+            margin-top: 2.2rem;
             flex-wrap: wrap;
-            justify-content: center;
             text-align: center;
             row-gap: .3rem;
+        }
+        .Wordmark{
+            margin-top: 2.4rem;
+            font-size: clamp(2.15rem, 12vw, 4rem);
         }
     }
 }

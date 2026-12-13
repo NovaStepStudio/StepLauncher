@@ -1,0 +1,110 @@
+// Editor visual de posiciones: un único mapa de la pantalla con los cinco
+// elementos colocados a la vez. El chip de arriba elige cuál se mueve.
+.position-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.position-elements {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.position-chip {
+  padding: 0.35rem 0.65rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(.is-active) {
+    background: var(--color-surface-3);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+.position-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 3.5rem;
+  gap: 0.35rem;
+}
+
+.position-cell {
+  display: grid;
+  place-items: center;
+  padding: 0.2rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-faint);
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease),
+    background var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-3);
+  }
+
+  // El elemento elegido arriba se distingue del resto.
+  &.is-of-selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  // Casilla que ese elemento no admite.
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  // Hueco del centro: no hay ningún elemento que viva ahí.
+  &.is-center {
+    border-style: dashed;
+    background: transparent;
+    opacity: 0.45;
+    font-size: 0.62rem;
+    cursor: default;
+  }
+}
+
+.position-cell-chip {
+  max-width: 100%;
+  padding: 0.2rem 0.4rem;
+  overflow: hidden;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--color-surface-3);
+  color: var(--color-text);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.position-cell-empty {
+  width: 0.4rem;
+  height: 0.4rem;
+  border: 1px solid var(--color-text-faint);
+  border-radius: var(--ui-radius-pill);
+  opacity: 0.5;
+}

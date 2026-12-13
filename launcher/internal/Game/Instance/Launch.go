@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"StepLauncher/internal/Game"
+	"StepLauncher/internal/System/Utils"
 )
 
 func (m *InstanceManager) LaunchInstance(name string, auth game.LaunchConfig) (*InstanceLaunchResult, error) {
@@ -57,7 +58,7 @@ func (m *InstanceManager) LaunchInstance(name string, auth game.LaunchConfig) (*
 		adv = game.MergeAdvancedConfig(adv, *cfg.Advanced)
 	}
 
-	adv.RuntimeDir = nonEmpty(adv.RuntimeDir, cfg.RuntimeDir, filepath.Join(filepath.Dir(m.instancesDir), "runtime"))
+	adv.RuntimeDir = nonEmpty(adv.RuntimeDir, cfg.RuntimeDir, utils.JavaRuntimeRoot(filepath.Dir(m.instancesDir)))
 	m.mu.RLock()
 	sep := m.separateGameDir
 	m.mu.RUnlock()
@@ -70,11 +71,6 @@ func (m *InstanceManager) LaunchInstance(name string, auth game.LaunchConfig) (*
 	adv.LibrariesDir = nonEmpty(adv.LibrariesDir, cfg.LibrariesDir, filepath.Join(m.sharedDir, "libraries"))
 	adv.VersionsDir = nonEmpty(adv.VersionsDir, cfg.VersionsDir, verDir)
 	adv.NativesBaseDir = nonEmpty(adv.NativesBaseDir, "", verDir)
-	// Las herramientas de desofuscación se comparten en la caché global:
-	// no se descargan una vez por instancia.
-	if adv.ToolsDir == "" && m.cacheDir != "" {
-		adv.ToolsDir = filepath.Join(m.cacheDir, "tools")
-	}
 	if adv.CleanupDelay <= 0 {
 		adv.CleanupDelay = 5 * time.Minute
 	}
@@ -181,13 +177,6 @@ func (m *InstanceManager) LaunchInstance(name string, auth game.LaunchConfig) (*
 		}
 	}
 
-	// La desofuscación del cliente es un ajuste GLOBAL del launcher
-	// (sección Experimental): la instancia lo hereda tal cual. El jar
-	// original de Mojang se conserva igual; solo cambia el jar del classpath.
-	if m.globalDeobfuscateConfig != nil {
-		adv.DeobfuscateClient = m.globalDeobfuscateConfig()
-	}
-
 	// "Utilizar el java del launcher" (useOfficialJava=true, o sin configurar):
 	// la instancia NO copia ni ignora el Java: consulta en vivo la config
 	// global del launcher y hereda la misma elección que el lanzamiento normal.
@@ -197,7 +186,7 @@ func (m *InstanceManager) LaunchInstance(name string, auth game.LaunchConfig) (*
 		switch mode {
 		case "official":
 			adv.UseOfficialJava = true
-		case "system", "custom":
+		case "system", "custom", "managed":
 			adv.UseOfficialJava = false
 			adv.JavaExec = customPath
 		default: // "auto" o vacío: Java del sistema resuelto por PATH/LookPath

@@ -68,6 +68,8 @@ export interface DirectoryInfo {
     "minecraftDir": string;
     "minecraftExists": boolean;
     "portableDir": string;
+    "canPickFolder": boolean;
+    "platform": string;
 }
 
 export type DownloadFilter = downloads$0.DownloadFilter;
@@ -82,6 +84,9 @@ export interface DownloadInfo {
 export type DownloadProgress = downloads$0.DownloadProgress;
 
 export type DownloadState = downloads$0.DownloadState;
+
+export interface Engine {
+}
 
 export interface EngineInfo {
     "name": string;
@@ -211,6 +216,17 @@ export interface ModContentRequest {
     "hashSha1"?: string;
     "hashSha512"?: string;
     "iconUrl"?: string;
+
+    /**
+     * Metadatos de Modrinth (opcionales). Se guardan junto al archivo para
+     * poder consultarse offline.
+     */
+    "projectId"?: string;
+    "slug"?: string;
+    "description"?: string;
+    "categories"?: string[] | null;
+    "modrinthLoader"?: string;
+    "modrinthVersion"?: string;
     "destination": string;
     "instance"?: string;
 }
@@ -222,6 +238,39 @@ export interface ModContentRequest {
 export interface ModContentResult {
     "sessionId": string;
     "status": string;
+}
+
+/**
+ * ModInfoRequest recoge los datos de un mod de Modrinth para persistirlos
+ * offline en launcher/mods/<projectId>/ (sin historial ni versiones).
+ */
+export interface ModInfoRequest {
+    "projectId": string;
+    "slug": string;
+    "title": string;
+    "summary": string;
+    "body": string;
+    "category": string;
+    "type": string;
+    "loaders": string[] | null;
+    "gameVersions": string[] | null;
+    "categories": string[] | null;
+    "downloads": number;
+    "followers": number;
+    "licenseName": string;
+    "licenseUrl": string;
+    "published": string;
+    "updated": string;
+    "clientSide": string;
+    "serverSide": string;
+    "sourceUrl": string;
+    "issuesUrl": string;
+    "wikiUrl": string;
+    "discordUrl": string;
+    "modrinthLoader": string;
+    "modrinthVersion": string;
+    "iconUrl": string;
+    "gallery": {"title": string, "description": string, "featured": boolean, "created": string, "url": string}[] | null;
 }
 
 export interface ModLoaderInstallResult {
@@ -247,6 +296,26 @@ export interface ModpackInstallRequest {
     "instance"?: string;
     "instanceName"?: string;
     "iconUrl"?: string;
+}
+
+/**
+ * PendingGameLaunch describe la partida que debe arrancar tras el reinicio.
+ */
+export interface PendingGameLaunch {
+    /**
+     * Kind distingue una versión suelta ("version") de una instancia ("instance").
+     */
+    "kind": string;
+
+    /**
+     * Value es la versión de Minecraft o el nombre de la instancia.
+     */
+    "value": string;
+
+    /**
+     * CreatedAt es el instante en que se anotó (epoch en milisegundos).
+     */
+    "createdAt": number;
 }
 
 export type Profile = profile$0.Profile;

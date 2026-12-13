@@ -197,6 +197,31 @@
   }
 }
 
+// Puntos de carga que suben y bajan, desfasados por --index.
+@keyframes sl-loader-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 1;
+    translate: 0 -5px;
+  }
+}
+
+// Segmento que recorre la pista del cargador de barrido.
+@keyframes sl-loader-scan {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
 // Pulso tenue para esqueletos de carga (superficies planas, sin gradientes).
 @keyframes sl-pulse-soft {
   from {

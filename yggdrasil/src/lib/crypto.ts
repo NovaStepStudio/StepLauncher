@@ -130,6 +130,12 @@ function base64De(bytes: Uint8Array): string {
   return btoa(bin);
 }
 
+/** SHA-256 en hex de un texto (mismo criterio que la API para el hash del `clientToken`). */
+export async function sha256Hex(texto: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 /** Codifica un objeto a base64 estándar (para el valor de `textures`). */
 export function toBase64Json(value: unknown): string {
   const json = JSON.stringify(value);

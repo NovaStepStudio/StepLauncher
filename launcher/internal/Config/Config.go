@@ -65,6 +65,18 @@ var (
 	// menuAllKnown es la unión de ambos catálogos: cualquier botón vale
 	// en cualquier zona (Noticias puede vivir en el sidebar).
 	menuAllKnown = v1.MenuAllKnown
+	// Rejilla de posiciones (espejo de v1) para el saneado del frontend.
+	uiSidebarPositions      = v1.UiSidebarPositions
+	uiDockPositions         = v1.UiDockPositions
+	uiWidgetPositions       = v1.UiWidgetPositions
+	uiNotificationPositions = v1.UiNotificationPositions
+	// Catálogos de la pantalla de carga (espejo de v1).
+	introIds      = v1.IntroIds
+	introFonts    = v1.IntroFonts
+	introWeights  = v1.IntroWeights
+	introSpacings = v1.IntroSpacings
+	introScales   = v1.IntroScales
+	loaderStyles  = v1.LoaderStyles
 )
 
 var menuAllKnownSet = func() map[string]bool {

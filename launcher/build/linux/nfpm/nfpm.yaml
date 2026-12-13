@@ -6,11 +6,11 @@
 name: "steplauncher"
 arch: ${GOARCH}
 platform: "linux"
-version: "2.5.0"
+version: "2.7.0"
 section: "default"
 priority: "extra"
 maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
-description: "Launcher de Minecraft de NovaStepStudio"
+description: "El mejor launcher de Minecraft: Java Edition No Premium"
 vendor: "NovaStepStudio"
 homepage: "https://wails.io"
 license: "MIT"

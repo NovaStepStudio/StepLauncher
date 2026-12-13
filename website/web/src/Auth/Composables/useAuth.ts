@@ -1,10 +1,9 @@
 // Sesión global (singleton). Tokens en `localStorage`, nunca en URLs/logs/UI.
+// Solo cuenta: sesión e inicio; el perfil lo carga el panel al montar.
 
 import { computed, ref } from 'vue';
 import {
-    API_BASE,
     ApiError,
-    cambiarPresencia,
     entrar,
     miPerfil,
     registrar,
@@ -26,38 +25,6 @@ const listo = ref(false);
 const ocupado = ref(false);
 
 let inicio: Promise<void> | null = null;
-let avisoCierreRegistrado = false;
-
-// Marca presencia sin bloquear: el usuario nunca lo cambia a mano.
-async function ponerEnLinea(token: string, enLinea: boolean): Promise<void> {
-    try {
-        await cambiarPresencia(token, enLinea);
-    } catch {
-        // Mejor esfuerzo: la sesión vale igual sin presencia.
-    }
-}
-
-// Al cerrar la pestaña no se puede esperar respuesta: envío con keepalive.
-function avisarCierre(): void {
-    const token = session.value?.accessToken;
-    if (!token) return;
-    try {
-        fetch(`${API_BASE}/v1/accounts/me/presence`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ isOnline: false }),
-            keepalive: true,
-        }).catch(() => undefined);
-    } catch {
-        // Sin red no hay nada que avisar.
-    }
-}
-
-function registrarAvisoCierre(): void {
-    if (avisoCierreRegistrado || typeof window === 'undefined') return;
-    avisoCierreRegistrado = true;
-    window.addEventListener('pagehide', avisarCierre);
-}
 
 interface SesionGuardada {
     accessToken: string;
@@ -128,7 +95,7 @@ async function cargarPerfil(): Promise<void> {
             };
         }
     } catch {
-        // Sin perfil no se bloquea la sesión: el dashboard reintenta al montar.
+        // Sin perfil no se bloquea la sesión: el panel reintenta al montar.
         profile.value = null;
     }
 }
@@ -159,13 +126,12 @@ async function tokenVigente(): Promise<string | null> {
 
 export function useAuth() {
     const autenticado = computed(() => session.value !== null);
-    const nombre = computed(() => profile.value?.displayName || profile.value?.username || user.value?.username || '');
+    const nombre = computed(() => profile.value?.username || user.value?.username || '');
 
     // Inicialización única: restaura la sesión guardada y la valida.
     function init(): Promise<void> {
         if (inicio) return inicio;
         inicio = (async () => {
-            registrarAvisoCierre();
             const guardada = leerGuardada();
             if (guardada) {
                 tomarSesion({ ...guardada, tokenType: 'bearer' });
@@ -174,7 +140,6 @@ export function useAuth() {
                 }
                 if (session.value) {
                     await cargarPerfil();
-                    await ponerEnLinea(session.value.accessToken, true);
                 }
             }
             listo.value = true;
@@ -191,51 +156,28 @@ export function useAuth() {
         try {
             const res = await entrar({ identifier: identifier.trim(), password });
             user.value = res.user;
-            // Con confirmación exigida la API siempre devuelve sesión en login;
-            // si viniera nula se trata como no confirmado (sin guardar nada).
-            if (!res.session) {
-                throw new ApiError('email_not_confirmed', 'Tenés que confirmar tu correo antes de entrar. Revisá tu bandeja.', 403);
-            }
             tomarSesion(res.session);
             await cargarPerfil();
-            await ponerEnLinea(res.session.accessToken, true);
         } finally {
             ocupado.value = false;
         }
     }
 
-    // Registro con confirmación: devuelve true si quedó pendiente de correo.
-    // En pendiente NO se guarda sesión (autenticado sigue en false).
-    async function register(email: string, username: string, password: string): Promise<{ pendiente: boolean }> {
+    // Registro sin confirmación: la API devuelve sesión inmediata.
+    async function register(email: string, username: string, password: string): Promise<void> {
         ocupado.value = true;
         try {
             const res = await registrar({ email: email.trim().toLowerCase(), username: username.trim(), password });
             user.value = res.user;
-            if (!res.session || res.emailConfirmationRequired) {
-                return { pendiente: true };
-            }
             tomarSesion(res.session);
             await cargarPerfil();
-            await ponerEnLinea(res.session.accessToken, true);
-            return { pendiente: false };
         } finally {
             ocupado.value = false;
         }
     }
 
-    // Sesión obtenida al confirmar el correo (callback): la guarda y marca presencia.
-    async function confirmarSesion(nuevoUsuario: AuthUser, nuevaSesion: ApiSession): Promise<void> {
-        user.value = nuevoUsuario;
-        tomarSesion(nuevaSesion);
-        await cargarPerfil();
-        await ponerEnLinea(nuevaSesion.accessToken, true);
-    }
-
     async function logout(): Promise<void> {
         const token = session.value?.accessToken;
-        if (token) {
-            await ponerEnLinea(token, false);
-        }
         limpiar();
         if (token) {
             try {
@@ -294,7 +236,6 @@ export function useAuth() {
         esperarLista,
         login,
         register,
-        confirmarSesion,
         logout,
         conAuth,
         cargarPerfil,

@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"StepLauncher/internal/Config/Version"
+	platform "StepLauncher/internal/System/Platform"
 )
 
 const (
@@ -40,16 +41,27 @@ type Config struct {
 	CacheTTLJava      string `json:"cacheTTLJava,omitempty"`
 	CacheTTLDefault   string `json:"cacheTTLDefault,omitempty"`
 
-	HardwareEnabled      bool   `json:"hardwareEnabled"`
-	HardwareAcceleration bool   `json:"hardwareAcceleration"`
-	GPUType              string `json:"gpuType"`
-	GPUPreset            string `json:"gpuPreset"`
+	HardwareEnabled        bool   `json:"hardwareEnabled"`
+	HardwareAcceleration   bool   `json:"hardwareAcceleration"`
+	GPUType                string `json:"gpuType"`
+	GPUPreset              string `json:"gpuPreset"`
+	GPUDevice              string `json:"gpuDevice"`
+	GPUBackend             string `json:"gpuBackend"`
+	AndroidRenderer        string `json:"androidRenderer"`
+	LwjglStack             string `json:"lwjglStack"`
+	AndroidSdlMode         bool   `json:"androidSdlMode,omitempty"`
+	GPUShaderCacheDisabled bool   `json:"gpuShaderCacheDisabled"`
+	GPUThreading           *bool  `json:"gpuThreading,omitempty"`
+	GPUVsyncOff            bool   `json:"gpuVsyncOff"`
 
 	JavaMode       string `json:"javaMode"`
 	JavaCustomPath string `json:"javaCustomPath"`
 	// JavaSystemPath es el Java concreto elegido en modo sistema (vacío =
 	// automático por PATH).
 	JavaSystemPath string `json:"javaSystemPath"`
+	// JavaManagedPath es el binario de un Java descargado por el launcher
+	// (modo managed).
+	JavaManagedPath string `json:"javaManagedPath"`
 
 	ProxyEnabled bool   `json:"proxyEnabled"`
 	ProxyHost    string `json:"proxyHost"`
@@ -78,10 +90,6 @@ type Config struct {
 	// CustomAgentArgs son los parámetros manuales del JavaAgent (se escriben
 	// a mano y se añaden tal cual tras "-javaagent:ruta=").
 	CustomAgentArgs string `json:"customAgentArgs"`
-
-	// DeobfuscateClient genera una copia desofuscada del jar del cliente
-	// (Experimental) y arranca el juego con ella en lugar del original.
-	DeobfuscateClient bool `json:"deobfuscateClient"`
 
 	ConcurrentDownloads int `json:"concurrentDownloads"`
 
@@ -113,9 +121,22 @@ func (c Config) SeparateGameDirValue() bool {
 	return *c.SeparateGameDir
 }
 
+// GPUThreadingValue indica si la carga GL va en un hilo aparte (nil = true).
+func (c Config) GPUThreadingValue() bool {
+	if c.GPUThreading == nil {
+		return true
+	}
+	return *c.GPUThreading
+}
+
 // DownloadJavaEnabled indica si se descarga el Java oficial de Mojang.
 // Nil equivale a true para conservar el comportamiento anterior.
 func (c Config) DownloadJavaEnabled() bool {
+	// En Android no se descarga el Java oficial: StepRuntime usa el Java que
+	// el usuario tenga configurado (del sistema, gestionado o manual).
+	if platform.IsAndroid() {
+		return false
+	}
 	if c.DownloadJavaRuntime == nil {
 		return true
 	}
@@ -139,7 +160,13 @@ func DefaultConfig() Config {
 		HardwareEnabled:      false,
 		HardwareAcceleration: false,
 		GPUType:              "disabled",
-		GPUPreset:            "disabled",
+		GPUPreset:            "balanced",
+		GPUDevice:            "auto",
+		GPUBackend:           "auto",
+		AndroidRenderer:      "auto",
+		LwjglStack:           "auto",
+		AndroidSdlMode:       false,
+		GPUThreading:         boolPtr(true),
 
 		JavaMode: "official",
 
@@ -162,7 +189,7 @@ func DefaultConfig() Config {
 
 		VerifyBeforeLaunch: true,
 
-		DownloadJavaRuntime: boolPtr(true),
+		DownloadJavaRuntime: boolPtr(!platform.IsAndroid()),
 	}
 }
 

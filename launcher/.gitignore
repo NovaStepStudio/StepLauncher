@@ -1,8 +1,26 @@
-.task
-bin
-.bindings-tmp
-frontend/dist
-frontend-lite/dist
-node_modules
-build/linux/appimage/build
-build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# Launcher — solo se ignoran salidas generadas.
+# Se conservan a propósito: AndroidPatches, News,
+# internal/App/Services/stepruntime_assets y frontend/bindings, porque el
+# proyecto los necesita para compilar la APK y el frontend.
+
+# Salidas de compilación
+/bin/
+/.task/
+/frontend/dist/
+
+# Dependencias del frontend
+/frontend/node_modules/
+
+# Copia temporal de fuentes (no la usa el build)
+/frontend/src.zip
+
+# Proyecto Android generado por Wails: se conserva su configuración y sus
+# parches (manifiesto, recursos, Java), pero no las cachés ni los binarios
+# que produce Gradle en cada compilación.
+/build/android/.gradle/
+/build/android/app/build/
+/build/android/build/
+/build/android/gen/
+/build/android/overlay.json
+/build/android/local.properties
+/build/android/app/src/main/assets/

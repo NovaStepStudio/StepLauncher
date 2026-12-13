@@ -8,6 +8,17 @@ import * as app$0 from "../models.js";
 // @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 
+/**
+ * AccountCosmetics agrupa las URLs de skin y capa firmadas de un jugador, más
+ * el modelo de brazos de la skin (classic/slim), para que el frontend pueda
+ * previsualizarlas en 3D sin tener que sortear CORS del servidor Yggdrasil.
+ */
+export interface AccountCosmetics {
+    "skinUrl": string;
+    "capeUrl": string;
+    "model": string;
+}
+
 export interface AddInstanceVersionResult {
     "downloadId": string;
     "version": string;
@@ -51,3 +62,17 @@ export interface RecommendedRAMResult {
 }
 
 export type ScreenshotInfo = app$0.ScreenshotInfo;
+
+/**
+ * StepRuntimeInfo describe el estado del motor nativo para la UI.
+ * StepRuntime solo existe en Android: en escritorio se reporta como no
+ * aplicable y el launcher sigue lanzando Java directamente.
+ */
+export interface StepRuntimeInfo {
+    "platform": string;
+    "enabled": boolean;
+    "version": string;
+    "binary": string;
+    "jarsDir": string;
+    "message": string;
+}

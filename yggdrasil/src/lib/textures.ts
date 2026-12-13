@@ -1,7 +1,8 @@
 // Texturas del jugador para el protocolo Yggdrasil (solo lectura).
-// Fuente: buckets `skins`/`capes` + libro `file_uploads` de `api/` (MISMO
-// proyecto Supabase, solo lectura). Aquí NO se sube nada: la subida vive en
-// `api/` + la web (`POST /v1/files/skin|cape`).
+// Fuente actual: `profiles.skin_url`/`cape_url` de `api/` (bucket público
+// `avatars`, rutas `<user_id>/skin.png` y `<user_id>/cape.png`), con respaldo
+// legado al libro `file_uploads`. Aquí NO se sube nada: la subida vive en
+// `api/` + la web (`POST /v1/accounts/me/skin|cape`).
 // Se sirven por `GET /textures/:hash` (hash = SHA-256 del PNG, como pide el
 // spec para la caché del cliente) y se firman con `YGG_SIGN_PRIVATE_KEY`.
 
@@ -29,25 +30,46 @@ export async function latestUploads(
   userId: string,
 ): Promise<{ skin?: StoredFile; cape?: StoredFile }> {
   const admin = adminClient(env);
-  const { data, error } = await admin
-    .from("file_uploads")
-    .select("kind, bucket, path")
-    .eq("user_id", userId)
-    .in("kind", ["skin", "cape"])
-    .order("created_at", { ascending: false })
-    .limit(10);
-  if (error || !data || !Array.isArray(data)) return {};
   const out: { skin?: StoredFile; cape?: StoredFile } = {};
-  for (const row of data as Array<{ kind?: unknown; bucket?: unknown; path?: unknown }>) {
-    if (typeof row.bucket !== "string" || typeof row.path !== "string") continue;
-    if (row.kind === "skin" && !out.skin) out.skin = { bucket: row.bucket, path: row.path };
-    if (row.kind === "cape" && !out.cape) out.cape = { bucket: row.bucket, path: row.path };
-    if (out.skin && out.cape) break;
+  // Fuente actual: perfil de la API (rutas fijas en el bucket público).
+  const { data: prof } = await admin
+    .from("profiles")
+    .select("skin_url, cape_url, skin_model")
+    .eq("user_id", userId)
+    .maybeSingle();
+  const fila = prof as { skin_url?: unknown; cape_url?: unknown; skin_model?: unknown } | null;
+  if (fila && typeof fila.skin_url === "string" && fila.skin_url) {
+    out.skin = { bucket: "avatars", path: `${userId}/skin.png` };
+    // Fuente primaria del modelo (ADR-022 de la API): columna propia.
+    if (typeof fila.skin_model === "string" && fila.skin_model.toLowerCase() === "slim") {
+      out.skin.model = "slim";
+    }
   }
-  // Modelo slim (Alex): `api/` aún no lo guarda (ver ADR-Y07), pero si algún
-  // día añade columna `model`/`skin_model` se lee best-effort sin romper.
+  if (fila && typeof fila.cape_url === "string" && fila.cape_url) {
+    out.cape = { bucket: "avatars", path: `${userId}/cape.png` };
+  }
+  // Respaldo legado: libro `file_uploads` (skins/capas de antes del reset).
+  if (!out.skin || !out.cape) {
+    const { data, error } = await admin
+      .from("file_uploads")
+      .select("kind, bucket, path")
+      .eq("user_id", userId)
+      .in("kind", ["skin", "cape"])
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (!error && Array.isArray(data)) {
+      for (const row of data as Array<{ kind?: unknown; bucket?: unknown; path?: unknown }>) {
+        if (typeof row.bucket !== "string" || typeof row.path !== "string") continue;
+        if (row.kind === "skin" && !out.skin) out.skin = { bucket: row.bucket, path: row.path };
+        if (row.kind === "cape" && !out.cape) out.cape = { bucket: row.bucket, path: row.path };
+        if (out.skin && out.cape) break;
+      }
+    }
+  }
+  // Modelo slim (Alex): fuente primaria `profiles.skin_model` (ADR-022 de
+  // la API, ya aplicada arriba); el resto son respaldos legados best-effort.
   // Sin modelo se omite `metadata` (clásico por defecto, como hace Ely.by).
-  if (out.skin) {
+  if (out.skin && out.skin.model !== "slim") {
     const model = await fetchSkinModelBestEffort(env, userId, out.skin);
     if (model) out.skin.model = model;
   }
@@ -65,6 +87,21 @@ async function fetchSkinModelBestEffort(
   skin: StoredFile,
 ): Promise<"slim" | undefined> {
   const admin = adminClient(env);
+  // Intento 0: columna propia `profiles.skin_model` (fuente primaria).
+  try {
+    const { data, error } = await admin
+      .from("profiles")
+      .select("skin_model")
+      .eq("user_id", userId)
+      .maybeSingle();
+    if (!error && data) {
+      const m = (data as { skin_model?: unknown }).skin_model;
+      if (typeof m === "string" && m.toLowerCase() === "slim") return "slim";
+      if (typeof m === "string" && m.trim() !== "") return undefined;
+    }
+  } catch {
+    // Sin columna (SQL sin aplicar): siguen los intentos legados.
+  }
   // Intento 1: columna `model` en `file_uploads` (futura).
   try {
     const { data, error } = await admin

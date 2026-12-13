@@ -7,7 +7,9 @@ import { computed, ref } from 'vue'
 import {
   getPersonalization,
   readBackgroundFile,
+  readVideoAsDataUri,
 } from '@/Common/NativeWails/Appearance'
+import { notify } from '@/Common/Components/Ui/Index'
 
 // Tipo activo (vocabulario local para la UI).
 const bgType = ref<string>('none')
@@ -22,7 +24,7 @@ let rotationTimer: number | undefined
 const bgLoaderVisible = ref<boolean>(false)
 let loadingCount = 0
 let loaderTimer: number | undefined
-// El video ya puede reproducirse (su data URL pesa y tarda en estar listo).
+// El video ya puede reproducirse (la lectura del binding tarda lo que tarda).
 const bgVideoReady = ref<boolean>(true)
 
 // Retardo antes de enseñar el loader (los fondos ligeros ni lo muestran).
@@ -164,13 +166,28 @@ async function loadBackground(): Promise<void> {
     return
   }
   const background = saved.background
-  const type = background?.type ?? 'none'
+  // Compatibilidad: si la ruta de imagen/vídeo existe pero el tipo quedó en
+  // "none" (config antigua o guardado a medias), se carga igualmente.
+  const rawType = background?.type ?? 'none'
+  const imagePath = background?.imagePath ?? ''
+  const videoPath = background?.videoPath ?? ''
+  const type =
+    rawType === 'none' && imagePath.trim() !== ''
+      ? 'image'
+      : rawType === 'none' && videoPath.trim() !== ''
+        ? 'video'
+        : rawType
   if (type === 'video') {
-    const url = await readBackgroundFile(background?.videoPath ?? '')
-    bgType.value = url === null ? 'none' : 'video'
+    // mp4/webm: el archivo se lee aquí mismo vía el binding y llega como data
+    // URI, que funciona igual en producción (esquema de la app) y en dev
+    // (vite), sin servidores de archivos, CORS ni rangos HTTP que el esquema
+    // custom del launcher no soporta. El GIF (<img> animado) usa la misma vía.
+    const dataUri = await readVideoAsDataUri(videoPath)
+    bgType.value = dataUri === null ? 'none' : 'video'
     bgImageUrl.value = ''
-    bgVideoUrl.value = url ?? ''
-    bgVideoReady.value = url === null
+    bgVideoUrl.value = dataUri ?? ''
+    bgVideoReady.value = true
+    markBackgroundVideoReady()
     applyBackgroundImage('')
     pulseBackground()
     return
@@ -242,18 +259,53 @@ export const showBgLoader = computed<boolean>(
 )
 
 // Marca el video como listo para reproducir (lo llama el <video> al poder
-// empezar; también al fallar, para no dejar el loader clavado).
+// empezar; también al fallar, por si acaso, para no dejar el loader clavado).
 export function markBackgroundVideoReady(): void {
   bgVideoReady.value = true
 }
 
-// El atributo loop no siempre reinicia: los WEBM/MP4 grabados sin duración en
-// la cabecera se quedan clavados en el último fotograma y el atributo no hace
-// nada. Por eso se vigila el avance: si deja de crecer, se vuelve al principio
-// y se reanuda (lo llama el <video> en cada timeupdate).
-const VIDEO_STALL_MS = 1500
-let videoStallSince = 0
-let videoLastTime = 0
+// URL efectiva del fondo animado.
+export const bgVideoSrc = computed<string>(() => bgVideoUrl.value)
+
+// El fondo animado elegido es un GIF: se pinta con <img>, que sí reproduce
+// GIF en cualquier webview (animado o no, sin motor de media).
+export const bgVideoIsGif = computed<boolean>(() => {
+  const raw = bgVideoUrl.value.toLowerCase()
+  const head = raw.slice(0, 16)
+  if (head.startsWith('data:image/gif')) {
+    return true
+  }
+  return raw.split('?')[0].endsWith('.gif')
+})
+
+// Falla del <video>: se avisa y se quita el loader (el menú queda con el
+// fondo de fábrica).
+export function onBackgroundVideoError(): void {
+  notify({
+    type: 'warning',
+    title: 'Fondo animado no disponible',
+    message: 'No se pudo reproducir el vídeo; usa un GIF animado, o una imagen.',
+  })
+  markBackgroundVideoReady()
+}
+
+// Terminó el vídeo de fondo: vuelve a empezar (encabezados sin duración
+// escritos mal existen; el atributo loop no basta).
+export function onBackgroundVideoEnded(): void {
+  const el = backgroundVideoEl()
+  if (el === null) {
+    return
+  }
+  try {
+    el.currentTime = 0
+  } catch {
+    // Sin metadatos todavía: se reintenta en el próximo ended.
+    return
+  }
+  if (el.paused) {
+    void el.play().catch(() => {})
+  }
+}
 
 // El <video> del menú, si el fondo actual es un video.
 function backgroundVideoEl(): HTMLVideoElement | null {
@@ -264,66 +316,19 @@ function backgroundVideoEl(): HTMLVideoElement | null {
   return el instanceof HTMLVideoElement ? el : null
 }
 
-// Reinicia el video de fondo desde el principio (el bucle que faltaba).
-function restartBackgroundVideo(): void {
-  const el = backgroundVideoEl()
-  if (el === null) {
-    return
-  }
-  try {
-    el.currentTime = 0
-  } catch {
-    // Algunos navegadores bloquean saltar antes de tener metadatos: se
-    // reintenta en el siguiente timeupdate.
-  }
-  if (el.paused) {
-    void el.play().catch(() => {
-      // Sin permiso de reproducción: el fondo fijo se queda y ya está.
-    })
-  }
-  videoLastTime = 0
-  videoStallSince = 0
-}
-
-// Avance del video de fondo (lo llama el <video>): si el tiempo se queda
-// quieto, es que llegó al final y el bucle no arrancó.
-export function onBackgroundVideoProgress(): void {
-  const el = backgroundVideoEl()
-  if (el === null) {
-    return
-  }
-  const now = Date.now()
-  if (el.currentTime > videoLastTime) {
-    videoLastTime = el.currentTime
-    videoStallSince = now
-    return
-  }
-  if (videoStallSince === 0) {
-    videoStallSince = now
-    return
-  }
-  if (now - videoStallSince < VIDEO_STALL_MS) {
-    return
-  }
-  restartBackgroundVideo()
-}
-
-// El video de fondo terminó: vuelve a empezar.
-export function onBackgroundVideoEnded(): void {
-  restartBackgroundVideo()
-}
-
 // Expone el estado del fondo para el menú y el panel.
 export function useBackground() {
   return {
     bgType,
     bgImageUrl,
     bgVideoUrl,
+    bgVideoSrc,
+    bgVideoIsGif,
     showBackgroundVideo,
     showBgLoader,
     markBackgroundVideoReady,
-    onBackgroundVideoProgress,
     onBackgroundVideoEnded,
+    onBackgroundVideoError,
     refreshBackground,
     applyCustomBackground,
   }

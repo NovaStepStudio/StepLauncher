@@ -59,6 +59,13 @@
   white-space: nowrap;
 }
 
+.logs-meta {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 .logs-topbar-actions {
   display: flex;
   align-items: center;
@@ -74,6 +81,13 @@
   padding: 0.7rem 1.5rem;
   border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
   background: var(--color-surface-2);
+}
+
+// Nota de dónde viven los ajustes que antes tenía el panel.
+.logs-toolbar-hint {
+  margin: 0 0 0 auto;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 // Cuerpo a dos columnas (lista + contenido).
@@ -208,69 +222,6 @@
   border-right: none;
 }
 
-// Subpanel (modal) de configuración.
-.logs-config-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(2px);
-}
-
-.logs-config-panel {
-  width: min(24rem, 92vw);
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  padding: 1rem 1.1rem 1.2rem;
-  border-radius: var(--ui-radius-md);
-  background: var(--color-surface);
-  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
-  box-shadow: var(--sl-shadow-md, 0 12px 32px rgba(0, 0, 0, 0.35));
-}
-
-.logs-config-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.logs-config-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
-}
-
-.logs-config-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-}
-
-.logs-config-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.logs-config-label {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-}
-
-.logs-config-input {
-  width: 6rem;
-  padding: 0.35rem 0.5rem;
-  border-radius: var(--ui-radius-sm);
-  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
-  background: var(--color-surface-2);
-  color: var(--color-text);
-}
 .logs-feedback {
   display: flex;
   flex-direction: column;

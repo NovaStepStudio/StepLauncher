@@ -9,7 +9,7 @@
 // Los textos van en la plantilla.
 import { computed, onUnmounted, ref } from 'vue'
 import { useEscape } from '@/Common/Composables/Escape'
-import { notify } from '@/Common/Components/Ui/Index'
+import { confirmAction, notify } from '@/Common/Components/Ui/Index'
 import {
   currentLauncherLog,
   defaultGameLogsSettings,
@@ -23,8 +23,9 @@ import {
   openLogFolder,
   readGameLog,
   readLauncherLog,
+  readStepRuntimeLog,
+  listStepRuntimeLogs,
   readLiveGameLogChunk,
-  setGameLogsSettings,
   stopGame,
   type BackendDownloadEvent,
   type GameLogFile,
@@ -32,7 +33,8 @@ import {
   type GameResp,
 } from '@/Common/NativeWails/Index'
 import type { GameLogLevel, GameLogSeverity, LiveGame, LogLine, LogsState, LogsTab, SavedLog } from './Types'
-import { formatLogDate } from './Format'
+import { isAndroid } from '@/Common/Composables/Platform'
+import { formatLogDate, formatLogSize } from './Format'
 import { logsAutoScroll, logsShowLauncherLines, logsTab, logsTarget } from './Store'
 
 // Prefijo de la selección de una partida en vivo.
@@ -43,6 +45,9 @@ const GAME_PREFIX = 'game:'
 
 // Prefijo de la selección de un registro guardado del launcher.
 const LAUNCHER_PREFIX = 'launcher:'
+
+// Prefijo de la selección de un registro de StepRuntime.
+const STEPRUNTIME_PREFIX = 'stepruntime:'
 
 // Estados del motor que cuentan como partida en marcha.
 const ALIVE_STATUSES: string[] = ['starting', 'running']
@@ -163,6 +168,10 @@ export function useLogsPanel(onClose: () => void) {
   const gameLogs = ref<SavedLog[]>([])
   // Registros del launcher guardados en disco (uno por día).
   const launcherLogs = ref<SavedLog[]>([])
+  // Registros de StepRuntime (uno por ejecución, con datos del dispositivo).
+  const stepRuntimeLogs = ref<SavedLog[]>([])
+  // Qué está seleccionado en la pestaña de StepRuntime.
+  const stepRuntimeSelection = ref<string>('')
   // Nombre del registro del launcher que se está escribiendo ahora.
   const currentLauncherName = ref<string>('')
   // Qué está seleccionado en la pestaña del juego ('' = nada, 'live:<id>' o
@@ -199,13 +208,19 @@ export function useLogsPanel(onClose: () => void) {
     }
     errorMessage.value = ''
     try {
-      const [rawSettings, games, files, launcherFiles, currentName] = await Promise.all([
+      // En escritorio StepRuntime no existe (el launcher lanza Java directo):
+      // ni se piden sus registros ni se deja la pestaña seleccionada.
+      const [rawSettings, games, files, launcherFiles, runtimeFiles, currentName] = await Promise.all([
         getGameLogsSettings(),
         listGames(),
         listGameLogs(),
         listLauncherLogs(),
+        isAndroid ? listStepRuntimeLogs() : Promise.resolve([]),
         currentLauncherLog(),
       ])
+      if (!isAndroid && logsTab.value === 'stepruntime') {
+        logsTab.value = 'processes'
+      }
       settings.value = rawSettings ?? { ...defaultGameLogsSettings }
       liveGames.value = games
         .filter((game) => ALIVE_STATUSES.includes((game.status ?? '').toLowerCase()))
@@ -213,6 +228,7 @@ export function useLogsPanel(onClose: () => void) {
       gameLogs.value = files.map((file) => toSavedLog(file, false))
       currentLauncherName.value = currentName
       launcherLogs.value = launcherFiles.map((file) => toSavedLog(file, file.name === currentName))
+      stepRuntimeLogs.value = runtimeFiles.map((file) => toSavedLog(file, false))
       // Si lo que estaba seleccionado ya no existe, se suelta la selección.
       if (gameSelection.value.startsWith(LIVE_PREFIX)) {
         const id = gameSelection.value.slice(LIVE_PREFIX.length)
@@ -329,6 +345,18 @@ export function useLogsPanel(onClose: () => void) {
     fileLines.value = text.split(/\r?\n/).map(parseSavedLine)
   }
 
+  // Elige un registro de StepRuntime y lo lee del disco.
+  async function selectStepRuntimeLog(id: string): Promise<void> {
+    const entry = stepRuntimeLogs.value.find((item) => item.id === id)
+    if (entry === undefined) {
+      return
+    }
+    stepRuntimeSelection.value = `${STEPRUNTIME_PREFIX}${id}`
+    fileLines.value = []
+    const text = await readStepRuntimeLog(entry.name)
+    fileLines.value = text.split(/\r?\n/).map(parseSavedLine)
+  }
+
   // Abre el registro del launcher que se está escribiendo ahora mismo.
   async function selectCurrentLauncherLog(): Promise<void> {
     const entry = launcherLogs.value.find((item) => item.current)
@@ -365,10 +393,15 @@ export function useLogsPanel(onClose: () => void) {
     if (logsTab.value === tab) {
       return
     }
+    if (tab === 'stepruntime' && !isAndroid) {
+      return
+    }
     logsTab.value = tab
     fileLines.value = []
     if (tab === 'launcher') {
       await restoreLauncherSelection()
+    } else if (tab === 'stepruntime' && stepRuntimeLogs.value.length > 0) {
+      await selectStepRuntimeLog(stepRuntimeLogs.value[0].id)
     } else if (tab === 'game' && gameSelection.value.startsWith(GAME_PREFIX)) {
       const key = gameSelection.value.slice(GAME_PREFIX.length)
       const entry = gameLogs.value.find((item) => item.id === key)
@@ -457,10 +490,17 @@ export function useLogsPanel(onClose: () => void) {
     }
   }
 
-  // están en uso se conservan: el del launcher que se escribe ahora mismo
-  // y los de las partidas en marcha.
+  // Borra todos los registros guardados. Los ficheros que están en uso se
+  // conservan: el del launcher que se escribe ahora mismo y los de las
+  // partidas en marcha.
   async function removeAllLogs(): Promise<void> {
-    if (!window.confirm('¿Borrar todos los registros? Esta acción no se puede deshacer.')) {
+    const accepted = await confirmAction({
+      title: 'Borrar registros',
+      message: '¿Borrar todos los registros? Esta acción no se puede deshacer.',
+      confirmLabel: 'Borrar',
+      danger: true,
+    })
+    if (!accepted) {
       return
     }
     const result = await deleteAllLogs()
@@ -473,9 +513,13 @@ export function useLogsPanel(onClose: () => void) {
     })
   }
 
-  // Muestra o esconde las líneas del launcher (preferencia de la sesión).
   // Registro actualmente seleccionado (para el subpanel de detalles).
   const selectedLog = computed<SavedLog | null>(() => {
+    if (logsTab.value === 'stepruntime') {
+      const key = stepRuntimeSelection.value.slice(STEPRUNTIME_PREFIX.length)
+      if (key === '') return null
+      return stepRuntimeLogs.value.find((item) => item.id === key) ?? null
+    }
     if (logsTab.value === 'launcher') {
       const key = launcherSelectionId.value
       if (key === '') return null
@@ -496,7 +540,12 @@ export function useLogsPanel(onClose: () => void) {
       notify({ type: 'info', title: 'No hay ningun registro seleccionado', message: 'Elige un registro de la lista primero.' })
       return
     }
-    const kind = logsTab.value === 'launcher' ? 'launcher' : 'game'
+    const kind =
+      logsTab.value === 'stepruntime'
+        ? 'stepruntime'
+        : logsTab.value === 'launcher'
+          ? 'launcher'
+          : 'game'
     const error = await openLogFile(kind, log.name, log.instance)
     if (error !== null) {
       notify({ type: 'danger', title: 'No se pudo abrir el registro', message: error })
@@ -505,19 +554,6 @@ export function useLogsPanel(onClose: () => void) {
 
   function setShowLauncherLines(value: boolean): void {
     logsShowLauncherLines.value = value
-  }
-
-  // Enciende o apaga la apertura automática al caerse (se guarda al toque).
-  function setOpenOnCrash(value: boolean): void {
-    settings.value = { ...settings.value, openOnCrash: value }
-    void setGameLogsSettings({ openOnCrash: value })
-  }
-
-  // Cambia el límite de líneas del visor (se guarda al toque).
-  function setMaxLines(value: number): void {
-    const next = Number.isFinite(value) && value > 0 ? Math.round(value) : defaultGameLogsSettings.maxLines
-    settings.value = { ...settings.value, maxLines: next }
-    void setGameLogsSettings({ maxLines: next })
   }
 
   // Líneas de la selección actual (la partida viva o el registro guardado).
@@ -589,6 +625,13 @@ export function useLogsPanel(onClose: () => void) {
       : '',
   )
 
+  // Clave del registro de StepRuntime seleccionado (vacío si no hay ninguno).
+  const stepRuntimeSelectionId = computed<string>(() =>
+    stepRuntimeSelection.value.startsWith(STEPRUNTIME_PREFIX)
+      ? stepRuntimeSelection.value.slice(STEPRUNTIME_PREFIX.length)
+      : '',
+  )
+
   // Clave del registro del launcher seleccionado (vacío si no hay ninguno).
   const launcherSelectionId = computed<string>(() =>
     launcherSelection.value.startsWith(LAUNCHER_PREFIX)
@@ -603,6 +646,11 @@ export function useLogsPanel(onClose: () => void) {
         ? 'No hay ninguna partida en marcha.'
         : 'El proceso todavía no ha escrito nada en su registro.'
     }
+    if (logsTab.value === 'stepruntime') {
+      return stepRuntimeSelection.value === ''
+        ? 'Elige un registro de StepRuntime para ver su contenido.'
+        : 'Este registro todavía no tiene líneas.'
+    }
     if (logsTab.value === 'launcher') {
       return launcherSelectionId.value === ''
         ? 'Elige un registro del launcher para ver su contenido.'
@@ -612,6 +660,39 @@ export function useLogsPanel(onClose: () => void) {
       return 'Este registro todavía no tiene líneas.'
     }
     return 'Elige un registro de partida para ver su contenido.'
+  })
+
+  // Etiqueta de la pestaña que se está viendo (cabecera del panel).
+  const tabLabel = computed<string>(() => {
+    if (logsTab.value === 'processes') {
+      return 'Partidas en marcha'
+    }
+    if (logsTab.value === 'game') {
+      return 'Registros del juego'
+    }
+    if (logsTab.value === 'stepruntime') {
+      return 'Registros de StepRuntime'
+    }
+    return 'Registros del launcher'
+  })
+
+  // Resumen de la cabecera: cuántos registros guardados hay y cuánto ocupan
+  // (solo los guardados; las partidas en marcha van aparte).
+  const summaryText = computed<string>(() => {
+    if (state.value !== 'ready') {
+      return ''
+    }
+    const saved = [
+      ...gameLogs.value,
+      ...launcherLogs.value,
+      ...(isAndroid ? stepRuntimeLogs.value : []),
+    ]
+    if (saved.length === 0) {
+      return 'Sin registros guardados'
+    }
+    const total = saved.reduce((sum, entry) => sum + entry.size, 0)
+    const label = saved.length === 1 ? '1 registro guardado' : `${saved.length} registros guardados`
+    return `${label} · ${formatLogSize(total)}`
   })
 
   // Formatea una línea del launcher en vivo: "[15:04:05] [INFO] texto".
@@ -699,13 +780,18 @@ export function useLogsPanel(onClose: () => void) {
   return {
     state,
     errorMessage,
-    settings,
     liveGames,
     gameLogs,
     launcherLogs,
+    stepRuntimeLogs,
     gameSelection,
     launcherSelection,
+    stepRuntimeSelection,
+    stepRuntimeSelectionId,
+    selectStepRuntimeLog,
     tab: logsTab,
+    tabLabel,
+    summaryText,
     autoScroll: logsAutoScroll,
     showLauncherLines: logsShowLauncherLines,
     liveSelectionId,
@@ -722,8 +808,6 @@ export function useLogsPanel(onClose: () => void) {
     forceStopGame,
     setAutoScroll,
     setShowLauncherLines,
-    setOpenOnCrash,
-    setMaxLines,
     requestClose: onClose,
     openCurrentFile,
     openCurrentFolder,

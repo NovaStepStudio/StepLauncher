@@ -6,6 +6,7 @@
 // Los textos van en la plantilla.
 import { ref } from 'vue'
 import { useEscape } from '@/Common/Composables/Escape'
+import { refreshMenuAvailability } from '@/Common/Composables/MenuAvailability'
 import { fetchScreenshots } from './Shots'
 import type { ScreenshotItem, ScreenshotsState } from './Types'
 
@@ -31,6 +32,9 @@ export function useScreenshotsPanel(emitClose: () => void) {
       state.value = 'error'
       errorMessage.value =
         error instanceof Error ? `No se pudieron cargar las capturas: ${error.message}` : 'No se pudieron cargar las capturas.'
+    } finally {
+      // El botón Capturas del menú depende de esta lista.
+      void refreshMenuAvailability()
     }
   }
 

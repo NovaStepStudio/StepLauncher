@@ -36,6 +36,9 @@ export const authenticateSchema = z
     username: usernameLoose,
     password: passwordLoose,
     clientToken: clientTokenLoose,
+    // Preparado para el launcher: actividad que Yggdrasil reporta a la API.
+    launcherVersion: z.string().trim().min(1).max(64).optional(),
+    mcVersion: z.string().trim().min(1).max(64).optional(),
     requestUser: z.boolean().optional().default(false),
     agent: z
       .object({ name: z.string().trim().min(1).max(32), version: z.number().int().min(1).max(99) })
@@ -54,6 +57,8 @@ export const refreshSchema = z
       .object({ id: uuidBare, name: z.string().trim().min(3).max(16) })
       .strict()
       .optional(),
+    launcherVersion: z.string().trim().min(1).max(64).optional(),
+    mcVersion: z.string().trim().min(1).max(64).optional(),
   })
   .strict();
 
@@ -62,6 +67,21 @@ export const tokenPairSchema = z
   .object({
     accessToken: tokenYgg,
     clientToken: clientTokenLoose,
+  })
+  .strict();
+
+/**
+ * POST /authserver/validate — par de tokens + actividad opcional del launcher.
+ * Las versiones son vocabulario propio (fuera del spec Mojang): el launcher
+ * StepLauncher las manda y Yggdrasil las reporta a la API, igual que en
+ * authenticate/refresh. Sin ellas, validate solo refresca la presencia.
+ */
+export const validateSchema = z
+  .object({
+    accessToken: tokenYgg,
+    clientToken: clientTokenLoose,
+    launcherVersion: z.string().trim().min(1).max(64).optional(),
+    mcVersion: z.string().trim().min(1).max(64).optional(),
   })
   .strict();
 
@@ -129,6 +149,40 @@ export const profileNameParamSchema = z
   .object({ name: z.string().trim().min(3).max(16) })
   .strict();
 
+/** POST /step/register — alta de cuenta Step vía la API (preparado para el launcher). */
+export const stepRegisterSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().email("Email inválido.").max(254),
+    username: z
+      .string()
+      .trim()
+      .min(3, "Mínimo 3 caracteres.")
+      .max(20, "Máximo 20 caracteres.")
+      .regex(/^[A-Za-z0-9._-]+$/, "Solo letras, números y . _ -"),
+    password: z.string().min(8, "Mínimo 8 caracteres.").max(72, "Máximo 72 caracteres."),
+  })
+  .strict();
+
+/** PATCH /profile/settings — ajustes de la cuenta en el launcher (dashboard). */
+export const settingsPatchSchema = z
+  .object({ publicProfile: z.boolean().optional() })
+  .strict();
+
+/** PATCH /edit/username — renombrar al jugador. */
+export const editUsernameSchema = z
+  .object({
+    username: z
+      .string()
+      .trim()
+      .min(3, "Mínimo 3 caracteres.")
+      .max(20, "Máximo 20 caracteres.")
+      .regex(/^[A-Za-z0-9._-]+$/, "Solo letras, números y . _ -"),
+  })
+  .strict();
+
+/** DELETE /delete — borrar la cuenta (confirmación explícita). */
+export const deleteAccountSchema = z.object({ confirm: z.literal(true) }).strict();
+
 /** GET /step/features — UUID del perfil (con o sin guiones). */
 export const stepFeaturesQuerySchema = z.object({ uuid: uuidBare }).strict();
 
@@ -159,4 +213,8 @@ export const cloakNameSchema = z
   .strict();
 
 export type AuthenticateInput = z.infer<typeof authenticateSchema>;
+export type StepRegisterInput = z.infer<typeof stepRegisterSchema>;
+export type SettingsPatchInput = z.infer<typeof settingsPatchSchema>;
+export type EditUsernameInput = z.infer<typeof editUsernameSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type RefreshInput = z.infer<typeof refreshSchema>;

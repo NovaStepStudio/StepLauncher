@@ -112,12 +112,34 @@
 .instance-detail-pane {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  // Todas las pestañas comparten el mismo marco: al cambiar no salta el
+  // contenido de ancho ni de lado (antes cada sección tenía el suyo).
+  max-width: 72rem;
+  margin: 0 auto;
   min-width: 0;
   animation: var(--sl-anim-section);
 }
 
-// En estrecho las pestañas van solo con icono y se deja más aire.
-@media (max-width: 640px) {
+.instance-combined {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  align-items: start;
+  width: 100%;
+}
+
+// En pantallas estrechas caen a una columna y las pestañas van solo con
+// icono (el texto + badge + icono no cabían entre 640 y 700 px).
+@media (max-width: 700px) {
+  .instance-combined {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instance-detail-pane {
+    padding: 0 0.25rem;
+  }
+
   .instance-tab {
     font-size: 0;
     gap: 0;

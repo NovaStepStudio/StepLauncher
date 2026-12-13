@@ -1,0 +1,100 @@
+{
+    "$schema": "https://opencode.ai/config.json",
+    "instructions": [
+        "AGENTS.md",
+        ".opencode/skills/steplauncher-overview/SKILL.md"
+    ],
+    "skills": [".opencode/skills"],
+    "formatter": true,
+    "shell": "powershell",
+    "permissions": [
+        {
+            "action": "skill",
+            "resource": "*",
+            "effect": "allow"
+        },
+        {
+            "action": "read",
+            "resource": "*",
+            "effect": "allow"
+        },
+        {
+            "action": "external_directory",
+            "resource": "*",
+            "effect": "deny"
+        },
+
+        {
+            "action": "shell",
+            "resource": "bun build",
+            "effect": "deny"
+        },
+        {
+            "action": "shell",
+            "resource": "bun run build",
+            "effect": "deny"
+        },
+
+        {
+            "action": "shell",
+            "resource": "wails3",
+            "effect": "deny"
+        },
+        
+        {
+            "action": "shell",
+            "resource": "Remove-Item *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "rm *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "ri *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "rmdir *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "rd *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "del *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "erase *",
+            "effect": "ask"
+        },
+        {
+            "action": "shell",
+            "resource": "Clear-Content *",
+            "effect": "ask"
+        },
+    ],
+    "references": {
+        "launcher_manifest_v2": {
+            "path": "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
+            "description": "minecraft versions"
+        }
+    },
+    "watcher": {
+        "ignore": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/bin/**",
+            "**/.wrangler/**",
+            "build/**"
+        ]
+    }
+}

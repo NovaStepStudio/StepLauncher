@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -92,6 +95,10 @@ export function PickInstanceAssetFile(): $CancellablePromise<string> {
 
 export function RemoveInstanceVersion(name: string, version: string): $CancellablePromise<void> {
     return $Call.ByID(3740892053, name, version);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, handler: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(1887321548, eng, handler);
 }
 
 export function StartInstanceVerify(name: string): $CancellablePromise<void> {

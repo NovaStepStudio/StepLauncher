@@ -7,6 +7,7 @@ import (
 
 	v1 "StepLauncher/internal/Config/v1"
 	launcherassets "StepLauncher/internal/Media/Assets"
+	platform "StepLauncher/internal/System/Platform"
 )
 
 // normalizeProxy desactiva el proxy cuando está incompleto (host vacío o
@@ -129,6 +130,36 @@ func stripMenuHidden(zone, hidden []string) []string {
 	return keep
 }
 
+// positionIn dice si una posición está en el catálogo dado.
+func positionIn(position string, allowed []string) bool {
+	for _, candidate := range allowed {
+		if position == candidate {
+			return true
+		}
+	}
+	return false
+}
+
+// sanitizeEnum deja un valor del catálogo o pone el defecto (config antigua
+// o archivo editado a mano con un valor desconocido).
+func sanitizeEnum(value *string, allowed []string, fallback string) {
+	if !positionIn(*value, allowed) {
+		*value = fallback
+	}
+}
+
+// firstFreePosition devuelve la primera posición permitida que no esté
+// ocupada. El catálogo siempre tiene hueco (la rejilla tiene más casillas
+// que elementos), así que el último argumento es solo una red de seguridad.
+func firstFreePosition(allowed []string, taken map[string]bool, fallback string) string {
+	for _, candidate := range allowed {
+		if !taken[candidate] {
+			return candidate
+		}
+	}
+	return fallback
+}
+
 // sanitizeAppearance deja una apariencia válida: enums, rangos y colores.
 // Los booleanos ausentes (config antigua) toman la fábrica, nunca false.
 func sanitizeAppearance(a *AppearanceConfig) {
@@ -202,11 +233,40 @@ func sanitizeAppearance(a *AppearanceConfig) {
 	sanitizeColor(&a.Sidebar, "#131315")
 	sanitizeColor(&a.Modal, "#131315")
 	sanitizeColor(&a.Dock, "#131315")
-	switch a.NotificationPosition {
-	case "top-center", "bottom-center", "top-left":
-	default:
-		a.NotificationPosition = "top-center"
+	// Posiciones reubicables: catálogo propio y exclusividad entre todas.
+	// Si un archivo editado a mano repite sitio, el elemento posterior se
+	// mueve a la primera casilla libre de su catálogo (nunca se pisa a otro).
+	takenPositions := make(map[string]bool, 5)
+	enforcePosition := func(value *string, allowed []string, fallback string) {
+		if !positionIn(*value, allowed) || takenPositions[*value] {
+			*value = firstFreePosition(allowed, takenPositions, fallback)
+		}
+		takenPositions[*value] = true
 	}
+	enforcePosition(&a.SidebarPosition, uiSidebarPositions, "center-left")
+	enforcePosition(&a.DockPosition, uiDockPositions, "bottom-center")
+	enforcePosition(&a.UserWidgetPosition, uiWidgetPositions, "bottom-left")
+	enforcePosition(&a.DownloadWidgetPosition, uiWidgetPositions, "bottom-right")
+	enforcePosition(&a.NotificationPosition, uiNotificationPositions, "top-center")
+
+	// Pantalla de carga: enums acotados y colores saneados como el resto.
+	sanitizeEnum(&a.IntroId, introIds, "ruleta")
+	sanitizeColor(&a.IntroAccent, "#e8eaf0")
+	sanitizeColor(&a.IntroBackground, "#0a0a0b")
+	sanitizeColor(&a.IntroSurface, "#1c1c20")
+	if a.IntroMediaOpacity < 0 || a.IntroMediaOpacity > 100 {
+		a.IntroMediaOpacity = 100
+	}
+	sanitizeEnum(&a.IntroFont, introFonts, "launcher")
+	sanitizeEnum(&a.IntroWeight, introWeights, "bold")
+	sanitizeEnum(&a.IntroSpacing, introSpacings, "normal")
+	sanitizeEnum(&a.IntroScale, introScales, "medium")
+	sanitizeEnum(&a.LoaderStyle, loaderStyles, "bar")
+	// Rutas de la animación y el fondo del bootstrap: se recortan espacios y
+	// se acota el largo (una ruta editada a mano no debe romper la config).
+	a.IntroVideoPath = sanitizeMediaPath(a.IntroVideoPath)
+	a.IntroBgImagePath = sanitizeMediaPath(a.IntroBgImagePath)
+
 	if a.NotificationDuration < 2 || a.NotificationDuration > 10 {
 		a.NotificationDuration = 5
 	}
@@ -239,7 +299,12 @@ func (m *Manager) sanitize() {
 	if c.Launcher.ConcurrentDownloads > 8 {
 		c.Launcher.ConcurrentDownloads = 8
 	}
-	if c.Launcher.DownloadJavaRuntime == nil {
+	// Android usa StepRuntime y un Java del sistema/configurado, nunca el
+	// runtime oficial de Mojang: se fuerza a false aunque venga de una config
+	// antigua (así ni la UI ni el backend lo activan).
+	if platform.IsAndroid() {
+		c.Launcher.DownloadJavaRuntime = boolPtr(false)
+	} else if c.Launcher.DownloadJavaRuntime == nil {
 		c.Launcher.DownloadJavaRuntime = boolPtr(true)
 	}
 	if c.Launcher.NewsEnabled == nil {
@@ -282,8 +347,12 @@ func (m *Manager) sanitize() {
 		c.Launcher.RichPresence = boolPtr(true)
 	}
 	sanitizeAppearance(&c.Appearance)
-	if c.Personalization.UIScale < 50 || c.Personalization.UIScale > 200 {
-		c.Personalization.UIScale = 100
+	maxUIScale := 200
+	if platform.IsAndroid() {
+		maxUIScale = 125
+	}
+	if c.Personalization.UIScale < 50 || c.Personalization.UIScale > maxUIScale {
+		c.Personalization.UIScale = defaultUIScale()
 	}
 	bg := &c.Personalization.Background
 	switch bg.Type {
@@ -333,6 +402,10 @@ func (m *Manager) sanitize() {
 	if c.MinecraftConfig.JavaMode == "" {
 		c.MinecraftConfig.JavaMode = "official"
 	}
+	// Android no usa el Java oficial (StepRuntime + Java del sistema/gestionado).
+	if platform.IsAndroid() && c.MinecraftConfig.JavaMode == "official" {
+		c.MinecraftConfig.JavaMode = "auto"
+	}
 	// GPU desactivada por defecto: el vacío heredado equivale a desactivado.
 	switch c.MinecraftConfig.GPUType {
 	case "auto", "integrated", "dedicated", "disabled":
@@ -342,7 +415,34 @@ func (m *Manager) sanitize() {
 	switch c.MinecraftConfig.GPUPreset {
 	case "balanced", "performance", "saver", "disabled":
 	default:
-		c.MinecraftConfig.GPUPreset = "disabled"
+		c.MinecraftConfig.GPUPreset = "balanced"
+	}
+	// GPU concreta y backend de render: vacío = automático.
+	c.MinecraftConfig.GPUDevice = strings.TrimSpace(c.MinecraftConfig.GPUDevice)
+	if c.MinecraftConfig.GPUDevice == "" {
+		c.MinecraftConfig.GPUDevice = "auto"
+	}
+	if len(c.MinecraftConfig.GPUDevice) > 256 {
+		c.MinecraftConfig.GPUDevice = c.MinecraftConfig.GPUDevice[:256]
+	}
+	switch c.MinecraftConfig.GPUBackend {
+	case "auto", "native", "zink", "software":
+	default:
+		c.MinecraftConfig.GPUBackend = "auto"
+	}
+	// Renderer y pila LWJGL del motor Android: vacío heredado = automático.
+	switch c.MinecraftConfig.AndroidRenderer {
+	case "auto", "gles2", "gles3", "zink", "mobileglues":
+	default:
+		c.MinecraftConfig.AndroidRenderer = "auto"
+	}
+	switch c.MinecraftConfig.LwjglStack {
+	case "auto", "lwjgl33", "lwjgl34":
+	default:
+		c.MinecraftConfig.LwjglStack = "auto"
+	}
+	if c.MinecraftConfig.GPUThreading == nil {
+		c.MinecraftConfig.GPUThreading = boolPtr(true)
 	}
 	// JavaAgent personalizado (sección Avanzado): se recortan espacios y se
 	// limita el largo de los parámetros. El interruptor se respeta tal cual
@@ -351,6 +451,7 @@ func (m *Manager) sanitize() {
 	// en vez de apagar el ajuste por detrás y fingir que no se guardó.
 	c.MinecraftConfig.CustomAgentPath = strings.TrimSpace(c.MinecraftConfig.CustomAgentPath)
 	c.MinecraftConfig.JavaSystemPath = strings.TrimSpace(c.MinecraftConfig.JavaSystemPath)
+	c.MinecraftConfig.JavaManagedPath = strings.TrimSpace(c.MinecraftConfig.JavaManagedPath)
 	c.MinecraftConfig.CustomAgentArgs = strings.TrimSpace(c.MinecraftConfig.CustomAgentArgs)
 	if len(c.MinecraftConfig.CustomAgentArgs) > 2048 {
 		c.MinecraftConfig.CustomAgentArgs = strings.TrimSpace(c.MinecraftConfig.CustomAgentArgs[:2048])
@@ -360,6 +461,21 @@ func (m *Manager) sanitize() {
 	}
 	if c.MinecraftConfig.WindowHeight <= 0 {
 		c.MinecraftConfig.WindowHeight = 480
+	}
+	// Margen de la ventana del juego en Android: 0 (pantalla completa) a
+	// 64 dp. Un valor fuera de rango en el JSON no debe dejar el juego
+	// diminuto ni con márgenes negativos.
+	if c.MinecraftConfig.GameMargin < 0 {
+		c.MinecraftConfig.GameMargin = 0
+	}
+	if c.MinecraftConfig.GameMargin > 64 {
+		c.MinecraftConfig.GameMargin = 64
+	}
+	// Lado del margen horizontal: ambos, izquierda o derecha.
+	switch c.MinecraftConfig.GameMarginSide {
+	case "both", "left", "right":
+	default:
+		c.MinecraftConfig.GameMarginSide = "both"
 	}
 	extra := &c.ExtraData
 	normalizeExtraFile(&extra.Assets, FileAssets)
@@ -374,6 +490,16 @@ func normalizeExtraFile(v *string, def string) {
 	if name == "" || !strings.HasPrefix(name, "launcher_") || !strings.HasSuffix(name, ".json") {
 		*v = def
 	}
+}
+
+// sanitizeMediaPath recorta espacios y acota el largo de una ruta de archivo
+// importado (animación o fondo del bootstrap). Vacío = sin archivo.
+func sanitizeMediaPath(v string) string {
+	clean := strings.TrimSpace(v)
+	if len(clean) > 1024 {
+		clean = clean[:1024]
+	}
+	return clean
 }
 
 func sanitizeColor(v *string, fallback string) {

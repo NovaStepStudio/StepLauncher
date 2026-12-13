@@ -4,22 +4,36 @@
       <!-- Cabecera -->
       <header class="settings-header">
         <h2 class="settings-title">Configuración</h2>
-        <UiButton variant="icon" aria-label="Cerrar configuración" @click="requestClose">
-          <XIcon :size="18" :stroke-width="2" aria-hidden="true" />
-        </UiButton>
+        <div class="settings-header-actions">
+          <!-- Buscador plegado: se abre junto al cierre y enfoca al tocarlo. -->
+          <div class="settings-search" :class="{ 'is-expanded': searchExpanded }">
+            <button
+              v-if="!searchExpanded"
+              type="button"
+              class="settings-search-toggle"
+              aria-label="Buscar ajustes"
+              @click="expandSearch"
+            >
+              <SearchIcon :size="16" :stroke-width="2" aria-hidden="true" />
+            </button>
+            <template v-else>
+              <SearchIcon :size="16" :stroke-width="2" aria-hidden="true" />
+              <input
+                :ref="setSearchInput"
+                v-model="query"
+                class="settings-search-input"
+                type="text"
+                placeholder="Buscar ajustes…"
+                aria-label="Buscar ajustes"
+                @blur="onSearchBlur"
+              />
+            </template>
+          </div>
+          <UiButton variant="icon" aria-label="Cerrar configuración" @click="requestClose">
+            <XIcon :size="18" :stroke-width="2" aria-hidden="true" />
+          </UiButton>
+        </div>
       </header>
-
-      <!-- Buscador -->
-      <div class="settings-search">
-        <SearchIcon :size="16" :stroke-width="2" aria-hidden="true" />
-        <input
-          v-model="query"
-          class="settings-search-input"
-          type="text"
-          placeholder="Buscar ajustes…"
-          aria-label="Buscar ajustes"
-        />
-      </div>
 
       <div class="settings-body">
         <!-- Secciones -->
@@ -279,10 +293,15 @@
                 </template>
                 <!-- Orden del menú: editor propio (va al final, tras sus campos) -->
                 <UiMenuOrder v-if="entry.group.id === 'menu'" />
+                <!-- Posicionamiento: rejilla visual en vez de desplegables -->
+                <PositionPicker v-if="entry.group.id === 'positioning'" />
+                <!-- Pantalla de carga: catálogo de intros y vista previa -->
+                <LoadingScreenEditor v-if="entry.group.id === 'loadingScreen'" />
               </div>
             </div>
           </UiMotion>
-          <p v-if="visibleGroups.length === 0" class="settings-empty">
+          <About v-if="activeSection === 'about' && query.trim() === ''" />
+          <p v-else-if="visibleGroups.length === 0" class="settings-empty">
             Sin resultados para esa búsqueda.
           </p>
         </div>
@@ -310,6 +329,39 @@
         </div>
       </section>
     </div>
+
+    <!-- Sub-modal de Java (descarga y gestión de instalaciones) -->
+    <div v-if="javaManagerOpen" class="settings-suboverlay" @click.self="closeJavaManager">
+      <section
+        class="settings-subpanel settings-subpanel--wide"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Java"
+      >
+        <header class="settings-subheader">
+          <div class="settings-subhead-text">
+            <h3 class="settings-subtitle">Java</h3>
+            <p class="settings-subhint">
+              Descarga un Java desde Mojang, Eclipse Temurin o Azul Zulu y
+              elígelo para el juego. Tienes {{ javaCount }}
+              {{ javaCount === 1 ? 'Java descargado' : 'Javas descargados' }}
+              por el launcher; cada uno se guarda como una instalación más.
+            </p>
+          </div>
+          <UiButton variant="icon" aria-label="Cerrar Java" @click="closeJavaManager">
+            <XIcon :size="18" :stroke-width="2" aria-hidden="true" />
+          </UiButton>
+        </header>
+        <div class="settings-subbody">
+          <JavaManager
+            :current-path="texts['javaManagedPath'] ?? ''"
+            :on-use="applyManagedJava"
+            :on-installed="onJavaInstalled"
+            :on-removed="onJavaRemoved"
+          />
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -332,6 +384,10 @@ import {
   UiTextInput,
 } from '@/Common/Components/Ui/Index'
 import FontList from './Components/FontList/FontList.vue'
+import PositionPicker from './Components/PositionPicker/PositionPicker.vue'
+import LoadingScreenEditor from './Components/LoadingScreenEditor/LoadingScreenEditor.vue'
+import JavaManager from './Components/JavaManager/JavaManager.vue'
+import About from './Components/About/About.vue'
 import { useSettingsModal } from './SettingsModal'
 
 // Cableado mínimo: cierre hacia el menú y estado del modal.
@@ -342,6 +398,10 @@ const {
   sections,
   activeSection,
   query,
+  searchExpanded,
+  expandSearch,
+  onSearchBlur,
+  setSearchInput,
   visibleGroups,
   switches,
   numbers,
@@ -382,10 +442,20 @@ const {
   closeFontManager,
   fontCount,
   applyFontFamily,
+  javaManagerOpen,
+  closeJavaManager,
+  javaCount,
+  applyManagedJava,
+  onJavaInstalled,
+  onJavaRemoved,
 } = useSettingsModal(() => emit('close'))
 
-// Cierra el modal (si el sub-modal está abierto, cierra ese primero).
+// Cierra el modal (si un sub-modal está abierto, cierra ese primero).
 function requestClose(): void {
+  if (javaManagerOpen.value) {
+    closeJavaManager()
+    return
+  }
   if (fontManagerOpen.value) {
     closeFontManager()
     return

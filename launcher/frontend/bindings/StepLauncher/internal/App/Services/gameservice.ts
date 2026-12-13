@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -127,6 +130,13 @@ export function ListLauncherLogs(): $CancellablePromise<game$0.LogFile[] | null>
 }
 
 /**
+ * ListStepRuntimeLogs devuelve los registros diarios del motor StepRuntime.
+ */
+export function ListStepRuntimeLogs(): $CancellablePromise<game$0.LogFile[] | null> {
+    return $Call.ByID(945962294);
+}
+
+/**
  * OpenLogFile abre un registro con la aplicación por defecto del sistema.
  * "kind" es "launcher" (el del launcher), "game" (el de una partida
  * guardada) o "live" (el de una partida en marcha).
@@ -166,10 +176,44 @@ export function ReadLiveGameLogChunk(id: string, offset: number): $CancellablePr
     return $Call.ByID(2993110958, id, offset);
 }
 
+/**
+ * ReadStepRuntimeLog lee un registro diario del motor StepRuntime.
+ */
+export function ReadStepRuntimeLog(name: string): $CancellablePromise<string> {
+    return $Call.ByID(198465589, name);
+}
+
+/**
+ * RuntimeNeedsRestart indica que la JVM ya se creó en este proceso. Android
+ * solo permite una JVM por proceso (HotSpot), así que una nueva partida exige
+ * reiniciar la app: el frontend anota la partida pendiente y pide el reinicio.
+ */
+export function RuntimeNeedsRestart(): $CancellablePromise<boolean> {
+    return $Call.ByID(2608593575);
+}
+
+/**
+ * SavePendingGameLaunch anota la partida que debe arrancar sola tras reiniciar.
+ */
+export function SavePendingGameLaunch(kind: string, value: string): $CancellablePromise<void> {
+    return $Call.ByID(1032496498, kind, value);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, $1: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(4162434269, eng, $1);
+}
+
 export function StopAllGames(): $CancellablePromise<void> {
     return $Call.ByID(1950859631);
 }
 
 export function StopGame(id: string): $CancellablePromise<void> {
     return $Call.ByID(2694094511, id);
+}
+
+/**
+ * TakePendingGameLaunch devuelve y consume la partida pendiente (nil si no hay).
+ */
+export function TakePendingGameLaunch(): $CancellablePromise<engine$0.PendingGameLaunch | null> {
+    return $Call.ByID(414017044);
 }

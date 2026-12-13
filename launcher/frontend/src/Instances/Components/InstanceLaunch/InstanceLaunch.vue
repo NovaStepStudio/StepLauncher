@@ -1,17 +1,23 @@
 <template>
   <div class="instance-launch">
     <div class="instance-block-head">
-      <p class="instance-block-title">Lanzamiento</p>
+      <p class="instance-block-title">Ajustes de lanzamiento</p>
       <UiButton v-if="hasOverrides" variant="ghost" :disabled="saving" @click="reset">
         <UndoIcon :size="16" :stroke-width="2" aria-hidden="true" />
         Heredar todo lo global
       </UiButton>
     </div>
     <p class="instance-hint">
-        Lo que dejes vacío se toma de los ajustes generales del launcher.
-      </p>
+      Lo que dejes vacío se toma de los ajustes generales del launcher.
+    </p>
 
-      <p class="instance-group-title">Java</p>
+    <div class="instance-launch-group">
+      <div class="instance-block-head">
+        <p class="instance-group-title">Java</p>
+        <UiButton variant="ghost" :disabled="saving" @click="inheritJava">
+          Heredar lo global
+        </UiButton>
+      </div>
       <div class="instance-grid">
         <UiTextInput
           :model-value="javaExec"
@@ -28,25 +34,25 @@
           @update:model-value="useOfficialJava = $event"
         />
       </div>
+    </div>
 
-      <p class="instance-group-title">Memoria</p>
-      <div class="instance-grid">
-        <UiTextInput
-          :model-value="minRam"
-          label="RAM mínima (MB)"
-          placeholder="Vacía = global"
-          :disabled="saving"
-          @update:model-value="minRam = $event"
-        />
-        <UiTextInput
-          :model-value="maxRam"
-          label="RAM máxima (MB)"
-          placeholder="Vacía = global"
-          :disabled="saving"
-          @update:model-value="maxRam = $event"
-        />
+    <div class="instance-launch-group">
+      <div class="instance-block-head">
+        <p class="instance-group-title">Memoria</p>
+        <UiButton variant="ghost" :disabled="saving" @click="inheritRam">
+          Heredar lo global
+        </UiButton>
       </div>
+      <UiTextInput
+        :model-value="maxRam"
+        label="RAM máxima (MB)"
+        placeholder="Vacía = global"
+        :disabled="saving"
+        @update:model-value="maxRam = $event"
+      />
+    </div>
 
+    <div class="instance-launch-group">
       <p class="instance-group-title">Pantalla</p>
       <div class="instance-grid">
         <UiSelect
@@ -80,8 +86,15 @@
           @update:model-value="resHeight = $event"
         />
       </div>
+    </div>
 
-      <p class="instance-group-title">Argumentos</p>
+    <div class="instance-launch-group">
+      <div class="instance-block-head">
+        <p class="instance-group-title">Argumentos</p>
+        <UiButton variant="ghost" :disabled="saving" @click="inheritArgs">
+          Heredar lo global
+        </UiButton>
+      </div>
       <div class="instance-grid">
         <UiTextInput
           :model-value="javaArgs"
@@ -98,8 +111,15 @@
           @update:model-value="gameArgs = $event"
         />
       </div>
+    </div>
 
-      <p class="instance-group-title">Red</p>
+    <div class="instance-launch-group">
+      <div class="instance-block-head">
+        <p class="instance-group-title">Red</p>
+        <UiButton variant="ghost" :disabled="saving" @click="inheritNetwork">
+          Heredar lo global
+        </UiButton>
+      </div>
       <div class="instance-grid">
         <UiTextInput
           :model-value="serverAddress"
@@ -116,7 +136,9 @@
           @update:model-value="serverPort = $event"
         />
       </div>
+    </div>
 
+    <div class="instance-launch-group">
       <p class="instance-group-title">Registro</p>
       <UiSelect
         :model-value="detailedLogs"
@@ -125,13 +147,14 @@
         :disabled="saving"
         @update:model-value="detailedLogs = $event"
       />
+    </div>
 
-      <p v-if="formNotice !== ''" class="instance-error" role="alert">{{ formNotice }}</p>
-      <div class="instance-row-actions">
-        <UiButton variant="primary" :disabled="saving" @click="submit">
-          {{ saving ? 'Guardando…' : 'Guardar lanzamiento' }}
-        </UiButton>
-      </div>
+    <p v-if="formNotice !== ''" class="instance-error" role="alert">{{ formNotice }}</p>
+    <div class="instance-row-actions">
+      <UiButton variant="primary" :disabled="saving" @click="submit">
+        {{ saving ? 'Guardando…' : 'Guardar lanzamiento' }}
+      </UiButton>
+    </div>
   </div>
 </template>
 
@@ -141,7 +164,6 @@ import { UiButton, UiSelect, UiTextInput } from '@/Common/Components/Ui/Index'
 import type { InstanceLaunchFields } from '../../Types'
 import { useInstanceLaunch, type InstanceLaunchProps } from './InstanceLaunch'
 
-// Cableado mínimo: config ya guardada y avisos hacia el detalle.
 const props = defineProps<InstanceLaunchProps>()
 const emit = defineEmits<{
   (event: 'save', fields: InstanceLaunchFields): void
@@ -149,7 +171,6 @@ const emit = defineEmits<{
 }>()
 const {
   javaExec,
-  minRam,
   maxRam,
   useOfficialJava,
   fullscreen,
@@ -166,6 +187,10 @@ const {
   triOptions,
   submit,
   reset,
+  inheritJava,
+  inheritRam,
+  inheritArgs,
+  inheritNetwork,
 } = useInstanceLaunch(props, emit)
 </script>
 <style src="./Styles/InstanceLaunch.scss" scoped lang="scss"></style>

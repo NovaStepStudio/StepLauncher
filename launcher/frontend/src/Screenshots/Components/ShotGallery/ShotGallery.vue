@@ -42,11 +42,15 @@
       <UiButton v-else variant="ghost" @click="clearFilters">Limpiar búsqueda</UiButton>
     </div>
 
-    <!-- Rejilla de miniaturas -->
+    <!-- Rejilla de miniaturas. En incrustada la celda es un div plano (sin
+         motion: nada de cascada ni solapes); la normal conserva su entrada
+         escalonada con UiMotion. -->
     <div v-else class="shot-gallery-grid">
-      <UiMotion
+      <component
+        :is="cellTag"
         v-for="(item, index) in paged"
         :key="item.id"
+        class="shot-gallery-cell"
         :index="Math.min(index, 7)"
       >
         <button
@@ -68,12 +72,12 @@
           </span>
           <span class="shot-gallery-card-body">
             <span class="shot-gallery-card-name">{{ item.name }}</span>
-            <span class="shot-gallery-card-meta">
+            <span v-if="showMeta" class="shot-gallery-card-meta">
               {{ displayShotDate(item.time) }} · {{ formatShotSize(item.size) }}
             </span>
           </span>
         </button>
-      </UiMotion>
+      </component>
     </div>
 
     <!-- Paginador (solo si hay más de una página) -->
@@ -94,6 +98,10 @@
       v-if="viewerIndex !== null"
       :items="sorted"
       :index="viewerIndex"
+      :static-images="staticImages"
+      :static-full-images="staticFullImages"
+      :show-meta="showMeta"
+      :allow-background="allowBackground"
       @close="closeViewer"
       @navigate="navigateViewer"
     />
@@ -119,6 +127,8 @@ const props = withDefaults(defineProps<ShotGalleryProps>(), {
   pageSize: 8,
   searchPlaceholder: '',
   label: '',
+  showMeta: true,
+  allowBackground: true,
 })
 const {
   query,
@@ -159,8 +169,22 @@ const subtitle = computed<string>(() => props.subtitle)
 const embedded = computed<boolean>(() => props.embedded)
 // Placeholder del buscador.
 const searchPlaceholder = computed<string>(() => props.searchPlaceholder)
+// Imágenes estáticas del anfitrion (id → URL) para ítems de ejemplo.
+const staticImages = computed<Record<string, string> | undefined>(() => props.staticImages)
+// Versión completa de las imágenes estáticas para el visor.
+const staticFullImages = computed<Record<string, string> | undefined>(() => props.staticFullImages)
+// Metadatos de fecha/tamaño en las tarjetas.
+const showMeta = computed<boolean>(() => props.showMeta)
+// Acción de "Aplicar como fondo" en el visor.
+const allowBackground = computed<boolean>(() => props.allowBackground)
 // Etiqueta accesible del bloque.
 const label = computed<string>(() => props.label)
+
+// Tag de cada celda: div plano en incrustada (sin motion) y UiMotion en la
+// galería normal (conserva su entrada escalonada).
+const cellTag = computed<string | typeof UiMotion>(() =>
+  embedded.value ? 'div' : UiMotion,
+)
 
 // Ancla de la rejilla (sube al cambiar de página).
 const topRef = ref<HTMLElement | null>(null)

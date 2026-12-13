@@ -15,6 +15,7 @@ import {
   useMenuLayout,
 } from '../../Layout'
 import { newsVisible } from '@/Widgets/Index'
+import { menuAvailable } from '@/Common/Composables/MenuAvailability'
 import { useAccountMenuItem } from '../../AccountItem'
 import { useVersionSelector } from '../VersionSelector/VersionSelector'
 
@@ -45,7 +46,9 @@ export function useMainSidebar(emitSelect: (id: string) => void) {
   // (Mods) conserva su estado aunque además esté sin conexión.
   const items = computed<SidebarItem[]>(() =>
     orderSidebar(catalog)
-      .filter((item) => item.id !== 'news' || newsVisible.value)
+      .filter(
+        (item) => (item.id !== 'news' || newsVisible.value) && menuAvailable(item.id),
+      )
       .map((item) => {
         const badge = menuStateFor(item.id)
         const offline = menuOfflineFor(item.id)

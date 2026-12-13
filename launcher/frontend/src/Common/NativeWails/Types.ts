@@ -63,8 +63,18 @@ export interface MinecraftConfig {
   hardwareAcceleration: boolean
   gpuType: string
   gpuPreset: string
+  gpuDevice: string
+  gpuBackend: string
+  androidRenderer: string
+  lwjglStack: string
+  // Marcador interno: la versión en marcha abre la ventana con SDL3.
+  androidSdlMode?: boolean
+  gpuShaderCacheDisabled: boolean
+  gpuThreading?: boolean | null
+  gpuVsyncOff: boolean
   javaMode: string
   javaCustomPath: string
+  javaManagedPath: string
   proxyEnabled: boolean
   proxyHost: string
   proxyPort: number
@@ -83,6 +93,17 @@ export interface MinecraftConfig {
   customAgentPath: string
   customAgentArgs: string
   separateGameDir?: boolean | null
+}
+
+// GPU detectada por el launcher (selector de Gráficos).
+export interface GPUInfo {
+  id: string
+  name: string
+  vendor: string
+  driver: string
+  type: string
+  vramMB: number
+  isDefault: boolean
 }
 
 export interface Personalization {

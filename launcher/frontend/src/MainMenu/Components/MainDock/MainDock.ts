@@ -14,6 +14,7 @@ import {
   useMenuLayout,
 } from '../../Layout'
 import { newsVisible } from '@/Widgets/Index'
+import { menuAvailable } from '@/Common/Composables/MenuAvailability'
 import { playLabel, usePlayStatus } from '@/Downloads/Index'
 import { useAccountMenuItem } from '../../AccountItem'
 import { useVersionSelection } from '../VersionSelector/VersionSelection'
@@ -53,7 +54,9 @@ export function useMainDock(emitAction: (id: string) => void) {
   // conserva su estado aunque además esté sin conexión.
   const items = computed<DockAction[]>(() =>
     orderDock(catalog)
-      .filter((item) => item.id !== 'news' || newsVisible.value)
+      .filter(
+        (item) => (item.id !== 'news' || newsVisible.value) && menuAvailable(item.id),
+      )
       .map((item) => {
         const badge = menuStateFor(item.id)
         const offline = menuOfflineFor(item.id)

@@ -192,7 +192,7 @@
       <footer class="crash-actions">
         <UiButton variant="ghost" @click="requestClose">Cerrar</UiButton>
         <UiButton
-          v-if="logFileName !== ''"
+          v-if="logFileName !== '' && !isAndroid"
           variant="ghost"
           @click="openLog"
         >
@@ -215,6 +215,7 @@ import AlertIcon from '@animated-color-icons/lucide-vue/TriangleAlert.vue'
 import FileIcon from '@animated-color-icons/lucide-vue/FileText.vue'
 import TrashIcon from '@animated-color-icons/lucide-vue/Trash2.vue'
 import { UiButton } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import { useCrashDialog } from './CrashDialog'
 import { formatCrashDate, reasonLabel } from './Types'
 import { crashHistory } from './Store'

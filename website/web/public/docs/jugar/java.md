@@ -21,12 +21,31 @@
 
 En el launcher, cada instancia muestra su Java asignado. Si el juego crashea al iniciar con mensajes como `UnsupportedClassVersionError`, `Java version mismatch` o "se requiere Java 21", es este problema: la instancia apunta a un Java que no corresponde.
 
-## Automático vs. manual
+## Los cinco modos de Java
 
-- **Automático (recomendado):** el launcher elige y descarga el Java correcto para esa versión. No tocás nada.
-- **Manual:** elegís una instalación de Java de tu sistema. Útil si tenés un JDK afinado o una distro que gestiona Javas con `update-alternatives`, pero si elegís mal, el juego no abre.
+En **Ajustes > Juego > Java** el launcher ofrece cinco modos. El juego lee el `javaVersion` que declara cada versión de Minecraft y el modo decide de dónde sale el ejecutable:
 
-Si tocaste Java a mano y todo se rompió, volvé a **automático** y reintentá.
+| Modo | Qué hace |
+|---|---|
+| **Automático** | El launcher resuelve el Java correcto para esa versión del juego. Es el recomendado si no querés pensar en esto. |
+| **Oficial de Mojang** | Descarga el runtime que publica la propia Mojang para esa versión (incluido el Java 8 «legacy» de las versiones viejas). Es el modo por defecto. |
+| **Del sistema** | Usa una instalación de Java ya presente en tu sistema, elegida de la lista que detecta el launcher. |
+| **Descargado por el launcher** | Usa un JRE que bajaste y gestionás desde el propio launcher (ver abajo). |
+| **Personalizado** | Apuntás vos a la ruta exacta de un `java.exe`/`java`. Solo si sabés qué JDK querés. |
+
+## Cómo descarga Java el launcher
+
+Con **Gestionar Javas** el launcher puede descargar runtimes completos, verificados y guardados en tu carpeta de datos (compartidos entre versiones e instancias):
+
+1. **Elegís proveedor y versión.** En escritorio: Mojang (oficial), Adoptium (Temurin) o Azul Zulu. En Android: OpenJDK/Pojav para ARM64.
+2. **Descarga con fases claras:** el gestor avisa en qué fase está (descargar, verificar checksum, extraer e instalar), así una descarga grande no parece colgada.
+3. **Queda registrado** con su metadata (`launcher-java.json`) y aparece en el modo **Descargado por el launcher** para usarlo en cualquier instancia.
+4. Podés tener varios a la vez (un Java 8 para 1.16.5, un 21 para 1.21.x) y borrar los que no uses.
+
+En **Android**, el primer arranque descarga automáticamente un **JRE 17 ARM64** con los parches móviles: no hay Java de Mojang de escritorio posible en el teléfono, por eso el modo oficial se resuelve como automático ahí. El detalle de las diferencias está en [Móvil vs. escritorio](./movil-vs-escritorio).
+
+> [!TIP]
+> Si tocaste Java a mano y todo se rompió, volvé al modo por defecto (o a Automático) y reintentá: el launcher vuelve a elegir el runtime correcto solo.
 
 ## Memoria y banderas
 

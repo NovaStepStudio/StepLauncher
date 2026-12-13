@@ -161,7 +161,13 @@ func removeStaleNatives(dir string) {
 }
 
 func resolveNativeJar(lib downloads.Library, librariesDir, osName string) string {
-	if suffix := utils.NativeClassifier(); suffix != "" && strings.HasSuffix(lib.Name, ":"+suffix) {
+	// Entrada con el clasificador en el nombre maven: se prueban el de la
+	// arquitectura y el genérico del SO, porque las versiones modernas
+	// (p. ej. 26.3) solo publican "natives-linux".
+	for _, suffix := range utils.NativeClassifierCandidates() {
+		if suffix == "" || !strings.HasSuffix(lib.Name, ":"+suffix) {
+			continue
+		}
 		if lib.Downloads != nil && lib.Downloads.Artifact != nil && lib.Downloads.Artifact.Path != "" {
 			p := filepath.Join(librariesDir, lib.Downloads.Artifact.Path)
 			if fileExists(p) {
@@ -172,7 +178,6 @@ func resolveNativeJar(lib downloads.Library, librariesDir, osName string) string
 		if fileExists(p) {
 			return p
 		}
-		return ""
 	}
 
 	classifier := resolveClassifier(lib, osName)
@@ -183,7 +188,10 @@ func resolveNativeJar(lib downloads.Library, librariesDir, osName string) string
 				return p
 			}
 		}
-		if suffix := utils.NativeClassifier(); suffix != "" {
+		for _, suffix := range utils.NativeClassifierCandidates() {
+			if suffix == "" {
+				continue
+			}
 			if art, ok := lib.Downloads.Classifiers[suffix]; ok && art.Path != "" {
 				p := filepath.Join(librariesDir, art.Path)
 				if fileExists(p) {
@@ -224,28 +232,71 @@ func resolveClassifier(lib downloads.Library, osName string) string {
 // la librería para el SO actual, sin comprobar que exista. Se usa para
 // descargar natives que falten al lanzar (p. ej. el override de LWJGL).
 func ResolveNativeJarDownload(lib downloads.Library, librariesDir, osName string) (dest, url string, sha1 string, size int64) {
-	classifier := resolveClassifier(lib, osName)
-	if classifier == "" || lib.Downloads == nil || lib.Downloads.Classifiers == nil {
-		return "", "", "", 0
-	}
-	art, ok := lib.Downloads.Classifiers[classifier]
-	if !ok {
-		return "", "", "", 0
-	}
-	p := art.Path
-	if p == "" {
-		// Igual que resolveNativeJar: se deriva la ruta si el JSON no la trae.
-		p = utils.MavenPath(lib.Name + ":" + classifier)
-		if p == "" {
-			return "", "", "", 0
+	candidates := utils.NativeClassifierCandidatesFor(osName, utils.OsArch())
+
+	// Entrada con el clasificador en el nombre maven y un artifact propio:
+	// es el formato de las versiones modernas (26.3), donde cada jar nativo
+	// (org.lwjgl:lwjgl:3.4.3:natives-linux) es una librería independiente.
+	if lib.Downloads != nil && lib.Downloads.Artifact != nil && lib.Downloads.Artifact.URL != "" {
+		lower := strings.ToLower(lib.Name)
+		for _, candidate := range candidates {
+			if candidate == "" || !strings.HasSuffix(lower, ":"+strings.ToLower(candidate)) {
+				continue
+			}
+			art := lib.Downloads.Artifact
+			p := art.Path
+			if p == "" {
+				p = utils.MavenPath(lib.Name)
+			}
+			if p == "" {
+				continue
+			}
+			u := art.URL
+			if u == "" {
+				u = downloads.LibraryRepositoryBase(lib) + "/" + p
+			}
+			if u == "" {
+				continue
+			}
+			return filepath.Join(librariesDir, p), u, art.SHA1, art.Size
 		}
 	}
-	u := art.URL
-	if u == "" {
-		u = downloads.LibraryRepositoryBase(lib) + "/" + p
-	}
-	if u == "" {
+
+	if lib.Downloads == nil || lib.Downloads.Classifiers == nil {
 		return "", "", "", 0
 	}
-	return filepath.Join(librariesDir, p), u, art.SHA1, art.Size
+	// Primero el clasificador que declara el propio version.json y después
+	// del más específico (arquitectura) al genérico del SO.
+	order := make([]string, 0, len(candidates)+1)
+	if classifier := resolveClassifier(lib, osName); classifier != "" {
+		order = append(order, classifier)
+	}
+	order = append(order, candidates...)
+
+	for _, key := range order {
+		if key == "" {
+			continue
+		}
+		art, ok := lib.Downloads.Classifiers[key]
+		if !ok {
+			continue
+		}
+		p := art.Path
+		if p == "" {
+			// Igual que resolveNativeJar: se deriva la ruta si el JSON no la trae.
+			p = utils.MavenPath(lib.Name + ":" + key)
+			if p == "" {
+				continue
+			}
+		}
+		u := art.URL
+		if u == "" {
+			u = downloads.LibraryRepositoryBase(lib) + "/" + p
+		}
+		if u == "" {
+			continue
+		}
+		return filepath.Join(librariesDir, p), u, art.SHA1, art.Size
+	}
+	return "", "", "", 0
 }

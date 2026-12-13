@@ -80,7 +80,7 @@
             <PlayIcon :size="16" :stroke-width="2" aria-hidden="true" />
             {{ playLabel }}
           </UiButton>
-          <UiButton variant="ghost" @click="$emit('open-folder')">
+          <UiButton v-if="!isAndroid" variant="ghost" @click="$emit('open-folder')">
             <FolderIcon :size="16" :stroke-width="2" aria-hidden="true" />
             Carpeta
           </UiButton>
@@ -207,6 +207,7 @@ import PinIcon from '@animated-color-icons/lucide-vue/Pin.vue'
 import PlayIcon from '@animated-color-icons/lucide-vue/Play.vue'
 import StarIcon from '@animated-color-icons/lucide-vue/Star.vue'
 import { UiButton, UiSwitch, UiTextInput } from '@/Common/Components/Ui/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import { useInstanceHero, type InstanceHeroProps } from './InstanceHero'
 
 // Cableado mínimo: ficha ya cargada y avisos hacia el detalle.

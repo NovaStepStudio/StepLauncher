@@ -126,6 +126,30 @@ export async function setDirectoryMode(mode: string, customPath: string): Promis
   }
 }
 
+// Información del launcher (nombre, versión, autor) expuesta por el backend.
+// Sin backend devuelve nulo para que la UI use sus valores por defecto.
+export interface LauncherVersionInfoView {
+  currentVersion: string
+  appName: string
+  appAuthor: string
+  updaterState: string
+  updaterVersion: string
+}
+
+export async function getLauncherVersionInfo(): Promise<LauncherVersionInfoView | null> {
+  const raw = await callSystemBinding<Record<string, unknown>>('GetLauncherVersionInfo')
+  if (raw === null || typeof raw !== 'object') {
+    return null
+  }
+  return {
+    currentVersion: String(raw['currentVersion'] ?? raw['CurrentVersion'] ?? '2.7.0'),
+    appName: String(raw['appName'] ?? raw['AppName'] ?? 'StepLauncher'),
+    appAuthor: String(raw['appAuthor'] ?? raw['AppAuthor'] ?? 'NovaStepStudio'),
+    updaterState: String(raw['updaterState'] ?? raw['UpdaterState'] ?? ''),
+    updaterVersion: String(raw['updaterVersion'] ?? raw['UpdaterVersion'] ?? ''),
+  }
+}
+
 // Abre una URL en el navegador por defecto del usuario (nunca dentro de
 // Wails). Sin backend (navegador de desarrollo) usa pestaña nueva.
 export async function openExternalLink(url: string): Promise<void> {

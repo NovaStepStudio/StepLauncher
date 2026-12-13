@@ -13,6 +13,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -26,16 +29,27 @@ export function ContentSubdirFor(projectType: string): $CancellablePromise<strin
     return $Call.ByID(4182801049, projectType);
 }
 
+/**
+ * CopyInstalledContent duplica un archivo instalado (mismo o distinto destino).
+ * Devuelve el nombre final que quedó en el destino.
+ */
+export function CopyInstalledContent(srcDestination: string, srcInstance: string, kind: string, name: string, dstDestination: string, dstInstance: string): $CancellablePromise<string> {
+    return $Call.ByID(3467409132, srcDestination, srcInstance, kind, name, dstDestination, dstInstance);
+}
+
 export function DeleteInstalledContent(destination: string, instance: string, kind: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(976875682, destination, instance, kind, name);
 }
 
-/**
- * GetContentIcon devuelve la ruta relativa del icono de un contenido
- * instalado (vacío si no tiene). La UI la resuelve con loadLocal.
- */
 export function GetContentIcon(destination: string, instance: string, kind: string, name: string): $CancellablePromise<string> {
     return $Call.ByID(2120141258, destination, instance, kind, name);
+}
+
+/**
+ * GetContentIconData devuelve el icono como data URL.
+ */
+export function GetContentIconData(destination: string, instance: string, kind: string, name: string): $CancellablePromise<string> {
+    return $Call.ByID(1739287450, destination, instance, kind, name);
 }
 
 export function GlobalGameDir(): $CancellablePromise<string> {
@@ -72,6 +86,18 @@ export function RevealInstalledContent(destination: string, instance: string, ki
     return $Call.ByID(4129695660, destination, instance, kind, name);
 }
 
+/**
+ * SaveModInfo persiste la información principal/secundaria de un mod para uso
+ * offline en launcher/mods/<projectId>/.
+ */
+export function SaveModInfo(req: engine$0.ModInfoRequest): $CancellablePromise<void> {
+    return $Call.ByID(3719904889, req);
+}
+
 export function SetInstalledContentEnabled(destination: string, instance: string, kind: string, name: string, enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(270646578, destination, instance, kind, name, enabled);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, $1: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(4061750822, eng, $1);
 }

@@ -106,6 +106,10 @@ func (e *Engine) CloneInstance(name, newName string, copyVersions bool) (*Instan
 }
 
 func (e *Engine) LaunchInstance(name string, username, uuid, accessToken, xuid, clientID string) (*InstanceLaunchResult, error) {
+	// En Android el JRE no viaja en la APK: se aprovisiona antes de lanzar.
+	if err := e.EnsureAndroidJava(); err != nil {
+		return nil, err
+	}
 	cfg := game.LaunchConfig{
 		Username: username, UUID: uuid, AccessToken: accessToken,
 		XUID: xuid, ClientID: clientID,
@@ -114,6 +118,13 @@ func (e *Engine) LaunchInstance(name string, username, uuid, accessToken, xuid, 
 	// instancia (JavaAgent, pantalla completa, RAM, proxy, logs...): sin
 	// esto, jugar desde una instancia ignoraba todo lo de Ajustes.
 	cfg = e.buildBaseLaunchConfig(cfg)
+	// La versión de la instancia se reporta al servidor de auth (actividad
+	// de la cuenta) en el validate/refresh de las credenciales.
+	if e.instances != nil {
+		if _, icfg, err := e.instances.Get(name); err == nil && icfg != nil {
+			cfg.Version = icfg.Version
+		}
+	}
 	if err := e.fillAccountCredentials(&cfg, ""); err != nil {
 		return nil, err
 	}

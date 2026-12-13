@@ -13,6 +13,26 @@ const (
 	BlurTargetBoth       = "both"
 )
 
+// Catálogos de la rejilla de posiciones (3x3 sin el centro). El sidebar
+// ocupa los centros laterales, la hotbar los centros arriba/abajo, los
+// widgets las esquinas y los avisos las seis restantes (sin centros laterales).
+var (
+	UiSidebarPositions      = []string{"center-left", "center-right"}
+	UiDockPositions         = []string{"top-center", "bottom-center"}
+	UiWidgetPositions       = []string{"top-left", "top-right", "bottom-left", "bottom-right"}
+	UiNotificationPositions = []string{"top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"}
+)
+
+// Catálogos de la pantalla de carga (los mismos del editor de Ajustes).
+var (
+	IntroIds      = []string{"ruleta", "bastidor", "marea", "umbral", "sintonia", "cenit"}
+	IntroFonts    = []string{"launcher", "launcherSecondary", "sans", "display", "serif", "mono"}
+	IntroWeights  = []string{"regular", "bold", "black"}
+	IntroSpacings = []string{"tight", "normal", "wide"}
+	IntroScales   = []string{"small", "medium", "large"}
+	LoaderStyles  = []string{"bar", "dots", "orbit", "pulse"}
+)
+
 // Claves lógicas de los archivos extra (las mismas de ExtraData).
 const (
 	ExtraKeyAssets       = "assets"
@@ -62,32 +82,49 @@ func DefaultAppearance() AppearanceConfig {
 		plain[k] = AppearancePlainDefaults[k]
 	}
 	return AppearanceConfig{
-		Wave:                 boolPtr(true),
-		Shadows:              boolPtr(true),
-		Blur:                 boolPtr(false),
-		Animations:           boolPtr(true),
-		BlurTarget:           BlurTargetModal,
-		Rounded:              "soft",
-		BorderWidth:          1,
-		BorderStyle:          "solid",
-		BorderRadius:         10,
-		AnimSpeed:            floatPtr(1),
-		UiFont:               "inter",
-		DisplayFont:          "lexend",
-		TitleSize:            17,
-		TextSize:             13,
-		PanelOpacity:         100,
-		BgVeil:               0,
-		IconScale:            100,
-		Accent:               "#e8eaf0",
-		Sidebar:              "#131315",
-		Modal:                "#131315",
-		Dock:                 "#131315",
-		Plain:                plain,
-		NotificationPosition: "top-center",
-		NotificationDuration: 5,
-		MenuSidebar:          []string{"instances", "screenshots", "settings"},
-		MenuDock:             []string{"play", "version", "downloads", "news"},
+		Wave:                   boolPtr(true),
+		Shadows:                boolPtr(true),
+		Blur:                   boolPtr(false),
+		Animations:             boolPtr(true),
+		BlurTarget:             BlurTargetModal,
+		Rounded:                "soft",
+		BorderWidth:            1,
+		BorderStyle:            "solid",
+		BorderRadius:           10,
+		AnimSpeed:              floatPtr(1),
+		UiFont:                 "inter",
+		DisplayFont:            "lexend",
+		TitleSize:              17,
+		TextSize:               13,
+		PanelOpacity:           100,
+		BgVeil:                 0,
+		IconScale:              100,
+		Accent:                 "#e8eaf0",
+		Sidebar:                "#131315",
+		Modal:                  "#131315",
+		Dock:                   "#131315",
+		Plain:                  plain,
+		NotificationPosition:   "top-center",
+		NotificationDuration:   5,
+		SidebarPosition:        "center-left",
+		DockPosition:           "bottom-center",
+		UserWidgetPosition:     "bottom-left",
+		DownloadWidgetPosition: "bottom-right",
+		IntroId:                "ruleta",
+		IntroAccent:            "#e8eaf0",
+		IntroBackground:        "#0a0a0b",
+		IntroSurface:           "#1c1c20",
+		IntroFont:              "launcher",
+		IntroWeight:            "bold",
+		IntroSpacing:           "normal",
+		IntroScale:             "medium",
+		LoaderStyle:            "bar",
+		IntroVideoPath:         "",
+		IntroBgImagePath:       "",
+		IntroMediaOpacity:      100,
+		IntroCentralHidden:     false,
+		MenuSidebar:            []string{"instances", "screenshots", "settings"},
+		MenuDock:               []string{"play", "version", "downloads", "news"},
 		// Mods todavía no abre nada: de fábrica no sale en ninguna barra. Si el
 		// usuario lo enseña a mano queda en menuHidden (el botón en su barra
 		// manda sobre este defecto).

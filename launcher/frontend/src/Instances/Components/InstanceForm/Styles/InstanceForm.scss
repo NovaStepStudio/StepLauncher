@@ -8,7 +8,8 @@
   // Columna de formulario: a 1440px de página los campos en fila se
   // separaban tanto que el bloque parecía roto.
   max-width: 46rem;
-  margin: 0;
+  // La vista de alta centra el formulario dentro de la página.
+  margin: 0 auto;
 }
 
 // Encabezado: icono grande + título.
@@ -145,8 +146,32 @@
 }
 
 // En estrecho los campos en fila caen a una columna.
-@media (max-width: 640px) {
-  .instance-form-grid {
+@media (max-width: 700px) {
+  .instance-form-grid,
+  .instance-form-browse {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .instance-form .ui-select {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .instance-form-head {
+    flex-wrap: wrap;
+  }
+
+  .instance-form-asset {
+    flex-wrap: wrap;
+  }
+
+  .instance-form-actions {
+    flex-wrap: wrap;
+    justify-content: stretch;
+
+    > .ui-button {
+      flex: 1;
+    }
   }
 }

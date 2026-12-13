@@ -2,16 +2,21 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
+	"sync/atomic"
 
 	"StepLauncher/internal/App"
 	engine "StepLauncher/internal/App/Engine"
 	tray "StepLauncher/internal/App/Tray"
 	engineconfig "StepLauncher/internal/Config/Engine"
 	news "StepLauncher/internal/System/News"
+	platform "StepLauncher/internal/System/Platform"
+	utils "StepLauncher/internal/System/Utils"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -27,6 +32,9 @@ type SystemService struct {
 	// launch sigue el lanzamiento de Minecraft pendiente de confirmar para el
 	// aviso del sistema (ver notifications.go).
 	launch launchWatch
+	// migrating evita dos mudanzas a la vez (solo uso atómico, sin cerrojos
+	// alrededor de E/S).
+	migrating atomic.Bool
 }
 
 func NewSystemService(wailsApp *application.App, handler *app.App, eng *engine.Engine) *SystemService {
@@ -63,13 +71,6 @@ func defaultConfigDir() string {
 	return engineconfig.LoadBootstrap().ResolveWorkDir()
 }
 
-func (s *SystemService) ApplyUpdate() error {
-	if s.handler == nil {
-		return errors.New("handler no disponible")
-	}
-	return s.handler.ApplyUpdate()
-}
-
 func (s *SystemService) BootstrapComplete(durationMs int, failedSteps int) {
 	if s.engine == nil || s.engine.Logger() == nil {
 		return
@@ -96,12 +97,6 @@ func (s *SystemService) BootstrapLog(level, message string) {
 		s.engine.Logger().Debug("[Bootstrap] %s", message)
 	default:
 		s.engine.Logger().Info("[Bootstrap] %s", message)
-	}
-}
-
-func (s *SystemService) CheckForUpdates() {
-	if s.handler != nil {
-		s.handler.CheckForUpdates()
 	}
 }
 
@@ -222,6 +217,11 @@ func (s *SystemService) ClearMojangCache() error {
 }
 
 func (s *SystemService) OpenPath(path string) error {
+	if platform.IsAndroid() {
+		// Android no tiene explorador de archivos de escritorio: intentar
+		// xdg-open desde la app no tiene permiso y solo produce errores.
+		return errors.New("abrir carpetas no está disponible en Android")
+	}
 	if s.engine == nil {
 		return errors.New("engine no disponible")
 	}
@@ -229,6 +229,11 @@ func (s *SystemService) OpenPath(path string) error {
 }
 
 func (s *SystemService) PickDirectory() (string, error) {
+	if platform.IsAndroid() {
+		// El selector SAF de Android entrega archivos, no carpetas escribibles.
+		// En Android la ubicación siempre es la carpeta interna de la app.
+		return "", errors.New("en Android el launcher usa su carpeta del almacenamiento compartido")
+	}
 	if s.app == nil {
 		return "", errors.New("aplicación no disponible")
 	}
@@ -248,6 +253,10 @@ func (s *SystemService) ReadLocalFile(rel string) ([]byte, error) {
 }
 
 func (s *SystemService) RestartApp() error {
+	if platform.IsAndroid() {
+		// No se puede relanzar el proceso desde un APK con exec.Command.
+		return errors.New("reiniciar no está disponible en Android")
+	}
 	if s.app == nil {
 		return errors.New("aplicación no disponible")
 	}
@@ -278,30 +287,39 @@ func (s *SystemService) ServiceShutdown() error {
 
 func (s *SystemService) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {
 	s.ctx = ctx
-	s.tray = tray.New(s.app, s.engine, s.handler)
+	// Android no tiene bandeja ni ventana de escritorio: el tray solo se crea
+	// en escritorio, pero los eventos siguen llegando al frontend.
+	if !platform.IsAndroid() {
+		s.tray = tray.New(s.app, s.engine, s.handler)
+	}
 	s.handler.SetRuntimeBridge(&runtimeBridge{app: s.app})
-	s.handler.SetEventCallback(func(eventType string, data []byte) {
+	eventCallback := func(eventType string, data []byte) {
 		s.app.Event.Emit(eventType, string(data))
-		s.tray.OnEngineEvent(eventType)
+		if s.tray != nil {
+			s.tray.OnEngineEvent(eventType)
+		}
 		// Avisos del sistema (instalación terminada / arranque de Minecraft):
 		// solo con su ajuste activo (notifications.go).
 		s.onEngineNotifications(eventType, data)
-	})
+	}
+	s.handler.SetEventCallback(eventCallback)
+	// Tras una mudanza de carpeta se crea un motor nuevo: el mismo puente de
+	// eventos y de nativo deben quedar conectados al que venga.
+	SetRuntimeEventCallback(eventCallback)
+	SetRuntimeApp(s.app)
 	s.handler.Startup()
-	s.tray.Setup(appIcon)
-	if mainWindowFactory != nil {
-		factory := mainWindowFactory
-		s.tray.SetReopen(func() { factory() })
-	}
-	s.hookCloseToTray()
-	// Pantalla completa guardada: se aplica al arrancar para que el
-	// launcher abra como lo dejó el usuario.
-	if s.handler != nil && s.handler.GetLauncherFullscreen() {
-		s.applyLauncherFullscreen(true)
-	}
-	// Buscar actualizaciones al abrir, sin bloquear el arranque.
-	if s.handler.GetCheckForUpdatesOnStart() {
-		s.handler.CheckForUpdates()
+	if !platform.IsAndroid() {
+		s.tray.Setup(appIcon)
+		if mainWindowFactory != nil {
+			factory := mainWindowFactory
+			s.tray.SetReopen(func() { factory() })
+		}
+		s.hookCloseToTray()
+		// Pantalla completa guardada: se aplica al arrancar para que el
+		// launcher abra como lo dejó el usuario.
+		if s.handler.GetLauncherFullscreen() {
+			s.applyLauncherFullscreen(true)
+		}
 	}
 	return nil
 }
@@ -356,16 +374,86 @@ func (s *SystemService) OpenExternalLink(url string) error {
 	return errors.New("URL externa inválida")
 }
 
+// SetDirectoryMode se mantiene por compatibilidad con clientes antiguos:
+// ahora delega en la migración completa, sin reiniciar la app.
 func (s *SystemService) SetDirectoryMode(mode string, customPath string) error {
-	if s.engine == nil {
+	return s.MigrateDirectory(mode, customPath)
+}
+
+// MigrateDirectory mueve todo el contenido del launcher a la carpeta elegida
+// y adapta el motor en caliente. La llamada devuelve enseguida: el trabajo va
+// en una goroutine y avanza al frontend con eventos para que el bootstrap
+// sirva de pausa. Así ningún binding queda bloqueado durante la copia.
+func (s *SystemService) MigrateDirectory(mode string, customPath string) error {
+	m := engineconfig.DirMode(mode)
+	if strings.TrimSpace(string(m)) == "" {
+		m = engineconfig.ModeNormal
+	}
+	switch m {
+	case engineconfig.ModeNormal, engineconfig.ModeMinecraft, engineconfig.ModePortable, engineconfig.ModeCustom:
+	default:
+		return fmt.Errorf("modo de directorio invalido: %s", mode)
+	}
+	if m == engineconfig.ModeCustom && strings.TrimSpace(customPath) == "" {
+		return errors.New("la ruta personalizada no puede estar vacía")
+	}
+	if !s.migrating.CompareAndSwap(false, true) {
+		return errors.New("ya hay un cambio de carpeta en curso")
+	}
+	eng := s.engine
+	if eng == nil {
+		s.migrating.Store(false)
 		return errors.New("engine no disponible")
 	}
-	return s.engine.SetDirectory(engineconfig.DirMode(mode), customPath)
+
+	go func() {
+		defer s.migrating.Store(false)
+		report := func(progress utils.MoveProgress) {
+			s.emitMigrationEvent("directory:migration-progress", progress)
+		}
+		if err := eng.MigrateDirectory(m, customPath, report); err != nil {
+			s.emitMigrationDone(false, err.Error(), "")
+			return
+		}
+		if err := ReloadRuntime(); err != nil {
+			s.emitMigrationDone(false, "No se pudo adaptar el launcher a la nueva carpeta: "+err.Error(), "")
+			return
+		}
+		runtimeRegistry.mu.Lock()
+		root := ""
+		if runtimeRegistry.engine != nil {
+			root = runtimeRegistry.engine.ConfigManager().RootDir()
+		}
+		runtimeRegistry.mu.Unlock()
+		s.emitMigrationDone(true, "", root)
+	}()
+	return nil
+}
+
+// emitMigrationEvent publica un evento al frontend sin bloquear ni retener
+// cerrojos: el callback del motor solo serializa un struct pequeño.
+func (s *SystemService) emitMigrationEvent(name string, payload any) {
+	if s.app == nil {
+		return
+	}
+	data, err := json.Marshal(payload)
+	if err != nil {
+		return
+	}
+	s.app.Event.Emit(name, string(data))
+}
+
+func (s *SystemService) emitMigrationDone(ok bool, message, workDir string) {
+	s.emitMigrationEvent("directory:migration-done", map[string]any{
+		"ok":      ok,
+		"message": message,
+		"workDir": workDir,
+	})
 }
 
 // GetStartWithSystem dice si el launcher arranca con el sistema.
 func (s *SystemService) GetStartWithSystem() bool {
-	if s.handler == nil {
+	if platform.IsAndroid() || s.handler == nil {
 		return false
 	}
 	return s.handler.GetStartWithSystem()
@@ -373,6 +461,9 @@ func (s *SystemService) GetStartWithSystem() bool {
 
 // SetStartWithSystem crea o quita el autostart del sistema.
 func (s *SystemService) SetStartWithSystem(v bool) error {
+	if platform.IsAndroid() {
+		return nil
+	}
 	if s.handler == nil {
 		return errors.New("app no disponible")
 	}
@@ -381,7 +472,7 @@ func (s *SystemService) SetStartWithSystem(v bool) error {
 
 // GetLauncherFullscreen dice si el launcher abre a pantalla completa.
 func (s *SystemService) GetLauncherFullscreen() bool {
-	if s.handler == nil {
+	if platform.IsAndroid() || s.handler == nil {
 		return false
 	}
 	return s.handler.GetLauncherFullscreen()
@@ -390,6 +481,14 @@ func (s *SystemService) GetLauncherFullscreen() bool {
 // SetLauncherFullscreen persiste la pantalla completa y la aplica en
 // vivo a la ventana principal (sin bloquear: es una llamada rápida).
 func (s *SystemService) SetLauncherFullscreen(v bool) error {
+	if platform.IsAndroid() {
+		// La APK no tiene ventana que maximizar: se persiste el ajuste para el
+		// escritorio pero no se aplica ningún cambio de ventana.
+		if s.handler != nil {
+			s.handler.SetLauncherFullscreen(v)
+		}
+		return nil
+	}
 	if s.handler == nil {
 		return errors.New("app no disponible")
 	}
@@ -401,7 +500,7 @@ func (s *SystemService) SetLauncherFullscreen(v bool) error {
 // applyLauncherFullscreen lleva la ventana principal a pantalla completa
 // o la devuelve a ventana. Sin app o sin ventana no hace nada.
 func (s *SystemService) applyLauncherFullscreen(v bool) {
-	if s.app == nil {
+	if platform.IsAndroid() || s.app == nil {
 		return
 	}
 	win, ok := s.app.Window.Get("main")
@@ -426,57 +525,6 @@ func (s *SystemService) UpdateEngineConfig(cfg engineconfig.Config) {
 		return
 	}
 	s.engine.UpdateConfig(cfg)
-}
-
-func (s *SystemService) WailsCheckForUpdate() error {
-	if s.app == nil || s.app.Updater == nil {
-		return errors.New("updater no disponible")
-	}
-	go func() {
-		// Check emite eventos automáticamente; no hace falta emitir manualmente.
-		_, _ = s.app.Updater.Check(context.Background())
-	}()
-	return nil
-}
-
-func (s *SystemService) WailsGetCurrentVersion() string {
-	if s.app == nil || s.app.Updater == nil {
-		return ""
-	}
-	return s.app.Updater.CurrentVersion()
-}
-
-func (s *SystemService) WailsGetState() string {
-	if s.app == nil || s.app.Updater == nil {
-		return "unconfigured"
-	}
-	return string(s.app.Updater.State())
-}
-
-func (s *SystemService) WailsInstallUpdate() error {
-	if s.app == nil || s.app.Updater == nil {
-		return errors.New("updater no disponible")
-	}
-	go func() {
-		if err := s.app.Updater.DownloadAndInstall(context.Background()); err != nil {
-			// El updater ya emite wails:updater:error; log adicional por si acaso.
-			println("[wails-updater] DownloadAndInstall error:", err.Error())
-		}
-	}()
-	return nil
-}
-
-func (s *SystemService) WailsRestart() error {
-	if s.app == nil || s.app.Updater == nil {
-		return errors.New("updater no disponible")
-	}
-	return s.app.Updater.Restart(context.Background())
-}
-
-func (s *SystemService) WailsSkipVersion(version string) {
-	if s.app != nil && s.app.Updater != nil {
-		s.app.Updater.SkipVersion(version)
-	}
 }
 
 func (b *runtimeBridge) OpenFileDialog(title string, filters []app.FileFilter) (string, error) {

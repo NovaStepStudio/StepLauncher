@@ -112,10 +112,14 @@
 
 .step-account-kind-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
+  min-width: 0;
 
   strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: 0.8rem;
     font-weight: 700;
   }

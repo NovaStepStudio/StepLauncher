@@ -19,8 +19,29 @@ function dispatch(event: KeyboardEvent): void {
   }
 }
 
+// Ultimo recurso del boton Atras de Android: el menu principal conoce que
+// paneles estan abiertos, por si alguno no registro su salida a tiempo.
+let backFallback: (() => boolean) | null = null
+
+export function setAndroidBackFallback(handler: (() => boolean) | null): void {
+  backFallback = handler
+}
+
+// El boton Atras de Android llama aqui desde Java. Devuelve true si habia
+// algo abierto que se pudo cerrar; la actividad NUNCA cierra la app.
+function onAndroidBack(): boolean {
+  const top = handlers.at(-1)
+  if (top !== undefined) {
+    top()
+    return true
+  }
+  return backFallback?.() === true
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('keydown', dispatch)
+  const nativeWindow = window as unknown as { __steplauncherBack?: () => boolean }
+  nativeWindow.__steplauncherBack = onAndroidBack
 }
 
 // Registra una salida en la pila.

@@ -2,7 +2,9 @@
 // Los archivos viven en `web/public/branding/` (se sirven tal cual en /branding/*)
 // y son copia de la carpeta `branding/` de la raíz del monorepo.
 <script setup lang="ts">
-import { IconPalette, IconDownload } from '@tabler/icons-vue';
+import { IconApps, IconArrowUpRight, IconBrandBehance, IconDownload, IconPalette, IconPhoto } from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+import avatarDisenador from '../../assets/Reeduros_avatar.webp';
 
 interface Pieza {
     archivo: string;
@@ -13,8 +15,8 @@ interface Pieza {
 
 const base = '/branding/';
 
-// Avatar del diseñador del kit (URL pública de Discord).
-const avatarDisenador = 'https://cdn.discordapp.com/avatars/940098668114087969/30abbeaa8b096e4bc3654d26bcbfec14.png?size=2048';
+const behancePortafolio = 'https://www.behance.net/gallery/242802323/Experience-My-Portfolio-D';
+const behancePerfil = 'https://www.behance.net/reedurosxd';
 
 const banners: Pieza[] = [
     {
@@ -76,6 +78,12 @@ const iconos: Pieza[] = [
     },
 ];
 
+const miniaturasHero = [
+    { archivo: 'appicon-neon.png', nombre: 'Neón' },
+    { archivo: 'appicon-nobg-white.png', nombre: 'Sin fondo' },
+    { archivo: 'appicon-black.png', nombre: 'Negro' },
+];
+
 // Baja suave al kit sin tocar la URL (nada de #hash).
 function irAlKit() {
     document.getElementById('kit')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -84,491 +92,752 @@ function irAlKit() {
 
 <template>
     <div class="Branding">
-        <div class="FirstPrew">
-            <div class="TextAndButtons">
-                <div class="AppName sl-enter" style="--sl-delay: 0s">
-                    <img class="sl-float" src="/branding/appicon-neon.png" alt="StepLauncher" loading="eager" decoding="async" fetchpriority="high">
-                    <h1>Branding</h1>
-                </div>
-                <div class="Badges sl-enter" style="--sl-delay: .08s">
-                    <span class="BadgeMain">9 archivos PNG</span>
-                    <span class="Badge">Descarga directa</span>
-                </div>
-                <div class="Description sl-enter" style="--sl-delay: .16s">
-                    <h2>El kit oficial de marca.</h2>
-                    <p>El banner y todos los iconos de StepLauncher en alta resolución, listos para descargar y usar donde los necesites.</p>
-                </div>
-                <div class="Buttons sl-enter" style="--sl-delay: .24s">
-                    <button class="BtnPrimary" type="button" @click="irAlKit">
+        <section class="BrandingHero">
+            <div class="Container">
+                <motion.div
+                    class="Copy"
+                    :initial="{ opacity: 0, y: 26 }"
+                    :animate="{ opacity: 1, y: 0 }"
+                    :transition="{ duration: 0.65, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <span class="Tag">
                         <IconPalette stroke="2" />
-                        Ver el kit
-                    </button>
-                    <a class="Btn" href="https://www.behance.net/gallery/242802323/Experience-My-Portfolio-D" target="_blank" rel="noopener">
-                        Portafolio del diseño
-                    </a>
-                </div>
-                <div class="MiniInfo sl-enter" style="--sl-delay: .32s">
-                    <span>Diseño por Reeduroz</span>
-                    <i></i>
-                    <span>PNG en alta resolución</span>
-                </div>
+                        Kit oficial de marca
+                    </span>
+                    <h1>La marca de StepLauncher, lista para descargar.</h1>
+                    <p>
+                        El banner y todos los iconos en alta resolución, con descarga directa: portadas, READMEs,
+                        y cada variante que usa la app y esta web.
+                    </p>
+                    <div class="Buttons">
+                        <button class="BtnPrimary" type="button" @click="irAlKit">
+                            <IconDownload stroke="2" />
+                            Ver el kit
+                        </button>
+                        <a class="Btn" :href="behancePortafolio" target="_blank" rel="noopener">
+                            <IconBrandBehance stroke="2" />
+                            Portafolio del diseño
+                            <IconArrowUpRight stroke="2" />
+                        </a>
+                    </div>
+                    <div class="Stats">
+                        <div class="Stat">
+                            <b>9</b>
+                            <small>archivos PNG</small>
+                        </div>
+                        <div class="Stat">
+                            <b>3</b>
+                            <small>banners</small>
+                        </div>
+                        <div class="Stat">
+                            <b>6</b>
+                            <small>variantes de icono</small>
+                        </div>
+                        <div class="Stat">
+                            <b>Reeduroz</b>
+                            <small>diseñador del kit</small>
+                        </div>
+                    </div>
+                </motion.div>
+
+                <motion.div
+                    class="Showcase"
+                    :initial="{ opacity: 0, y: 32 }"
+                    :animate="{ opacity: 1, y: 0 }"
+                    :transition="{ duration: 0.7, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <figure class="MainBanner">
+                        <img src="/branding/banner-002.png" alt="Banner oficial de StepLauncher" loading="eager" decoding="async" fetchpriority="high">
+                        <figcaption>
+                            <span>Portada oficial</span>
+                            <b>banner-002.png</b>
+                        </figcaption>
+                    </figure>
+                    <div class="MiniIcons">
+                        <figure v-for="mini in miniaturasHero" :key="mini.archivo" class="MiniIcon">
+                            <img :src="`${base}${mini.archivo}`" :alt="`Icono ${mini.nombre} de StepLauncher`" loading="lazy" decoding="async">
+                            <figcaption>{{ mini.nombre }}</figcaption>
+                        </figure>
+                    </div>
+                </motion.div>
             </div>
-        </div>
-        <div class="Kit" id="kit" v-reveal>
-            <div class="Head">
-                <div class="Tag">
-                    <IconPalette stroke="2" />
-                    <span>Kit oficial</span>
-                </div>
-                <div class="Description">
+        </section>
+
+        <section class="Kit" id="kit">
+            <div class="Container">
+                <motion.div
+                    class="Head"
+                    :initial="{ opacity: 0, y: 24 }"
+                    :while-in-view="{ opacity: 1, y: 0 }"
+                    :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                    :transition="{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <span class="Tag">
+                        <IconPalette stroke="2" />
+                        Kit oficial
+                    </span>
                     <h2>Todo el set, listo para descargar.</h2>
                     <p>Tocá descargar en la pieza que necesites: el archivo baja con su nombre original.</p>
-                </div>
-            </div>
-            <article class="Designer" v-reveal>
-                <img :src="avatarDisenador" alt="Reeduroz" loading="lazy" decoding="async">
-                <div class="Who">
-                    <small>Diseñador del branding</small>
-                    <b>♦ シ 𝑅𝑒𝑒𝑑𝑢𝑟𝑜𝑠</b>
-                    <p>Autor del banner y todos los iconos de este kit.</p>
-                    <div class="Links">
-                        <a href="https://www.behance.net/gallery/242802323/Experience-My-Portfolio-D" target="_blank" rel="noopener">Portafolio</a>
-                        <a href="https://www.behance.net/reedurosxd" target="_blank" rel="noopener">Perfil de Behance</a>
+                </motion.div>
+
+                <motion.article
+                    class="Designer"
+                    :initial="{ opacity: 0, y: 24 }"
+                    :while-in-view="{ opacity: 1, y: 0 }"
+                    :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                    :transition="{ duration: 0.55, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <img :src="avatarDisenador" alt="Reeduros" loading="lazy" decoding="async">
+                    <div class="Who">
+                        <small>Diseñador del branding</small>
+                        <b>♦ シ 𝑅𝑒𝑒𝑑𝑢𝑟𝑜𝑠</b>
+                        <p>Autor del banner y todos los iconos de este kit.</p>
                     </div>
-                </div>
-            </article>
-            <article v-for="item in banners" :key="item.archivo" class="BannerCard">
-                <img :src="`${base}${item.archivo}`" :alt="item.nombre" loading="lazy" decoding="async">
-                <div class="Info">
-                    <div class="Text">
-                        <b>{{ item.nombre }}</b>
-                        <small>{{ item.archivo }} · {{ item.peso }}</small>
-                        <p>{{ item.detalle }}</p>
+                    <div class="DesignerLinks">
+                        <a :href="behancePortafolio" target="_blank" rel="noopener">
+                            <IconBrandBehance stroke="2" />
+                            Portafolio
+                            <IconArrowUpRight stroke="2" />
+                        </a>
+                        <a :href="behancePerfil" target="_blank" rel="noopener">
+                            Perfil de Behance
+                            <IconArrowUpRight stroke="2" />
+                        </a>
                     </div>
-                    <a class="BtnPrimary" :href="`${base}${item.archivo}`" :download="item.archivo">
-                        <IconDownload stroke="2" />
-                        Descargar
-                    </a>
+                </motion.article>
+
+                <div class="SubHead">
+                    <span class="Tag">
+                        <IconPhoto stroke="2" />
+                        Banners
+                    </span>
+                    <span class="SubCount">3 archivos</span>
                 </div>
-            </article>
-            <div class="Grid sl-stagger">
-                <article v-for="item in iconos" :key="item.archivo" class="Card">
-                    <div class="Preview">
+
+                <motion.article
+                    v-if="banners[0]"
+                    class="BannerDestacado"
+                    :initial="{ opacity: 0, y: 26 }"
+                    :while-in-view="{ opacity: 1, y: 0 }"
+                    :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                    :transition="{ duration: 0.6, ease: [0.22, 0.61, 0.36, 1] }"
+                >
+                    <img :src="`${base}${banners[0].archivo}`" :alt="banners[0].nombre" loading="lazy" decoding="async">
+                    <div class="BannerFoot">
+                        <div class="BannerTxt">
+                            <b>{{ banners[0].nombre }} <span class="Current">Actual</span></b>
+                            <small>{{ banners[0].archivo }} · {{ banners[0].peso }}</small>
+                            <p>{{ banners[0].detalle }}</p>
+                        </div>
+                        <a class="DownloadBtn primary" :href="`${base}${banners[0].archivo}`" :download="banners[0].archivo">
+                            <IconDownload stroke="2" />
+                            Descargar
+                        </a>
+                    </div>
+                </motion.article>
+
+                <div class="BannerGrid">
+                    <motion.article
+                        v-for="(item, i) in banners.slice(1)"
+                        :key="item.archivo"
+                        class="BannerCard"
+                        :initial="{ opacity: 0, y: 24 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                        :transition="{ duration: 0.55, delay: i * 0.07, ease: [0.22, 0.61, 0.36, 1] }"
+                    >
                         <img :src="`${base}${item.archivo}`" :alt="item.nombre" loading="lazy" decoding="async">
-                    </div>
-                    <b>{{ item.nombre }}</b>
-                    <small>{{ item.archivo }} · {{ item.peso }}</small>
-                    <p>{{ item.detalle }}</p>
-                    <a class="Btn" :href="`${base}${item.archivo}`" :download="item.archivo">
-                        <IconDownload stroke="2" />
-                        Descargar
-                    </a>
-                </article>
+                        <div class="BannerFoot">
+                            <div class="BannerTxt">
+                                <b>{{ item.nombre }}</b>
+                                <small>{{ item.archivo }} · {{ item.peso }}</small>
+                                <p>{{ item.detalle }}</p>
+                            </div>
+                            <a class="DownloadBtn" :href="`${base}${item.archivo}`" :download="item.archivo">
+                                <IconDownload stroke="2" />
+                                Descargar
+                            </a>
+                        </div>
+                    </motion.article>
+                </div>
+
+                <div class="SubHead">
+                    <span class="Tag">
+                        <IconApps stroke="2" />
+                        Iconos
+                    </span>
+                    <span class="SubCount">6 variantes</span>
+                </div>
+
+                <div class="IconGrid">
+                    <motion.article
+                        v-for="(item, i) in iconos"
+                        :key="item.archivo"
+                        class="IconCard"
+                        :initial="{ opacity: 0, y: 22 }"
+                        :while-in-view="{ opacity: 1, y: 0 }"
+                        :in-view-options="{ once: true, margin: '0px 0px -8% 0px' }"
+                        :transition="{ duration: 0.5, delay: (i % 3) * 0.06, ease: [0.22, 0.61, 0.36, 1] }"
+                    >
+                        <div class="Preview">
+                            <img :src="`${base}${item.archivo}`" :alt="item.nombre" loading="lazy" decoding="async">
+                        </div>
+                        <div class="IconTxt">
+                            <b>{{ item.nombre }}</b>
+                            <small>{{ item.archivo }} · {{ item.peso }}</small>
+                            <p>{{ item.detalle }}</p>
+                        </div>
+                        <a class="DownloadBtn" :href="`${base}${item.archivo}`" :download="item.archivo">
+                            <IconDownload stroke="2" />
+                            Descargar
+                        </a>
+                    </motion.article>
+                </div>
             </div>
-        </div>
+        </section>
     </div>
 </template>
 
 <style scoped lang="scss">
+@use '../Home/Styles/Home' as *;
+
 .Branding{
     display: flex;
     flex-direction: column;
     background: #000;
+    overflow-x: clip;
 }
-.FirstPrew{
+
+.BrandingHero{
     position: relative;
-    width: 100%;
-    min-height: 58dvh;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-top: 4rem;
-    z-index: 1;
-    &::after{
-        content: '';
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        mask: linear-gradient(#0008 50%, transparent);
-        background: linear-gradient(#000000b3, #000000b3), url('../../assets/background/4.webp');
-        background-position: center center;
-        background-size: cover;
-        z-index: -1;
+    padding: 10rem 0 4.5rem 0;
+    overflow: clip;
+    background: #000;
+    .Container{
+        @include contenedor;
+        display: grid;
+        grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
     }
-    div{
+    .Copy{
         display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    .TextAndButtons{
-        width: 100%;
         flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 1rem;
-        padding: 0 1.5rem;
-        .AppName{
-            gap: .5rem;
+        align-items: flex-start;
+        gap: 1.1rem;
+        max-width: 37rem;
+        .Tag{
+            @include etiqueta;
+        }
+        h1{
+            margin: 0;
             font-family: 'Lexend';
-            img{
-                width: 4rem;
-            }
-            h1{
-                margin: 0;
-                font-size: 2.4rem;
-            }
+            font-size: clamp(2.35rem, 4.8vw, 4rem);
+            font-weight: 700;
+            line-height: 1.02;
+            letter-spacing: -.04em;
+            text-wrap: balance;
         }
-        .Badges{
-            gap: .5rem;
-            .BadgeMain,
-            .Badge{
-                font-size: .7rem;
-                padding: .25rem .65rem;
-                border-radius: 99rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff0d;
-            }
-            .BadgeMain{
-                background: #fff;
-                color: #000;
-                font-weight: 700;
-                border-color: #fff;
-            }
-        }
-        .Description{
-            flex-direction: column;
-            align-items: center;
-            gap: .5rem;
-            max-width: 30rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-            }
+        p{
+            @include texto;
+            max-width: 32rem;
         }
         .Buttons{
-            gap: .6rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .55rem;
+            margin-top: .25rem;
             a,
             button{
-                display: flex;
+                display: inline-flex;
                 justify-content: center;
                 align-items: center;
                 gap: .45rem;
-                padding: .6rem 1.3rem;
-                border-radius: .5rem;
+                padding: .74rem 1.3rem;
+                border-radius: 99rem;
+                border: 1px solid transparent;
+                font-family: inherit;
                 font-size: .85rem;
                 font-weight: 600;
-                font-family: inherit;
                 text-decoration: none;
                 cursor: pointer;
-                transition: filter 150ms, background 150ms, transform 150ms;
+                transition: background 150ms, border-color 150ms, transform 150ms;
                 svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
+                    width: 1.05rem;
+                    height: 1.05rem;
+                }
+                &:hover{
+                    transform: translateY(-1px);
                 }
             }
             .BtnPrimary{
                 background: #fff;
                 color: #000;
-                border: 1px solid #fff;
+                border-color: #fff;
                 &:hover{
-                    filter: brightness(.85);
-                    transform: translateY(-1px);
+                    background: #e6e6e6;
                 }
             }
             .Btn{
-                background: #ffffff10;
+                background: #ffffff0a;
                 color: #fff;
-                border: 1px solid #ffffff25;
+                border-color: #ffffff22;
                 &:hover{
-                    background: #ffffff1c;
-                    transform: translateY(-1px);
+                    background: #ffffff16;
                 }
             }
         }
-        .MiniInfo{
-            gap: .6rem;
-            font-size: .72rem;
-            opacity: .5;
-            i{
-                width: 3px;
-                height: 3px;
-                border-radius: 99rem;
-                background: #fff;
+        .Stats{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.1rem 1.8rem;
+            margin-top: .5rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid #ffffff12;
+            .Stat{
+                display: flex;
+                flex-direction: column;
+                gap: .2rem;
+                b{
+                    font-family: 'Lexend';
+                    font-size: 1.02rem;
+                    font-weight: 600;
+                    line-height: 1;
+                }
+                small{
+                    font-size: .66rem;
+                    color: #ffffff5e;
+                }
             }
         }
     }
-}
-.Kit{
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2.5rem 1.5rem 4rem 1.5rem;
-    gap: 1.5rem;
-    .Head{
+    .Showcase{
+        min-width: 0;
+    }
+    .MainBanner{
+        margin: 0;
+        img{
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: .85rem;
+            border: 1px solid #ffffff1c;
+            background: #000;
+            box-shadow: 0 42px 90px -38px #000;
+        }
+        figcaption{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .35rem .8rem;
+            padding-top: .7rem;
+            span{
+                font-size: .72rem;
+                color: #ffffff52;
+            }
+            b{
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: .74rem;
+                font-weight: 500;
+                color: #ffffffa8;
+            }
+        }
+    }
+    .MiniIcons{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .6rem;
+        margin-top: .85rem;
+    }
+    .MiniIcon{
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 1rem;
-        text-align: center;
-        .Tag{
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: .4rem;
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
-            svg{
-                width: .95rem;
-                height: .95rem;
-            }
+        gap: .45rem;
+        margin: 0;
+        padding: .85rem .6rem .7rem .6rem;
+        border: 1px solid #ffffff12;
+        border-radius: .75rem;
+        background: #ffffff04;
+        img{
+            width: 3rem;
+            height: 3rem;
+            object-fit: contain;
         }
-        .Description{
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: .5rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-            }
+        figcaption{
+            font-size: .68rem;
+            color: #ffffff66;
         }
     }
+}
+
+.Kit{
+    @include seccion;
+    padding-top: 1.5rem;
+    scroll-margin-top: 6rem;
+    background: #000;
+    border-top: 1px solid #ffffff08;
+    .Container{
+        @include contenedor;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+    .Head{
+        @include cabecera;
+        max-width: 44rem;
+    }
     .Designer{
+        @include tarjeta;
         display: flex;
         align-items: center;
-        gap: 1.2rem;
-        width: 100%;
-        max-width: 52rem;
-        padding: 1.2rem 1.4rem;
-        border-radius: .9rem;
-        border: 1px solid #ffffff2e;
-        background: linear-gradient(135deg, #ffffff14, #ffffff06);
-        box-shadow: 0 0 28px #ffffff12, inset 0 1px 0 #ffffff14;
-        img{
-            width: 5rem;
-            height: 5rem;
-            flex-shrink: 0;
+        gap: 1.1rem;
+        padding: 1.05rem 1.15rem;
+        background: #070708;
+        > img{
+            width: 4.4rem;
+            height: 4.4rem;
             border-radius: 99rem;
             object-fit: cover;
-            border: 2px solid #ffffff40;
-            box-shadow: 0 0 16px #ffffff25;
+            border: 1px solid #ffffff2b;
+            flex-shrink: 0;
         }
         .Who{
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: .2rem;
+            gap: .18rem;
+            min-width: 0;
             small{
-                font-size: .65rem;
+                font-family: 'Lexend';
+                font-size: .62rem;
+                font-weight: 600;
                 text-transform: uppercase;
                 letter-spacing: .12em;
-                opacity: .45;
-                font-family: 'Lexend';
+                color: #ffffff52;
             }
             b{
                 font-family: 'Lexend';
-                font-size: 1.05rem;
+                font-size: 1rem;
+                font-weight: 600;
             }
             p{
                 margin: 0;
-                font-size: .8rem;
-                opacity: .6;
-            }
-            .Links{
-                display: flex;
-                gap: .5rem;
-                margin-top: .5rem;
-                a{
-                    padding: .45rem .9rem;
-                    border-radius: .5rem;
-                    border: 1px solid #ffffff25;
-                    background: #ffffff10;
-                    color: #fff;
-                    font-size: .75rem;
-                    font-weight: 600;
-                    text-decoration: none;
-                    transition: background 150ms;
-                    &:hover{
-                        background: #ffffff1c;
-                    }
-                }
+                font-size: .78rem;
+                color: #ffffff73;
             }
         }
-    }
-    .BannerCard{
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 52rem;
-        border-radius: .9rem;
-        border: 1px solid #ffffff18;
-        background: #ffffff08;
-        overflow: hidden;
-        img{
-            width: 100%;
-            display: block;
-            object-fit: cover;
-        }
-        .Info{
+        .DesignerLinks{
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem 1.2rem;
-            .Text{
-                display: flex;
-                flex-direction: column;
-                gap: .25rem;
-                b{
-                    font-family: 'Lexend';
-                    font-size: .95rem;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-left: auto;
+            a{
+                display: inline-flex;
+                align-items: center;
+                gap: .4rem;
+                padding: .58rem 1rem;
+                border-radius: 99rem;
+                border: 1px solid #ffffff1f;
+                background: #ffffff07;
+                color: #ffffffb8;
+                font-size: .76rem;
+                font-weight: 600;
+                text-decoration: none;
+                transition: background 150ms, border-color 150ms, color 150ms;
+                svg{
+                    width: .98rem;
+                    height: .98rem;
+                    opacity: .8;
                 }
-                small{
-                    font-size: .7rem;
-                    opacity: .5;
-                }
-                p{
-                    margin: .25rem 0 0 0;
-                    font-size: .8rem;
-                    line-height: 1.6;
-                    opacity: .65;
+                &:hover{
+                    background: #ffffff10;
+                    border-color: #ffffff2e;
+                    color: #fff;
                 }
             }
         }
     }
-    .Grid{
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: .7rem;
-        width: 100%;
-        max-width: 52rem;
-        .Card{
+    .SubHead{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: .6rem;
+        .Tag{
+            @include etiqueta;
+        }
+        .SubCount{
+            font-size: .7rem;
+            color: #ffffff4f;
+        }
+    }
+    .BannerDestacado,
+    .BannerCard{
+        @include tarjeta;
+        background: #070708;
+        overflow: hidden;
+        transition: border-color 160ms, transform 160ms;
+        &:hover{
+            border-color: #ffffff22;
+            transform: translateY(-2px);
+        }
+        > img{
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #000;
+        }
+        .BannerFoot{
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem 1.4rem;
+            padding: 1rem 1.1rem 1.1rem 1.1rem;
+        }
+        .BannerTxt{
             display: flex;
             flex-direction: column;
-            align-items: center;
-            gap: .35rem;
-            padding: 1rem;
-            border-radius: .8rem;
-            border: 1px solid #ffffff14;
-            background: #00000060;
-            text-align: center;
-            .Preview{
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                width: 100%;
-                padding: 1.2rem;
-                border-radius: .6rem;
-                background: #b9bdc8;
-                img{
-                    width: 5rem;
-                    height: 5rem;
-                    object-fit: contain;
-                }
-            }
+            gap: .22rem;
+            min-width: 0;
             b{
-                margin-top: .4rem;
-                font-size: .82rem;
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: .5rem;
                 font-family: 'Lexend';
+                font-size: .95rem;
+                font-weight: 600;
+                .Current{
+                    padding: .16rem .5rem;
+                    border-radius: 99rem;
+                    background: #fff;
+                    color: #000;
+                    font-size: .58rem;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: .07em;
+                }
             }
             small{
-                font-size: .65rem;
-                opacity: .5;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: .68rem;
+                color: #ffffff52;
+                overflow-wrap: anywhere;
             }
             p{
-                margin: 0;
-                font-size: .75rem;
+                margin: .2rem 0 0 0;
+                max-width: 34rem;
+                font-size: .78rem;
                 line-height: 1.6;
-                opacity: .6;
-            }
-            .Btn{
-                margin-top: .4rem;
+                color: #ffffff78;
             }
         }
     }
-    .BtnPrimary,
-    .Btn{
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: .45rem;
-        padding: .6rem 1.2rem;
-        border-radius: .55rem;
-        font-size: .82rem;
-        font-weight: 600;
-        font-family: inherit;
-        text-decoration: none;
-        cursor: pointer;
-        transition: filter 150ms, background 150ms;
-        svg{
-            width: 1.05rem;
-            height: 1.05rem;
-        }
-    }
-    .BtnPrimary{
-        flex-shrink: 0;
-        background: #fff;
-        color: #000;
-        border: 1px solid #fff;
-        &:hover{
-            filter: brightness(.85);
-        }
-    }
-    .Btn{
-        background: #ffffff10;
-        color: #fff;
-        border: 1px solid #ffffff25;
-        &:hover{
-            background: #ffffff1c;
-        }
-    }
-}
-@media (max-width: 600px){
-    .Kit{
-        padding: 2rem 1rem 3rem 1rem;
-        .Designer{
+    .BannerGrid{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .85rem;
+        // Todas las previews miden lo mismo (16:9) sin recortar: el banner
+        // rectangular se centra con aire negro y las tarjetas quedan parejas.
+        .BannerCard{
+            display: flex;
             flex-direction: column;
-            text-align: center;
-            .Who{
-                align-items: center;
-                .Links{
+            height: 100%;
+            > img{
+                aspect-ratio: 16 / 9;
+                object-fit: contain;
+                object-position: center;
+            }
+            .BannerFoot{
+                flex: 1;
+                flex-direction: column;
+                align-items: stretch;
+                .DownloadBtn{
+                    margin-top: auto;
                     justify-content: center;
                 }
             }
         }
-    .BannerCard{
-            .Info{
+    }
+    .IconGrid{
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .85rem;
+    }
+    .IconCard{
+        @include tarjeta;
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: .9rem;
+        background: #ffffff04;
+        transition: background 160ms, border-color 160ms, transform 160ms;
+        &:hover{
+            background: #ffffff07;
+            border-color: #ffffff20;
+            transform: translateY(-2px);
+        }
+        .Preview{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.15rem;
+            border: 1px solid #ffffff10;
+            border-radius: .65rem;
+            background: #0d0d10;
+            img{
+                width: 5.2rem;
+                height: 5.2rem;
+                object-fit: contain;
+            }
+        }
+        .IconTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .22rem;
+            b{
+                font-family: 'Lexend';
+                font-size: .9rem;
+                font-weight: 600;
+            }
+            small{
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: .66rem;
+                color: #ffffff52;
+                overflow-wrap: anywhere;
+            }
+            p{
+                margin: .15rem 0 0 0;
+                font-size: .76rem;
+                line-height: 1.6;
+                color: #ffffff78;
+            }
+        }
+        .DownloadBtn{
+            margin-top: auto;
+            justify-content: center;
+        }
+    }
+    .DownloadBtn{
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .62rem 1.15rem;
+        border-radius: 99rem;
+        border: 1px solid #ffffff22;
+        background: #ffffff08;
+        color: #fff;
+        font-size: .8rem;
+        font-weight: 600;
+        text-decoration: none;
+        flex-shrink: 0;
+        transition: background 150ms, border-color 150ms, transform 150ms;
+        svg{
+            width: 1rem;
+            height: 1rem;
+        }
+        &:hover{
+            background: #ffffff12;
+            border-color: #ffffff30;
+            transform: translateY(-1px);
+        }
+        &.primary{
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+            &:hover{
+                background: #e6e6e6;
+            }
+        }
+    }
+}
+@include movil(1000px){
+    .BrandingHero{
+        padding-top: 8.5rem;
+        .Container{
+            grid-template-columns: 1fr;
+        }
+        .Copy{
+            max-width: 40rem;
+        }
+        .Showcase{
+            width: 100%;
+            max-width: 42rem;
+        }
+    }
+    .Kit{
+        .IconGrid{
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .Designer{
+            flex-wrap: wrap;
+            .DesignerLinks{
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    }
+}
+@include movil(600px){
+    .BrandingHero{
+        padding: 7.5rem 0 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 2rem;
+        }
+        .Copy{
+            h1{
+                font-size: clamp(2rem, 10vw, 2.8rem);
+            }
+            .Buttons{
                 flex-direction: column;
                 align-items: stretch;
-                text-align: center;
-                .Text{
-                    align-items: center;
+                width: 100%;
+                a,
+                button{
+                    width: 100%;
                 }
             }
+            .Stats{
+                gap: .9rem 1.3rem;
+            }
+        }
+        .MiniIcon img{
+            width: 2.4rem;
+            height: 2.4rem;
+        }
+    }
+    .Kit{
+        padding: 3rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 1.2rem;
+        }
+        .Designer{
+            flex-direction: column;
+            align-items: flex-start;
+            > img{
+                width: 3.6rem;
+                height: 3.6rem;
+            }
+            .DesignerLinks{
+                a{
+                    flex: 1 1 auto;
+                    justify-content: center;
+                }
+            }
+        }
+        .BannerDestacado .BannerFoot,
+        .BannerCard .BannerFoot{
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .BannerGrid,
+        .IconGrid{
+            grid-template-columns: 1fr;
+        }
+        .DownloadBtn{
+            justify-content: center;
         }
     }
 }

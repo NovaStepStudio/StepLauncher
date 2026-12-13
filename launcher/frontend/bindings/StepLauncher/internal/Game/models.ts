@@ -9,6 +9,24 @@ export interface AdvancedConfig {
     "maxRam": number;
     "gcPreset"?: string;
     "gpuPreference"?: string;
+    "gpuPreset"?: string;
+    "gpuDevice"?: string;
+    "gpuBackend"?: string;
+
+    /**
+     * AndroidRenderer elige el perfil gráfico del motor en Android (auto,
+     * gles2, gles3 o zink). LwjglStack fuerza la pila LWJGL (auto, lwjgl33
+     * o lwjgl34). Ninguno se usa en escritorio.
+     */
+    "androidRenderer"?: string;
+    "lwjglStack"?: string;
+    "gpuShaderCacheDisabled": boolean;
+    "gpuVsyncOff": boolean;
+
+    /**
+     * GPUThreading nil equivale a true (carga GL en un hilo aparte).
+     */
+    "gpuThreading"?: boolean | null;
     "hardwareAcceleration"?: boolean | null;
     "fullscreen": boolean;
     "customResolution": boolean;
@@ -38,15 +56,6 @@ export interface AdvancedConfig {
      * los escribe a mano tal cual los pida su agente.
      */
     "customAgentArgs"?: string;
-
-    /**
-     * DeobfuscateClient genera (una vez por versión) una copia desofuscada
-     * del jar del cliente y la usa EN LUGAR del original en el classpath.
-     * El jar original nunca se borra ni se modifica (Experimental: en
-     * versiones ofuscadas solo vale con Minecraft vainilla, sin modloaders,
-     * que buscan el código ofuscado y no lo encuentran).
-     */
-    "deobfuscateClient": boolean;
     "runtimeDir"?: string;
     "gameDir"?: string;
     "assetsDir"?: string;
@@ -56,12 +65,6 @@ export interface AdvancedConfig {
     "nativesDir"?: string;
     "cacheDir"?: string;
     "workingDir"?: string;
-
-    /**
-     * ToolsDir guarda los motores Java de la desofuscación (tiny-remapper,
-     * SpecialSource) y la caché de mappings.
-     */
-    "toolsDir"?: string;
     "assetIndexId"?: string;
     "assetIndexType"?: string;
     "assetIndexUrl"?: string;

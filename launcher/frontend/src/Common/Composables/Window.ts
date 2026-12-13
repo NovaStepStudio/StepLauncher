@@ -6,6 +6,7 @@
 // Identificadores en inglés; comentarios y textos en español.
 import { ref } from 'vue'
 import { SetLauncherFullscreen as callSetFullscreen } from '@/Common/NativeWails/Index'
+import { isAndroid } from './Platform'
 
 // Si el launcher está a pantalla completa ahora mismo.
 const launcherFullscreen = ref<boolean>(false)
@@ -15,6 +16,10 @@ const launcherFullscreen = ref<boolean>(false)
 // descuadran.
 export function setLauncherFullscreen(value: boolean): Promise<void> {
   launcherFullscreen.value = value
+  // Android no tiene ventana que maximizar (ni con F11): no se llama al backend.
+  if (isAndroid) {
+    return Promise.resolve()
+  }
   return callSetFullscreen(value)
 }
 

@@ -18,8 +18,8 @@
 
 ## 1. Compatibilidad Yggdrasil (no negociable)
 
-- El protocolo manda: formatos exactos de authlib-injector / Mojang Yggdrasil
-  (ver `docs/base-yggdrasil.md`). Nada de sobre `ok()`/`fail()` de `api/`.
+- El protocolo manda: formatos exactos de authlib-injector / Mojang Yggdrasil.
+  Nada de sobre `ok()`/`fail()` de `api/`.
 - Errores con forma Yggdrasil: `{ "error": "...", "errorMessage": "...",
   "cause?": "..." }` y códigos HTTP del spec (403 token inválido, etc.).
 - Rutas separadas por dominio Mojang, montadas en la raíz del Worker:
@@ -30,7 +30,7 @@
 ## 2. De dónde salen los usuarios (fuente única)
 
 - Los usuarios **no** se crean aquí: viven en **Supabase Auth + `profiles`**
-  (la misma base que usa `api/`). Ver `docs/integracion-api.md`.
+  (la misma base que usa `api/`).
 - `authenticate`/`signout` verifican email+contraseña contra Supabase
   (`signInWithPassword` en servidor, jamás en cliente). Solo cuentas con
   email confirmado entran al juego.
@@ -70,19 +70,10 @@ yggdrasil/
     routes/               # authserver, sessionserver, profiles, textures, legacy, profilebyname, meta
     schemas/ygg.ts        # Zod estricto por endpoint (no se comparte con api/)
     types/app.ts          # Bindings, Variables, AppEnv (solo tipos)
-  docs/                   # Memoria obligatoria (si no está aquí, no existe)
   db/                     # SQL propio: ygg_tokens, ygg_joins, ygg_textures + README
 ```
 
-## 5. Documentación en `docs/` (obligatoria)
-
-- `base-yggdrasil.md` — qué es Yggdrasil al completo (endpoints, flujos, firmas).
-- `integracion-api.md` — cómo usa la API real / Supabase como fuente de usuarios.
-- `uso-launcher.md` — cómo el launcher debe consumir este servicio.
-- `contrato.md` — rutas, cuerpos, respuestas y errores exactos implementados.
-- Decisión (tabla, clave, límite, flujo) → ADR en `docs/decisiones.md`.
-
-## 6. Verificación obligatoria
+## 5. Verificación obligatoria
 
 ```bash
 # Dentro de yggdrasil/

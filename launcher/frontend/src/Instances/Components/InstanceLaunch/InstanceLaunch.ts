@@ -55,7 +55,7 @@ function parsePositive(raw: string): number | null {
     return null
   }
   const value = Number.parseInt(clean, 10)
-  return Number.isSafeInteger(value) && value > 0 ? value : null
+  return Number.isSafeInteger(value) && value > 0 ? Math.floor(value) : null
 }
 
 // Texto con espacios → lista (vacío = heredar lo global).
@@ -73,9 +73,7 @@ export function useInstanceLaunch(
     (event: 'reset'): void
   },
 ) {
-  // Borrador del formulario.
   const javaExec = ref<string>('')
-  const minRam = ref<string>('')
   const maxRam = ref<string>('')
   const useOfficialJava = ref<string>('inherit')
   const fullscreen = ref<string>('inherit')
@@ -87,13 +85,10 @@ export function useInstanceLaunch(
   const serverAddress = ref<string>('')
   const serverPort = ref<string>('')
   const detailedLogs = ref<string>('inherit')
-  // Aviso local: falta memoria coherente o faltan alto y ancho.
   const formNotice = ref<string>('')
 
-  // Puso algo propio (para poder ofrecer «volver a los globales»).
   const hasOverrides = computed<boolean>(() =>
     javaExec.value.trim() !== '' ||
-    minRam.value.trim() !== '' ||
     maxRam.value.trim() !== '' ||
     useOfficialJava.value !== 'inherit' ||
     fullscreen.value !== 'inherit' ||
@@ -107,10 +102,8 @@ export function useInstanceLaunch(
     detailedLogs.value !== 'inherit',
   )
 
-  // Pone el formulario con lo guardado.
   function fill(settings: InstanceLaunchSettings): void {
     javaExec.value = settings.javaExec
-    minRam.value = settings.minRam !== null ? String(settings.minRam) : ''
     maxRam.value = settings.maxRam !== null ? String(settings.maxRam) : ''
     useOfficialJava.value = boolToTri(settings.useOfficialJava)
     fullscreen.value = boolToTri(settings.fullscreen)
@@ -125,15 +118,8 @@ export function useInstanceLaunch(
     formNotice.value = ''
   }
 
-  // Avisa si algo no cuadra antes de escribir.
   function validate(): boolean {
     formNotice.value = ''
-    const low = parsePositive(minRam.value)
-    const high = parsePositive(maxRam.value)
-    if (low !== null && high !== null && low > high) {
-      formNotice.value = 'La RAM mínima no puede ser mayor que la máxima.'
-      return false
-    }
     if (customResolution.value === 'yes' && (resWidth.value.trim() === '' || resHeight.value.trim() === '')) {
       formNotice.value = 'Pon el ancho y el alto, o vuelve a heredar la resolución.'
       return false
@@ -145,11 +131,10 @@ export function useInstanceLaunch(
     return true
   }
 
-  // Devuelve el borrador de campos (la versión la pone el padre).
   function toFields(): InstanceLaunchFields {
     return {
       javaExec: javaExec.value.trim(),
-      minRam: parsePositive(minRam.value),
+      minRam: null,
       maxRam: parsePositive(maxRam.value),
       useOfficialJava: triToBool(useOfficialJava.value),
       fullscreen: triToBool(fullscreen.value),
@@ -164,7 +149,6 @@ export function useInstanceLaunch(
     }
   }
 
-  // Valida y avisa al padre para que guarde.
   function submit(): void {
     if (props.saving || !validate()) {
       return
@@ -172,7 +156,6 @@ export function useInstanceLaunch(
     emit('save', toFields())
   }
 
-  // Vacía todo lo propio para que vuelva a mandar lo global.
   function reset(): void {
     if (props.saving) {
       return
@@ -192,16 +175,32 @@ export function useInstanceLaunch(
       serverAddress: '',
       serverPort: null,
       detailedLogs: null,
+      backupSchedule: props.settings.backupSchedule,
+      backupInterval: props.settings.backupInterval,
     })
     emit('reset')
   }
 
-  // Si la ficha cambia desde fuera, el formulario se resincroniza.
+function inheritJava(): void {
+    javaExec.value = ''
+    useOfficialJava.value = 'inherit'
+  }
+  function inheritRam(): void {
+    maxRam.value = ''
+  }
+  function inheritArgs(): void {
+    javaArgs.value = ''
+    gameArgs.value = ''
+  }
+  function inheritNetwork(): void {
+    serverAddress.value = ''
+    serverPort.value = ''
+  }
+
   watch(() => props.settings, () => fill(props.settings), { immediate: true, deep: true })
 
   return {
     javaExec,
-    minRam,
     maxRam,
     useOfficialJava,
     fullscreen,
@@ -218,5 +217,9 @@ export function useInstanceLaunch(
     triOptions: TRI_OPTIONS,
     submit,
     reset,
+    inheritJava,
+    inheritRam,
+    inheritArgs,
+    inheritNetwork,
   }
 }

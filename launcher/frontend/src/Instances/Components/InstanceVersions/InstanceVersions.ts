@@ -116,6 +116,15 @@ export function useInstanceVersions(props: InstanceVersionsProps) {
       : '',
   )
 
+  // Tipo de versión deducido del id, sin consultar el manifiesto otra vez.
+  function kindOf(version: string): string {
+    if (version.includes('snapshot')) return 'Snapshot'
+    if (version.includes('alpha')) return 'Alpha'
+    if (version.includes('beta')) return 'Beta'
+    if (version.includes('pre')) return 'Preview'
+    return 'Release'
+  }
+
   return {
     downloadActive,
     isVersionBusy,
@@ -126,5 +135,6 @@ export function useInstanceVersions(props: InstanceVersionsProps) {
     rows,
     playOptions,
     loaderLabel,
+    kindOf,
   }
 }

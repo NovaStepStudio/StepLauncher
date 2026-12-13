@@ -11,7 +11,9 @@ export { startOfflineAccountGuard } from './OfflineGuard'
 export type { AccountKind, AccountsView, PlayerAccount } from './Types'
 export {
   accountServerLabel,
+  accountSessionLabel,
   accountTypeLabel,
+  formatAccountDate,
   isPrivateContact,
   maskContact,
   privateContactOf,

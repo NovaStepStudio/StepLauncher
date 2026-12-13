@@ -12,6 +12,7 @@ package temp
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -83,8 +84,8 @@ type zone struct {
 
 // Manager sabe dónde están los archivos temporales y los limpia.
 type Manager struct {
-	mu   sync.RWMutex
-	cfg  Config
+	mu  sync.RWMutex
+	cfg Config
 	// instanceLogDirs son las carpetas de registros de cada instancia.
 	instanceLogDirs []string
 }
@@ -137,6 +138,24 @@ func cacheChildren(cacheDir string) []string {
 	return out
 }
 
+// versionSubdirs devuelve las subcarpetas de versión de una base de logs
+// Android (<base>/<version>/). Así la zona de registros de las partidas no
+// incluye los .log sueltos del launcher que viven en la propia base.
+func versionSubdirs(base string) []string {
+	entries, err := os.ReadDir(base)
+	if err != nil {
+		return nil
+	}
+	out := make([]string, 0, len(entries))
+	for _, e := range entries {
+		if e.IsDir() {
+			out = append(out, filepath.Join(base, e.Name()))
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 // zones son las zonas de limpieza, en el orden en que se enseñan.
 func zones() []zone {
 	return []zone{
@@ -181,9 +200,36 @@ func zones() []zone {
 			label: "Registros de las partidas",
 			hint:  "Un registro por partida (global y de cada instancia). Los de las partidas en marcha se conservan.",
 			dirs: func(cfg Config, instanceDirs []string) []string {
+				// En Android la base de logs agrupa por versión en
+				// <WorkDir>/logs/<version>/: solo se limpian esas subcarpetas
+				// (el registro propio del launcher queda en "Registros del
+				// launcher"). En escritorio los registros globales viven en
+				// <LogDir>/game.
+				if runtime.GOOS == "android" {
+					out := versionSubdirs(cfg.LogDir)
+					for _, dir := range instanceDirs {
+						out = append(out, versionSubdirs(dir)...)
+					}
+					return out
+				}
 				out := []string{filepath.Join(cfg.LogDir, "game")}
 				out = append(out, instanceDirs...)
 				return out
+			},
+			ext: ".log",
+		},
+		{
+			key:   "logsStepRuntime",
+			label: "Registros de StepRuntime",
+			hint:  "Un registro por ejecución del motor: dispositivo, Java, classpath y resultado del arranque.",
+			dirs: func(cfg Config, _ []string) []string {
+				// En Android los registros del motor viven en
+				// <LogDir>/logs/<version>/ (los cubre "logsGame"); en
+				// escritorio siguen en <LogDir>/stepruntime.
+				if runtime.GOOS == "android" {
+					return nil
+				}
+				return []string{filepath.Join(cfg.LogDir, "stepruntime")}
 			},
 			ext: ".log",
 		},

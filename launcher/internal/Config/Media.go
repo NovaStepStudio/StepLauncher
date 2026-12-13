@@ -140,6 +140,13 @@ func (m *Manager) cleanupBackgrounds() {
 			referenced[filepath.Base(rel)] = true
 		}
 	}
+	// La pantalla de carga también guarda ahí su animación y su fondo: sin
+	// esta referencia, un cambio del fondo del menú los borraría.
+	for _, rel := range []string{m.cfg.Appearance.IntroVideoPath, m.cfg.Appearance.IntroBgImagePath} {
+		if rel != "" {
+			referenced[filepath.Base(rel)] = true
+		}
+	}
 	for _, rel := range bg.DynamicImages {
 		if rel != "" {
 			referenced[filepath.Base(rel)] = true

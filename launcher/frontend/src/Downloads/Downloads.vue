@@ -89,6 +89,7 @@
         <DownloadDetail
           :download="download"
           @start="startDownload"
+          @reinstall="goSetup"
           @pause="pauseDownload()"
           @resume="resumeDownload()"
           @cancel="cancelDownload()"
@@ -155,6 +156,7 @@ const {
   openVersion: openSetup,
   viewDownload,
   goBrowser,
+  goSetup,
   startDownload,
   pauseDownload,
   resumeDownload,

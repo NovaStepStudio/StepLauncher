@@ -9,10 +9,35 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-background);
+  background-color: var(--sl-intro-bg, var(--color-background));
   color: var(--color-text);
   opacity: 1;
   transition: opacity var(--ui-duration-normal) var(--ui-ease);
+}
+
+// Fondo personalizado en su propia capa (detrás del contenido, como en el
+// menú) para poder aplicarle la opacidad sin afectar al texto ni a la intro.
+.bootstrap-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--sl-intro-bg-image, none);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: var(--sl-intro-media-opacity, 1);
+  pointer-events: none;
+}
+
+// Animación custom: sustituye por completo el escenario y el feedback, con
+// object-fit: cover para llenar el bootstrap sin deformar el archivo.
+.bootstrap-custom-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: var(--sl-intro-media-opacity, 1);
 }
 
 // Salida: se desvanece solo cuando todo está completo.
@@ -30,17 +55,20 @@
   height: 100%;
 }
 
-// Escenario central: centra el bloque de la intro.
-// Ocupa el alto libre y no cambia de tamaño (el centro nunca se mueve).
+// Escenario central: MISMO rectángulo que la vista previa de Ajustes
+// (.intro-preview-stage = position:absolute; inset:0 dentro de una capa fija a
+// pantalla completa). Las intros son `position:absolute; inset:0` y necesitan
+// un padre con tamaño real: con el antiguo `inset:50% 50%` el alto quedaba en
+// 0 y las intros que se colgaban de porcentajes se colapsaban/distorsionaban.
 .bootstrap-stage {
   position: fixed;
-  inset: 50% 50%;
-  transform: translate(-50%,-50%);
+  inset: 0;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 // Reserva fija: ocupa lo mismo que ocupaba la zona en flujo para que
@@ -89,7 +117,7 @@
   margin: 0;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-family: var(--font-sans);
+  font-family: var(--sl-intro-font, var(--font-sans));
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -98,27 +126,90 @@
   white-space: nowrap;
 }
 
-// Barra de progreso pegada abajo del todo, a todo el ancho y con 1 rem de alto.
-// Superficie plana, sin bordes ni radios: solo pista y relleno sólido.
-// Entra con fundido puro y un poco de retardo tras el texto (escalonado tenue).
+// Barra de avance: MISMA medida y pista que la vista previa de Ajustes
+// (.intro-preview-bar); el ancho del relleno lo manda el progreso real.
 .bootstrap-bar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
   width: 100%;
-  height: 1rem;
+  height: 0.5rem;
   overflow: hidden;
-  background: var(--color-surface-3);
-  animation: var(--sl-anim-overlay);
-  animation-fill-mode: backwards;
-  animation-delay: calc(var(--ui-stagger) * 3);
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-surface, var(--color-surface-3));
 }
 
 // Relleno: avanza por pasos reales de carga.
 .bootstrap-fill {
   height: 100%;
-  background: var(--color-primary);
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-accent, var(--color-primary));
   transition: width var(--ui-duration-normal) var(--ui-ease);
+}
+
+// Cargas alternativas: puntos, órbita y pulso. Viven abajo centradas y
+// usan el color de la intro, no el acento global de la app.
+.bootstrap-loader-alt {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.4rem;
+  margin-top: 0.6rem;
+}
+
+.bootstrap-dots {
+  display: flex;
+  gap: 0.45rem;
+
+  i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: var(--ui-radius-pill);
+    background: var(--sl-intro-accent, var(--color-primary));
+    animation: sl-loader-dot 1000ms var(--ui-ease) infinite;
+
+    &:nth-child(2) { animation-delay: 130ms; }
+    &:nth-child(3) { animation-delay: 260ms; }
+  }
+}
+
+.bootstrap-orbit {
+  position: relative;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 2px solid var(--sl-intro-surface, var(--color-surface-3));
+  border-top-color: var(--sl-intro-accent, var(--color-primary));
+  border-radius: var(--ui-radius-pill);
+  animation: sl-spin 900ms linear infinite;
+
+  // Anillo exterior discontinuo: da profundidad sin usar brillos.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 1px dashed var(--sl-intro-accent, var(--color-primary));
+    border-radius: var(--ui-radius-pill);
+    opacity: 0.35;
+  }
+}
+
+.bootstrap-pulse {
+  position: relative;
+  width: 7rem;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-surface, var(--color-surface-3));
+
+  // Segmento que recorre la pista como un barrido continuo.
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 35%;
+    height: 100%;
+    border-radius: var(--ui-radius-pill);
+    background: var(--sl-intro-accent, var(--color-primary));
+    animation: sl-loader-scan 1400ms var(--ui-ease) infinite;
+  }
 }
 
 // Porcentaje numérico a la derecha, con cifras tabulares.
@@ -131,12 +222,38 @@
   letter-spacing: 0.08em;
 }
 
+// Pausa de migración: comparte escenario con la intro pero no la reproduce.
+.bootstrap-migration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  animation: var(--sl-anim-field);
+  animation-fill-mode: backwards;
+}
+
+.bootstrap-migration-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--sl-intro-font, var(--font-sans));
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.bootstrap-migration-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
 // Texto tenue mientras corre la intro (misma tipografía, centrado).
 // Entra con el mismo fundido suave que el resto.
 .bootstrap-hint {
   margin: 0;
   color: var(--color-text-faint);
-  font-family: var(--font-sans);
+  font-family: var(--sl-intro-font, var(--font-sans));
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.18em;

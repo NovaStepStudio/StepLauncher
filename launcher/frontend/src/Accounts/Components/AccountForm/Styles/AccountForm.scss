@@ -1,14 +1,27 @@
-// Estilos del alta de cuentas: campos apilados, error visible y acciones.
-// Superficies planas con los colores de personalización, sin gradientes.
+// Estilos del alta de cuentas: tarjeta con campos apilados, error visible y
+// acciones. Superficies planas con los colores de personalización.
 .account-form {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+  padding: 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
+}
+
+.account-form-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .account-form-text {
   margin: 0;
   font-size: 0.82rem;
+  line-height: 1.45;
   color: var(--color-text-muted);
 }
 

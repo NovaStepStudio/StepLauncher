@@ -153,10 +153,10 @@ export function notify(options: NotifyOptions): number {
   return item.id
 }
 
-// Expone la pila, la posición fija y la API de avisos.
+// Expone la pila, la posición elegida en Apariencia y la API de avisos.
 export function useUiNotifications() {
-  // Los avisos solo salen arriba en el centro.
-  const position = computed(() => 'top-center' as const)
+  const appearance = useAppearance()
+  const position = computed(() => appearance.notificationPosition.value)
   return {
     items,
     position,

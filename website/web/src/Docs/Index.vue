@@ -228,7 +228,7 @@ watch(
                     <span class="Aqui">{{ meta.titulo }}</span>
                 </p>
                 <h1>Docs de StepLauncher</h1>
-                <p class="Bajada">Guías detalladas del proyecto, el launcher y Minecraft/Mojang. Cada doc es un Markdown en <code>/docs/&lt;seccion&gt;/</code> renderizado con Marked, y cada título tiene su anchor <code>#</code> compartible.</p>
+                <p class="Bajada">Guías del proyecto, el launcher y Minecraft/Mojang, en español y con enlaces directos a cada sección. Empezá por la bienvenida o buscá lo que necesitás.</p>
                 <label class="Search">
                     <IconSearch stroke="2" />
                     <input v-model="consulta" type="search" placeholder="Buscar docs: probá con «java», «mods» o «yggdrasil»…" aria-label="Buscar en la documentación">
@@ -331,22 +331,8 @@ watch(
         flex-direction: column;
         gap: 1.6rem;
         width: 100%;
-        max-width: 72rem;
+        max-width: 78rem;
         margin-bottom: 2.5rem;
-        &::after{
-            content:'';
-            position: absolute;
-            inset:0;
-            width:100%;
-            height: 50dvh;
-            background: url('../../assets/background/11.webp');
-            background-position: center center;
-            background-size: cover;
-            opacity: 0.5;
-            filter: blur(4px);
-            mask: linear-gradient(black,transparent);
-            z-index: 1;
-        }
         .Intro{
             display: flex;
             flex-direction: column;
@@ -383,10 +369,10 @@ watch(
             h1{
                 margin: 0;
                 font-family: 'Lexend';
-                font-size: 2.6rem;
-                font-weight: 650;
-                line-height: 1.1;
-                letter-spacing: -.02em;
+                font-size: clamp(2.2rem, 5vw, 3.4rem);
+                font-weight: 700;
+                line-height: 1.02;
+                letter-spacing: -.03em;
             }
             .Bajada{
                 margin: 0;
@@ -408,9 +394,9 @@ watch(
                 align-items: center;
                 gap: .6rem;
                 width: 100%;
-                max-width: 32rem;
-                padding: .8rem 1rem;
-                border-radius: .8rem;
+                max-width: 34rem;
+                padding: .8rem 1.1rem;
+                border-radius: 99rem;
                 border: 1px solid #ffffff2e;
                 background: #ffffff0d;
                 box-shadow: 0 0 0 4px #ffffff08;
@@ -489,7 +475,7 @@ watch(
         align-items: start;
         gap: 2.5rem;
         width: 100%;
-        max-width: 72rem;
+        max-width: 78rem;
         scroll-margin-top: 5rem;
         .Side{
             position: sticky;
@@ -499,7 +485,11 @@ watch(
             gap: 1.1rem;
             max-height: calc(100dvh - 7rem);
             overflow-y: auto;
-            padding-left: .2rem;
+            padding: 1rem .9rem;
+            border: 1px solid #ffffff10;
+            border-radius: 1rem;
+            background: #ffffff03;
+            box-sizing: border-box;
             .Grupo{
                 display: flex;
                 flex-direction: column;
@@ -941,7 +931,9 @@ watch(
                 gap: .8rem;
                 max-height: none;
                 overflow: visible;
-                padding-left: 0;
+                padding: 0;
+                border: 0;
+                background: transparent;
                 .Grupo{
                     b{
                         padding-left: .2rem;

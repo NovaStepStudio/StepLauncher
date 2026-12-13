@@ -14,6 +14,10 @@ func OpenInExplorer(path string) error {
 	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
+	case "android":
+		// Android no expone un explorador de archivos por línea de comandos:
+		// xdg-open no existe y el sandbox impide abrir rutas así.
+		return fmt.Errorf("abrir carpetas no está disponible en Android")
 	case "windows":
 		cmd = exec.Command("explorer", path)
 	case "darwin":
@@ -21,7 +25,7 @@ func OpenInExplorer(path string) error {
 	default:
 		cmd = exec.Command("xdg-open", path)
 	}
-	if err := cmd.Run(); err != nil {
+	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("abrir ruta: %w", err)
 	}
 	return nil
@@ -37,6 +41,8 @@ func OpenFileDefault(path string) error {
 	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
+	case "android":
+		return fmt.Errorf("abrir archivos no está disponible en Android")
 	case "windows":
 		// El "" inicial es el título de la ventana: sin él, un archivo con
 		// espacios se interpretaría mal.

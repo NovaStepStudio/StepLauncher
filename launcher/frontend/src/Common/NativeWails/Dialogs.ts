@@ -3,8 +3,28 @@
 // bindings generados, así que no necesita regenerar nada. Sin backend
 // (navegador o cancelación) devuelve nulo sin romper la UI.
 // Identificadores en inglés; comentarios en español.
-import { Dialogs } from '@wailsio/runtime'
+import { Dialogs, Events } from '@wailsio/runtime'
 import { tryNative } from './Calls'
+
+// El selector SAF de Android avisa cuando no pudo copiar el archivo elegido
+// (antes se confundía con una cancelación del usuario).
+export function onNativeFilePickerError(callback: (message: string) => void): () => void {
+  try {
+    return Events.On('common:file-picker-error', (event) => {
+      const raw = (event as { data?: unknown })?.data
+      if (typeof raw !== 'string') return
+      try {
+        const parsed: unknown = JSON.parse(raw)
+        const message = String((parsed as Record<string, unknown>)?.['error'] ?? '')
+        if (message !== '') callback(message)
+      } catch {
+        // Evento sin payload útil: se ignora.
+      }
+    })
+  } catch {
+    return () => {}
+  }
+}
 
 // Elige el .jar del JavaAgent personalizado con el explorador del sistema
 // (nulo si se cancela o no hay backend).

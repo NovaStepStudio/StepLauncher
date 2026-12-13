@@ -27,10 +27,25 @@
     transform: translateX(-50%);
   }
 
-  // Arriba izquierda.
+  // Esquinas (la izquierda de arriba ya existía).
   &.is-top-left {
     top: 1rem;
     left: 1rem;
+  }
+
+  &.is-top-right {
+    top: 1rem;
+    right: 1rem;
+  }
+
+  &.is-bottom-left {
+    bottom: 1rem;
+    left: 1rem;
+  }
+
+  &.is-bottom-right {
+    bottom: 1rem;
+    right: 1rem;
   }
 }
 

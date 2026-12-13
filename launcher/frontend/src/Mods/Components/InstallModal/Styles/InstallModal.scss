@@ -1,0 +1,221 @@
+.install-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.install-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: hidden;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--sl-panel-bg);
+  color: var(--color-text);
+  box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.35);
+}
+
+.install-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 1rem 1.1rem 0.8rem;
+  border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.install-modal-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  overflow: hidden;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  span { font-family: var(--font-display); font-weight: 800; }
+}
+
+.install-modal-titles { flex: 1; min-width: 0; }
+.install-modal-kicker { margin: 0; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-faint); }
+.install-modal-title { margin: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; }
+
+.install-modal-close {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.install-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.9rem 1.1rem;
+  overflow-y: auto;
+}
+
+.install-modal-label {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.install-modal-destinations {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.install-destination {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.85rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: var(--color-surface-3); }
+  &.is-on {
+    border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+    background: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+}
+
+.install-destination-title { font-size: 0.82rem; font-weight: 800; }
+.install-destination-note { font-size: 0.72rem; color: var(--color-text-faint); }
+
+.install-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.install-modal-field-label { font-size: 0.74rem; font-weight: 700; color: var(--color-text-muted); }
+
+.install-modal-select,
+.install-modal-input {
+  padding: 0.55rem 0.7rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.07);
+  color: var(--color-text);
+}
+
+.install-modal-hint { margin: 0; font-size: 0.74rem; color: var(--color-text-faint); }
+
+// Progreso real de la instalación (misma estética plana del modal).
+.install-progress {
+  gap: 0.55rem;
+}
+
+.install-progress-message {
+  margin: 0;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.install-progress-track {
+  position: relative;
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+
+  // Avance conocido: el relleno crece desde la izquierda.
+  .install-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width var(--ui-duration-fast) var(--ui-ease);
+  }
+
+  // Avance desconocido: un tramo sólido cruza la pista.
+  &.is-indeterminate .install-progress-fill {
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 45%;
+    animation: sl-busy-slide calc(1200ms * var(--sl-anim-speed)) var(--ui-ease) infinite;
+  }
+
+  &.is-done .install-progress-fill {
+    background: var(--color-success, var(--color-primary));
+  }
+
+  &.is-error .install-progress-fill {
+    background: var(--color-danger);
+    width: 100%;
+  }
+}
+
+.install-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.install-progress-note {
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+
+  &.is-error {
+    color: var(--color-danger);
+  }
+}
+
+.install-modal-close:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.install-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.8rem 1.1rem 1rem;
+  border-top: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+}
+
+.install-modal-button {
+  padding: 0.5rem 0.95rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-weight: 700;
+
+  &.is-primary { background: var(--color-primary-soft); color: var(--color-text); }
+  &.is-ghost { background: transparent; }
+  &:disabled { opacity: 0.45; cursor: default; }
+}

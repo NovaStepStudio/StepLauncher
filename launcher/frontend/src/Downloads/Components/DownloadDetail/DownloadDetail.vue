@@ -150,9 +150,9 @@
                 <PlayIcon :size="16" :stroke-width="2" aria-hidden="true" />
                 Iniciar versión
               </UiButton>
-              <UiButton variant="ghost" data-enter style="--index: 1" @click="$emit('start')">
+              <UiButton variant="ghost" data-enter style="--index: 1" @click="$emit('reinstall')">
                 <DownloadIcon :size="16" :stroke-width="2" aria-hidden="true" />
-                Descargar de nuevo
+                Reinstalar
               </UiButton>
               <UiButton variant="ghost" data-enter style="--index: 2" @click="$emit('back')">
                 <BackIcon :size="16" :stroke-width="2" aria-hidden="true" />
@@ -447,6 +447,7 @@ import { useDownloadDetail, type DownloadDetailProps } from './DownloadDetail'
 const props = defineProps<DownloadDetailProps>()
 defineEmits<{
   (event: 'start'): void
+  (event: 'reinstall'): void
   (event: 'pause'): void
   (event: 'resume'): void
   (event: 'cancel'): void

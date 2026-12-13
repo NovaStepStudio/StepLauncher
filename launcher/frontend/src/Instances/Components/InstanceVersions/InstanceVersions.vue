@@ -4,6 +4,7 @@
     <section class="instance-block" aria-label="Versión a jugar">
       <div class="instance-block-head">
         <p class="instance-block-title">Versión a jugar</p>
+        <span class="instance-chip is-kind" :title="`Modloader: ${loaderLabel}`">{{ loaderLabel }}</span>
         <UiButton variant="primary" :disabled="playDisabled" @click="$emit('play')">
           <PlayIcon :size="16" :stroke-width="2" aria-hidden="true" />
           {{ playLabel }}
@@ -54,6 +55,7 @@
       <ul v-if="rows.length > 0" class="instance-list">
         <li v-for="row in rows" :key="row.id" class="instance-row">
           <span class="instance-row-text">{{ row.id }}</span>
+          <span class="instance-chip is-kind">{{ kindOf(row.id) }}</span>
           <span v-if="row.busy" class="instance-chip is-busy">{{ percent }} %</span>
           <span v-else-if="row.isPlay" class="instance-chip">Se juega</span>
           <template v-else>
@@ -105,6 +107,8 @@ const {
   downloadState,
   rows,
   playOptions,
+  loaderLabel,
+  kindOf,
 } = useInstanceVersions(props)
 </script>
 <style src="./Styles/InstanceVersions.scss" scoped lang="scss"></style>

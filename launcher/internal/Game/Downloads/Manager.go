@@ -10,6 +10,7 @@ import (
 	"sync"
 	"time"
 
+	platform "StepLauncher/internal/System/Platform"
 	globalutils "StepLauncher/internal/System/Utils"
 )
 
@@ -186,6 +187,13 @@ func (m *Manager) SetDownloadJava(v bool) {
 // downloadJavaEnabled indica si hay que incluir el runtime oficial.
 // Nil equivale a true para no cambiar el comportamiento de configs antiguas.
 func (m *Manager) downloadJavaEnabled() bool {
+	// En Android el juego corre con StepRuntime (motor nativo), no con el
+	// Java oficial de Mojang: nunca se incluye esa sección aunque la config
+	// guardada diga lo contrario. Se respeta aquí, en el punto único por el
+	// que pasan Start() e Inspect(), así no hace falta tocar cada llamada.
+	if platform.IsAndroid() {
+		return false
+	}
 	m.mu.RLock()
 	defer m.mu.RUnlock()
 	if m.downloadJava == nil {

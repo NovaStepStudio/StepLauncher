@@ -1,0 +1,14 @@
+# StepRuntime — solo se ignora lo compilado y los repos de investigación.
+# Se conservan runtime/ (JAR de LWJGL), java/, include/, src/ y tools/.
+
+/build/
+*.o
+*.exe
+
+# Clones externos de Pojav/Zalith: son de solo lectura y no forman parte
+# del código del proyecto.
+/research/02-pojav-launcher/
+/research/03-zalith-launcher/
+
+# Salidas de los Makefiles auxiliares (por ejemplo, ExitGuard)
+/java/**/build/

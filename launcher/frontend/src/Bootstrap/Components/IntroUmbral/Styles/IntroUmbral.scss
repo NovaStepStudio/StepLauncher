@@ -1,0 +1,110 @@
+// Umbral: un marco contenido con dos compuertas que se abren a los lados.
+// El nombre aparece escalonado sobre el hueco; nada cubre toda la pantalla.
+.intro-umbral {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.intro-umbral-viewport {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(40rem, 88vw);
+  height: min(13rem, 38vh);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--sl-intro-accent, var(--color-primary)) 35%, transparent);
+  background: var(--sl-intro-bg, var(--color-background));
+}
+
+.intro-umbral-shutter {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--sl-intro-surface, var(--color-surface-2));
+  transition: transform 620ms var(--ui-ease);
+
+  &.is-left {
+    left: 0;
+    border-right: 1px solid var(--sl-intro-accent, var(--color-primary));
+  }
+
+  &.is-right {
+    right: 0;
+    border-left: 1px solid var(--sl-intro-accent, var(--color-primary));
+  }
+}
+
+.intro-umbral.is-open .intro-umbral-shutter.is-left {
+  transform: translateX(-100%);
+}
+
+.intro-umbral.is-open .intro-umbral-shutter.is-right {
+  transform: translateX(100%);
+}
+
+.intro-umbral-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.intro-umbral-overline {
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 600ms var(--ui-ease),
+    transform 600ms var(--ui-ease);
+  transition-delay: 420ms;
+}
+
+.intro-umbral.is-open .intro-umbral-overline {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-umbral-word {
+  color: var(--color-text);
+  font-family: var(--sl-intro-font, var(--font-display));
+  font-size: calc(clamp(1.5rem, 4.6vw, 2.7rem) * var(--sl-intro-scale, 1));
+  font-weight: var(--sl-intro-weight, 700);
+  letter-spacing: var(--sl-intro-spacing, 0);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 700ms var(--ui-ease),
+    transform 700ms var(--ui-ease);
+  transition-delay: 540ms;
+}
+
+.intro-umbral.is-open .intro-umbral-word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-umbral-caption {
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.4em;
+  opacity: 0;
+  transition: opacity 600ms var(--ui-ease);
+  transition-delay: 720ms;
+}
+
+.intro-umbral.is-open .intro-umbral-caption {
+  opacity: 1;
+}

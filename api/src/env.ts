@@ -7,12 +7,12 @@ import type { AppBindings, AppEnv } from "./types/app";
 
 export interface SafeEnv {
   supabaseUrl: string;
-  supabaseAnonKey: string;
-  supabaseServiceRoleKey: string;
+  supabasePublishableKey: string;
+  supabaseSecretKey: string;
+  /** Token compartido con Yggdrasil para `/v1/service/*` (vacío si no configurado). */
+  serviceToken: string;
   apiEnv: string;
   allowedOrigins: string[];
-  /** Base pública de la web para `emailRedirectTo`/`redirectTo` (puede ser ""). */
-  siteUrl: string;
 }
 
 /** Falla con mensaje genérico (sin filtrar qué variable falta). */
@@ -20,21 +20,28 @@ export function getEnv(c: Context<AppEnv>): SafeEnv {
   const raw = c.env as AppBindings;
 
   const supabaseUrl = raw.SUPABASE_URL?.trim();
-  const supabaseAnonKey = raw.SUPABASE_ANON_KEY?.trim();
-  const supabaseServiceRoleKey = raw.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const supabasePublishableKey = raw.SUPABASE_PUBLISHABLE_KEY?.trim();
+  const supabaseSecretKey = raw.SUPABASE_SECRET_KEY?.trim();
 
-  // No detallar en la respuesta qué falta: sería enumeración para un atacante.
-  if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
-    throw new Error("server_misconfigured");
+  // No detallar en la respuesta de PRODUCCIÓN qué falta (enumeración), pero
+  // los nombres van a los logs del operador (y al mensaje solo en local):
+  // sin esto, depurar un 500 es adivinar. Jamás se loguean valores.
+  const faltan: string[] = [];
+  if (!supabaseUrl) faltan.push("SUPABASE_URL");
+  if (!supabasePublishableKey) faltan.push("SUPABASE_PUBLISHABLE_KEY");
+  if (!supabaseSecretKey) faltan.push("SUPABASE_SECRET_KEY");
+  if (faltan.length > 0) {
+    console.error(`[env] faltan variables: ${faltan.join(", ")}`);
+    throw new Error(`server_misconfigured: ${faltan.join(", ")}`);
   }
 
   return {
     supabaseUrl,
-    supabaseAnonKey,
-    supabaseServiceRoleKey,
+    supabasePublishableKey,
+    supabaseSecretKey,
+    serviceToken: (raw.SERVICE_TOKEN_API ?? "").trim(),
     apiEnv: (raw.API_ENV ?? "production").trim() || "production",
     allowedOrigins: parseAllowedOrigins(raw.ALLOWED_ORIGINS),
-    siteUrl: parseSiteUrl(raw.SITE_URL, raw.ALLOWED_ORIGINS),
   };
 }
 
@@ -48,17 +55,3 @@ export function parseAllowedOrigins(value: string | undefined): string[] {
   return [...new Set(list)];
 }
 
-/** Base pública para enlaces de correo: SITE_URL o primer origen permitido. */
-export function parseSiteUrl(siteUrl: string | undefined, allowedOrigins: string | undefined): string {
-  const direct = siteUrl?.trim().replace(/\/+$/, "");
-  if (direct && (direct.startsWith("https://") || direct.startsWith("http://"))) return direct;
-  const fallback = parseAllowedOrigins(allowedOrigins)[0];
-  return fallback ?? "";
-}
-
-/** Callback de la web donde Supabase devuelve tras verificar (fijo por contrato). */
-export function emailCallbackUrl(siteUrl: string): string | undefined {
-  const base = siteUrl.trim().replace(/\/+$/, "");
-  if (!base) return undefined;
-  return `${base}/auth/callback`;
-}

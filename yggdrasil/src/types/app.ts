@@ -5,10 +5,14 @@
 export interface YggBindings {
   /** URL pública del proyecto Supabase (la misma base que usa `api/`). */
   SUPABASE_URL: string;
-  /** Clave anónima de Supabase (pública, limitada por RLS). */
-  SUPABASE_ANON_KEY: string;
-  /** Clave de servicio (ULTRA SECRETA). Solo en servidor, nunca al cliente. */
-  SUPABASE_SERVICE_ROLE_KEY: string;
+  /** Clave publicable de Supabase (`sb_publishable_…`, pública, limitada por RLS). */
+  SUPABASE_PUBLISHABLE_KEY: string;
+  /** Clave secreta de Supabase (`sb_secret_…`, ULTRA SECRETA). Solo en servidor. */
+  SUPABASE_SECRET_KEY: string;
+  /** Base de la API principal para `/v1/service/*` (local: http://localhost:8787). */
+  STEP_API_URL?: string;
+  /** Token compartido con la API para `/v1/service/*` (mismo valor en ambos Workers). */
+  SERVICE_TOKEN_API?: string;
   /** Clave privada RSA en PEM (PKCS8) para firmar `textures` (SHA1withRSA). */
   YGG_SIGN_PRIVATE_KEY: string;
   /** Entorno lógico: local | preview | production. */

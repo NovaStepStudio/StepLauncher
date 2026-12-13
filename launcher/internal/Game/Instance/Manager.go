@@ -48,12 +48,6 @@ type InstanceManager struct {
 	// elección de Java del launcher en vez de copiarla o ignorarla.
 	globalJavaConfig func() (mode, customPath string)
 
-	// globalDeobfuscateConfig indica si el launcher tiene activa la
-	// desofuscación del cliente (ajuste global de la sección Experimental).
-	// Las instancias la heredan: el jar original de Mojang se conserva
-	// siempre, solo cambia el jar que entra en el classpath.
-	globalDeobfuscateConfig func() bool
-
 	// Verificación asíncrona de integridad por instancia: mientras una
 	// instancia está en verificación NO se puede utilizar (lanzar, descargar,
 	// editar, instalar modloaders, borrar...).
@@ -153,12 +147,6 @@ func (m *InstanceManager) SetOnVersionReady(fn func(name, version string)) {
 // instancia tiene activado "utilizar el java del launcher".
 func (m *InstanceManager) SetGlobalJavaConfig(fn func() (mode, customPath string)) {
 	m.globalJavaConfig = fn
-}
-
-// SetGlobalDeobfuscateConfig registra un resolver del ajuste global de
-// desofuscación del cliente (sección Experimental del launcher).
-func (m *InstanceManager) SetGlobalDeobfuscateConfig(fn func() bool) {
-	m.globalDeobfuscateConfig = fn
 }
 
 func (m *InstanceManager) fireVersionReady(name, version string) {

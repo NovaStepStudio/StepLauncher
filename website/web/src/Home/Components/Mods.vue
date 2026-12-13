@@ -1,248 +1,298 @@
 <script setup lang="ts">
-import { IconPuzzle, IconPackage, IconBrush, IconBlocks } from '@tabler/icons-vue';
-import { capturaAlAzar } from '@/Common/Composables/capturas';
+import {
+    IconArrowRight,
+    IconBlocks,
+    IconBrush,
+    IconFolder,
+    IconPackage,
+    IconPuzzle,
+    IconSearch,
+} from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+import { capturaEn } from '@/Common/Composables/capturas';
+import { useParallax } from '../Composables/useParallax';
 import decoJinete from '../../../assets/decorations/SteveAndHorse.png';
 
-const captura = capturaAlAzar('Mods');
+import fabric from '../../../assets/modloaders/fabric.webp';
+import forge from '../../../assets/modloaders/forge.webp';
+import neoforge from '../../../assets/modloaders/neoforge.webp';
+import quilt from '../../../assets/modloaders/quilt.webp';
+import legacyfabric from '../../../assets/modloaders/legacyfabric.webp';
+
+const captura = capturaEn('Mods', 0);
+const { objetivo, y: imagenY } = useParallax(20);
+
+const loaders = [
+    { nombre: 'Fabric', img: fabric },
+    { nombre: 'Forge', img: forge },
+    { nombre: 'NeoForge', img: neoforge },
+    { nombre: 'Quilt', img: quilt },
+    { nombre: 'LegacyFabric', img: legacyfabric },
+];
 </script>
 
 <template>
-    <div class="Mods" v-reveal>
-        <img class="Deco" :src="decoJinete" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        <div class="Image">
-            <img :src="captura" alt="Descarga de mods en StepLauncher" loading="lazy" decoding="async">
-            <div class="ImageTag">
-                <b>Explorador de mods</b>
-                <small>Modrinth integrado al launcher</small>
-            </div>
-        </div>
-        <div class="TextSide">
-            <div class="Tag">
-                <IconPuzzle stroke="2" />
-                <span>Mods</span>
-            </div>
-            <div class="Description">
+    <section ref="objetivo" class="Mods" id="mods" v-reveal>
+        <div class="Container">
+            <div class="Head">
+                <span class="Tag">
+                    <IconPuzzle stroke="2" />
+                    Mods y contenido
+                </span>
                 <h2>Modeá sin salir del launcher.</h2>
-                <p>Buscá e instalá mods, modpacks, shaders y texturas desde Modrinth, directo a tu instancia y con el loader correcto.</p>
+                <p>Buscá e instalá mods, modpacks, shaders y texturas desde Modrinth, directo a la instancia que estés usando.</p>
             </div>
-            <div class="Points sl-stagger">
-                <div class="Point">
-                    <IconPackage stroke="2" />
-                    <div class="PointTxt">
-                        <b>Todo Modrinth</b>
-                        <small>Mods, modpacks, shaders y resource packs</small>
+
+            <div class="Split">
+                <motion.div class="Media" :style="{ y: imagenY }">
+                    <img class="Deco" :src="decoJinete" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                    <div class="Shot">
+                        <img :src="captura" alt="Buscador de mods de StepLauncher" loading="lazy" decoding="async">
+                    </div>
+                </motion.div>
+
+                <div class="Points">
+                    <div class="Point">
+                        <span class="PointIcon"><IconSearch stroke="2" /></span>
+                        <div class="PointTxt">
+                            <b>Buscador real</b>
+                            <small>Consulta la API pública de Modrinth con búsqueda, filtros por categoría y loader, orden y hasta 100 resultados por página.</small>
+                        </div>
+                    </div>
+                    <div class="Point">
+                        <span class="PointIcon"><IconPackage stroke="2" /></span>
+                        <div class="PointTxt">
+                            <b>Todo el contenido</b>
+                            <small>Mods, modpacks, shaders y paquetes de recursos. Cada tarjeta muestra autor, descargas, seguidores y compatibilidad.</small>
+                        </div>
+                    </div>
+                    <div class="Point">
+                        <span class="PointIcon"><IconFolder stroke="2" /></span>
+                        <div class="PointTxt">
+                            <b>Instalado bajo control</b>
+                            <small>Encendé, apagá, borrá y abrí la carpeta de cada contenido desde un solo panel, sin buscar carpeta por carpeta.</small>
+                        </div>
+                    </div>
+                    <div class="Point">
+                        <span class="PointIcon"><IconBlocks stroke="2" /></span>
+                        <div class="PointTxt">
+                            <b>El loader correcto</b>
+                            <small>Fabric, Quilt, LegacyFabric, Forge y NeoForge con resolución Maven y detección del instalado.</small>
+                        </div>
+                    </div>
+
+                    <div class="Loaders" aria-label="Modloaders compatibles">
+                        <span v-for="loader in loaders" :key="loader.nombre" class="Loader" :title="loader.nombre">
+                            <img :src="loader.img" :alt="loader.nombre" loading="lazy" decoding="async">
+                        </span>
+                        <RouterLink class="Link" to="/docs/modloaders-mods">
+                            Ver documentación
+                            <IconArrowRight stroke="2" />
+                        </RouterLink>
                     </div>
                 </div>
-                <div class="Point">
-                    <IconBlocks stroke="2" />
-                    <div class="PointTxt">
-                        <b>Todos los loaders</b>
-                        <small>Fabric, Forge, NeoForge, Quilt y LegacyFabric</small>
-                    </div>
-                </div>
-                <div class="Point">
-                    <IconBrush stroke="2" />
-                    <div class="PointTxt">
-                        <b>Instalación directa</b>
-                        <small>Se descarga a la instancia que estés usando</small>
-                    </div>
-                </div>
-            </div>
-            <div class="ModloaderList sl-stagger">
-                <img src="../../../assets/modloaders/fabric.webp" alt="Fabric" loading="lazy" decoding="async">
-                <img src="../../../assets/modloaders/forge.webp" alt="Forge" loading="lazy" decoding="async">
-                <img src="../../../assets/modloaders/neoforge.webp" alt="NeoForge" loading="lazy" decoding="async">
-                <img src="../../../assets/modloaders/quilt.webp" alt="Quilt" loading="lazy" decoding="async">
-                <img src="../../../assets/modloaders/legacyfabric.webp" alt="LegacyFabric" loading="lazy" decoding="async">
             </div>
         </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
+@use '../Styles/Home' as *;
+
 .Mods{
-    position: relative;
-    width: calc(100% - 10rem);
-    padding: 4rem 5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: auto;
-    gap: 2rem;
-    background: #ffffff05;
-    border-top: 1px solid #ffffff0d;
-    border-bottom: 1px solid #ffffff0d;
-    overflow: clip;
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
+    @include seccion;
+    background: linear-gradient(180deg, #000, #050506 40%, #000);
+    border-top: 1px solid #ffffff08;
+    border-bottom: 1px solid #ffffff08;
+    .Container{
+        @include contenedor;
+        display: flex;
+        flex-direction: column;
+        gap: 2.4rem;
     }
-    // Jinete a caballo: espíritu de aventura para la sección de
-    // mods, asomando desde el borde izquierdo tras la captura.
+    .Head{
+        @include cabecera;
+        align-self: flex-end;
+        align-items: flex-start;
+        text-align: left;
+    }
+    .Split{
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    .Media{
+        position: relative;
+        min-width: 0;
+    }
     .Deco{
         position: absolute;
-        left: 2rem;
-        bottom: -1rem;
-        height: 19rem;
+        left: -1.5rem;
+        bottom: -2.5rem;
+        height: 15rem;
         width: auto;
         pointer-events: none;
         user-select: none;
-        filter: drop-shadow(0 0 1rem black);
-        z-index: 5;
+        filter: drop-shadow(0 0 1rem #000);
+        z-index: 3;
     }
-    .TextSide{
-        width: 45%;
-        flex-direction:column;
-        align-items:flex-start;
-        text-align:left;
-        gap: 1rem;
+    .Shot{
         position: relative;
-        z-index: 1;
-        .Tag{
-            gap: .4rem;
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
+        border-radius: .25rem;
+        border: 1px solid #ffffff1c;
+        background: #0b0b0d;
+        box-shadow: 0 40px 80px -34px #000;
+        overflow: hidden;
+        img{
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+    }
+    .Points{
+        display: flex;
+        flex-direction: column;
+        gap: .65rem;
+    }
+    .Point{
+        display: flex;
+        align-items: flex-start;
+        gap: .7rem;
+        padding: .8rem .9rem;
+        border: 1px solid #ffffff10;
+        border-radius: .75rem;
+        background: #ffffff05;
+        transition: background 160ms, border-color 160ms;
+        &:hover{
+            background: #ffffff09;
+            border-color: #ffffff1e;
+        }
+        .PointIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2rem;
+            height: 2rem;
+            border-radius: .5rem;
+            border: 1px solid #ffffff14;
+            background: #ffffff08;
+            flex-shrink: 0;
+            svg{
+                width: 1rem;
+                height: 1rem;
+                opacity: .82;
+            }
+        }
+        .PointTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .15rem;
+            b{
+                font-family: 'Lexend';
+                font-size: .84rem;
+                font-weight: 600;
+            }
+            small{
+                font-size: .74rem;
+                line-height: 1.55;
+                color: #ffffff7a;
+            }
+        }
+    }
+    .Loaders{
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: .45rem;
+        margin-top: .2rem;
+        .Loader{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.1rem;
+            height: 2.1rem;
+            border-radius: .5rem;
+            border: 1px solid #ffffff10;
+            background: #ffffff06;
+            transition: background 150ms, border-color 150ms, transform 150ms;
+            img{
+                width: 1.3rem;
+                height: 1.3rem;
+                object-fit: contain;
+                opacity: .75;
+            }
+            &:hover{
+                background: #ffffff10;
+                border-color: #ffffff24;
+                transform: translateY(-2px);
+            }
+        }
+        .Link{
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            margin-left: .4rem;
+            font-size: .78rem;
+            font-weight: 600;
+            color: #ffffffa8;
+            text-decoration: none;
+            transition: color 150ms, gap 150ms;
             svg{
                 width: .95rem;
                 height: .95rem;
             }
-        }
-        .Description{
-            flex-direction:column;
-            align-items:flex-start;
-            gap: .5rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-                max-width: 27rem;
-            }
-        }
-        .Points{
-            flex-direction:column;
-            align-items:stretch;
-            gap: .6rem;
-            width: 100%;
-            max-width: 27rem;
-            .Point{
-                justify-content:flex-start;
-                gap: .7rem;
-                padding: .75rem .85rem;
-                border-radius: .7rem;
-                border: 1px solid #ffffff14;
-                background: #ffffff08;
-                svg{
-                    width: 1.2rem;
-                    height: 1.2rem;
-                    flex-shrink: 0;
-                    opacity: .8;
-                }
-                .PointTxt{
-                    flex-direction:column;
-                    align-items:flex-start;
-                    gap: .1rem;
-                    b{
-                        font-size: .82rem;
-                        font-family: 'Lexend';
-                    }
-                    small{
-                        font-size: .7rem;
-                        opacity: .55;
-                    }
-                }
-            }
-        }
-        .ModloaderList{
-            gap: 1rem;
-            img{
-                width: 1.8rem;
-                height: 1.8rem;
-                object-fit: contain;
-                opacity: .6;
-                transition: opacity 150ms, transform 150ms;
-                &:hover{
-                    opacity: 1;
-                    transform: translateY(-2px);
-                }
-            }
-        }
-    }
-    .Image{
-        position: relative;
-        margin: 5rem;
-        z-index: 1;
-        img{
-            transform: perspective(120px) rotateY(2deg);
-            border-radius: .5rem;
-            object-fit: cover;
-            width: 80dvh;
-            max-width: 100%;
-            box-shadow: 0 0 15px #000;
-            border: 1px solid #ffffff18;
-        }
-        .ImageTag{
-            position: absolute;
-            right: 1rem;
-            bottom: 1rem;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: .1rem;
-            padding: .55rem .8rem;
-            border-radius: .5rem;
-            border: 1px solid #ffffff20;
-            background: #000000b3;
-            transform: perspective(120px) rotateY(2deg);
-            b{
-                font-size: .75rem;
-                font-family: 'Lexend';
-            }
-            small{
-                font-size: .65rem;
-                opacity: .55;
+            &:hover{
+                color: #fff;
+                gap: .55rem;
             }
         }
     }
 }
-@media (max-width: 1000px){
+@include movil(1000px){
     .Mods{
-        flex-direction:column-reverse;
-        width: calc(100% - 3rem);
-        padding: 3rem 1.5rem;
+        .Head{
+            align-self: stretch;
+        }
+        .Split{
+            grid-template-columns: 1fr;
+        }
+        .Media{
+            order: 1;
+        }
+        .Points{
+            order: 2;
+        }
         .Deco{
+            height: 10rem;
             left: -1rem;
-            height: 11rem;
-            opacity: .5;
+            bottom: -1.5rem;
+            opacity: .55;
         }
-        .TextSide{
-            width: 100%;
-            align-items:center;
-            text-align:center;
-            .Description{
-                align-items:center;
-            }
-            .Point{
-                text-align:left;
-            }
+    }
+}
+@include movil(600px){
+    .Mods{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 1.8rem;
         }
-        .Image{
-            margin: 0;
-            img{
+        .Point{
+            padding: .7rem;
+        }
+        .Deco{
+            display: none;
+        }
+        .Shot{
+            border-radius: .75rem;
+        }
+        .Loaders{
+            gap: .4rem;
+            .Link{
                 width: 100%;
-                max-width: 34rem;
+                margin-left: 0;
+                padding: .4rem 0;
             }
         }
     }

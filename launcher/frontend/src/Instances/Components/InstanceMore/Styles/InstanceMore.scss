@@ -6,7 +6,15 @@
 .instance-more {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: 1.2rem;
+  // Ancho y centrado compartidos con el resto de pestañas del detalle.
+}
+
+// Acciones a la derecha: las secciones Mantenimiento e Integridad no
+// necesitan centrarse y así aprovechan el ancho disponible.
+.instance-more .instance-actions,
+.instance-more .instance-row-actions {
+  justify-content: flex-start;
 }
 
 // Formulario de clonado, separado del resto del bloque.
@@ -52,4 +60,37 @@
   padding-left: 1rem;
   font-size: 0.75rem;
   color: var(--color-text-muted);
+}
+
+.instance-more .instance-block {
+  padding: 0.9rem 1rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.instance-more .instance-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+
+.instance-more .instance-actions > * {
+  width: 100%;
+}
+
+// La zona de peligro se distingue del mantenimiento de un vistazo.
+.instance-more .instance-block.is-danger {
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
+  background: color-mix(in srgb, var(--color-danger) 6%, var(--color-surface-2));
+}
+
+@media (max-width: 700px) {
+  .instance-more .instance-block {
+    padding: 0.75rem;
+  }
+
+  .instance-more .ui-select {
+    min-width: 0;
+  }
 }

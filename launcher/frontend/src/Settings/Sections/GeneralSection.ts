@@ -20,7 +20,6 @@ export const generalSection: SettingSection = {
       description: 'Arranque y comportamiento del launcher.',
       icon: Power,
       fields: [
-        { kind: 'switch', key: 'checkUpdates', label: 'Buscar actualizaciones al abrir', default: true },
         { kind: 'switch', key: 'trayOnClose', label: 'Minimizar a la bandeja al cerrar', default: true },
         { kind: 'switch', key: 'richPresence', label: 'Estado en Discord', default: true },
         { kind: 'switch', key: 'hideLauncher', label: 'Ocultar el launcher al jugar', default: true },
@@ -91,7 +90,6 @@ export const generalSection: SettingSection = {
         { kind: 'button', key: 'reset:network', label: 'Red', buttonLabel: 'Restablecer red', variant: 'ghost' },
         { kind: 'button', key: 'reset:storage', label: 'Almacenamiento', buttonLabel: 'Restablecer almacenamiento', variant: 'ghost' },
         { kind: 'button', key: 'reset:appearance', label: 'Apariencia', buttonLabel: 'Restablecer apariencia', variant: 'ghost' },
-        { kind: 'button', key: 'reset:experimental', label: 'Experimental', buttonLabel: 'Restablecer experimental', variant: 'ghost' },
         { kind: 'button', key: 'reset:all', label: 'Todo', buttonLabel: 'Restablecer todo', variant: 'primary' },
       ],
     },

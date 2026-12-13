@@ -5,6 +5,6 @@ package version
 
 const (
 	AppName    = "StepLauncher"
-	AppVersion = "2.6.0"
+	AppVersion = "2.7.0"
 	AppAuthor  = "NovaStepStudio"
 )

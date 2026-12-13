@@ -16,7 +16,7 @@ import { WELCOME_STEPS } from '../../Types'
 // Alta de la cuenta oficial en la web (se abre en el navegador del sistema).
 const AUTH_URL = 'https://steplauncher.pages.dev/auth'
 
-export function useStepAccount() {
+export function useStepAccount(emitCompleted: () => void) {
   // Cabecera del paso (mismo catálogo que el grafo de pasos).
   const meta = WELCOME_STEPS.find((entry) => entry.id === 'account') ?? WELCOME_STEPS[0]
 
@@ -70,10 +70,28 @@ export function useStepAccount() {
     notify({ type: 'info', title: 'Abriendo la web', message: 'Crea ahí tu cuenta y vuelve.' })
   }
 
-  // Alta terminada (o cancelada): se refresca la lista compartida para que el
-  // menú y la tarjeta de cuenta la vean al instante.
-  function onAccountDone(): void {
-    void refreshAccounts()
+  // Alta terminada: se refresca la lista compartida, se confirma el éxito con
+  // un aviso visible y se pasa solo al siguiente paso. Sin esto el usuario
+  // iniciaba sesión y la bienvenida se quedaba congelada en el formulario.
+  async function onAccountDone(): Promise<void> {
+    try {
+      await refreshAccounts()
+    } catch {
+      // El formulario ya eligió la cuenta; si la recarga falla no se bloquea
+      // la confirmación ni el avance.
+    }
+    const name = accountName.value
+    notify({
+      type: 'success',
+      title: 'Cuenta lista',
+      message: name !== '' ? `Sesión iniciada como ${name}.` : 'Sesión iniciada correctamente.',
+    })
+    emitCompleted()
+  }
+
+  // Cancelar el formulario no cambia de paso: solo deja la lista al día.
+  function onAccountCancel(): void {
+    void refreshAccounts().catch(() => undefined)
   }
 
   return {
@@ -87,5 +105,6 @@ export function useStepAccount() {
     choose,
     openWebSignup,
     onAccountDone,
+    onAccountCancel,
   }
 }

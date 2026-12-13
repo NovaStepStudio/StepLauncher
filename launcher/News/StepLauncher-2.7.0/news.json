@@ -1,0 +1,7 @@
+{
+  "body": "Añade el panel de mods del menú principal (ya no muestra el badge \"Pronto\" ni sale oculto), que lista, enciende/apaga y borra el contenido instalado (mods, paquetes de recursos, shaders) del juego global o de cada instancia, más abrir cada archivo en el explorador. Se libera la versión 2.7.0, actualizando los changelogs News/ y el índice.",
+  "changelog": "News/StepLauncher-2.7.0/StepLauncher-2.7.0.md",
+  "date": "2026-10-25",
+  "title": "StepLauncher 2.7.0 — Panel de mods y lista de contenido",
+  "type": "changes"
+}

@@ -1,8 +1,9 @@
 // Lógica del alta de cuentas (offline, StepLauncher o servidor externo).
 // Offline crea al toque con solo el nombre; Yggdrasil (propio o de terceros)
 // arranca el login del backend y espera su evento account_login (con
-// cancelación). Los textos van en la plantilla.
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+// cancelación). Cada servidor se entra con su usuario y su contraseña.
+// Los textos van en la plantilla.
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   cancelAuthlibLogin,
   createOfflineAccount,
@@ -57,6 +58,18 @@ export function useAccountForm(props: AccountFormProps, emitDone: () => void) {
   // Servidor efectivo (el oficial fijo o el externo escrito a mano).
   const effectiveServerUrl = computed<string>(() =>
     props.kind === 'custom' ? normalizeServerUrl(serverUrl.value) : STEPLAUNCHER_YGGDRASIL_URL,
+  )
+
+  // Limpia los campos al cambiar de clase.
+  watch(
+    () => props.kind,
+    () => {
+      offlineName.value = ''
+      identity.value = ''
+      password.value = ''
+      serverUrl.value = ''
+      formError.value = ''
+    },
   )
 
   // Da de alta la offline (solo pide el nombre).

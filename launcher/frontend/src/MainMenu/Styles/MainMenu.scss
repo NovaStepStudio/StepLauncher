@@ -135,6 +135,12 @@
   animation: sl-spin calc(900ms * var(--sl-anim-speed)) linear infinite;
 }
 
+// El sidebar es el único hijo en flujo: invertir el flex lo lleva a la derecha
+// sin tocar las islas (todas son absolutas).
+[data-sidebar-position='center-right'] .main-menu {
+  flex-direction: row-reverse;
+}
+
 // Isla propia de la cuenta: abajo a la izquierda, fuera del sidebar.
 .user-island {
   position: absolute;
@@ -145,4 +151,24 @@
   border-radius: var(--ui-radius-lg);
   background: var(--sl-panel-bg);
   box-shadow: var(--ui-shadow-md);
+}
+
+// Esquinas elegidas en Ajustes → Apariencia → Posicionamiento. La de fábrica
+// (abajo izquierda) la pone la regla base; aquí solo se sobreescribe lo que
+// cambia para que no queden lados opuestos peleando.
+[data-user-widget-position='top-left'] .user-island {
+  top: 1.5rem;
+  bottom: auto;
+}
+
+[data-user-widget-position='top-right'] .user-island {
+  top: 1.5rem;
+  right: 1.5rem;
+  bottom: auto;
+  left: auto;
+}
+
+[data-user-widget-position='bottom-right'] .user-island {
+  right: 1.5rem;
+  left: auto;
 }

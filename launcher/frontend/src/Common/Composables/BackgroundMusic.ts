@@ -171,3 +171,25 @@ export function previewBackgroundMusicVolume(volume01: number): void {
 export function refreshBackgroundMusic(): void {
   void loadBackgroundMusic()
 }
+
+// Silencia el launcher mientras corre un juego (modo reposo). No se destruye
+// el reproductor: al volver solo hay que reanudarlo en la misma posición.
+export function pauseBackgroundMusic(): void {
+  const player = takeSingletonAudio()
+  if (player !== null) player.pause()
+}
+
+// Devuelve la música al launcher al cerrar la sesión de juego.
+export async function resumeBackgroundMusic(): Promise<void> {
+  const player = takeSingletonAudio()
+  if (player === null || player.src === '') {
+    return
+  }
+  player.volume = pendingVolume.value
+  try {
+    await player.play()
+  } catch {
+    // Sin gesto válido el navegador puede bloquear la reanudación; la
+    // próxima interacción del usuario la recupera.
+  }
+}

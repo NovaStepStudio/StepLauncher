@@ -34,12 +34,17 @@
 }
 
 // Tarjeta de un bloque de ajustes.
+// Es un <div> (no un <fieldset>): el fieldset tiene un ancho mínimo intrínseco
+// y su <legend> se dibuja sobre el borde, lo que con textos largos daba la
+// impresión de que el título se salía de la caja.
 .step-card {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
   margin: 0;
   padding: 0.75rem 0.85rem;
+  min-width: 0;
+  box-sizing: border-box;
   border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
   border-radius: var(--ui-radius-lg);
   background: var(--color-surface-2);
@@ -47,9 +52,16 @@
 
 .step-card-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
+  margin: 0;
   padding: 0 0.25rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
   color: var(--color-text-muted);
   font-family: var(--font-sans);
   font-size: 0.6875rem;
@@ -58,12 +70,15 @@
   text-transform: uppercase;
 
   svg {
+    flex-shrink: 0;
     color: var(--color-primary);
   }
 }
 
 .step-card-hint {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-text-faint);
   font-size: 0.68rem;
   line-height: 1.45;

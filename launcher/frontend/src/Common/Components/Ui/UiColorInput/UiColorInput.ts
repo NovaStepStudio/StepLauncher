@@ -455,22 +455,52 @@ export function useUiColorInput(
     publish()
   }
 
+  // Escala real de la interfaz. #app usa `zoom: var(--sl-ui-zoom)`, y con el
+  // zoom activo el navegador devuelve los rects ya escalados pero interpreta
+  // el `left`/`top` del popup en el espacio sin zoom del contenedor. Sin esta
+  // corrección, a 1366x768 (zoom > 1) el selector se sale por la derecha.
+  function uiZoom(): number {
+    if (typeof document !== 'undefined') {
+      const app = document.getElementById('app')
+      if (app !== null) {
+        const raw = Number.parseFloat(getComputedStyle(app).getPropertyValue('zoom'))
+        if (Number.isFinite(raw) && raw > 0) {
+          return raw
+        }
+      }
+    }
+    // Respaldo: el cociente entre lo pintado y el tamaño de maquetación.
+    if (rowElement !== null && rowElement.offsetWidth > 0) {
+      const scale = rowElement.getBoundingClientRect().width / rowElement.offsetWidth
+      if (Number.isFinite(scale) && scale > 0) {
+        return scale
+      }
+    }
+    return 1
+  }
+
   // Ubica el popup junto a la fila (mide el tamaño real, voltea si no entra).
   function placePopover(): void {
     if (rowElement === null || popElement === null || typeof window === 'undefined') {
       return
     }
+    const zoom = uiZoom()
     const rect = rowElement.getBoundingClientRect()
-    const width = popElement.offsetWidth || 240
-    const height = popElement.offsetHeight || 300
+    // offsetWidth/offsetHeight van en píxeles de maquetación: al espacio
+    // visual (el de los rects) hay que multiplicarlos por el zoom.
+    const width = (popElement.offsetWidth || 240) * zoom
+    const height = (popElement.offsetHeight || 300) * zoom
+    const gap = 6 * zoom
     let left = rect.right - width
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8))
-    let top = rect.bottom + 6
+    let top = rect.bottom + gap
     if (top + height > window.innerHeight - 8) {
-      top = Math.max(8, rect.top - height - 6)
+      top = Math.max(8, rect.top - height - gap)
     }
-    popLeft.value = Math.round(left)
-    popTop.value = Math.round(top)
+    // El popup vive dentro de #app (zoomado): el navegador vuelve a escalar
+    // sus coordenadas, así que se devuelven divididas por el zoom.
+    popLeft.value = Math.round(left / zoom)
+    popTop.value = Math.round(top / zoom)
   }
 
   // Abre el popup (entra último a la pila de Escape: cierra primero).

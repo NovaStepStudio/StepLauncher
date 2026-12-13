@@ -15,6 +15,13 @@
   box-shadow: var(--ui-shadow-md);
 }
 
+// Hotbar arriba (elegida en Posicionamiento). El centrado horizontal
+// sigue siendo el mismo; solo cambia el borde de anclaje.
+[data-dock-position='top-center'] .dock {
+  top: 1.25rem;
+  bottom: auto;
+}
+
 // Zonas laterales elásticas: empujan el Jugar justo al centro,
 // mida lo que mida cada lado.
 .dock-zone {

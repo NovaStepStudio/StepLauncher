@@ -22,7 +22,7 @@ export { default as InstanceOverview } from './Components/InstanceOverview/Insta
 export { useInstanceOverview, type InstanceOverviewProps } from './Components/InstanceOverview/InstanceOverview'
 export { default as InstanceVersions } from './Components/InstanceVersions/InstanceVersions.vue'
 export { useInstanceVersions, type InstanceVersionsProps } from './Components/InstanceVersions/InstanceVersions'
-export { formatBackendDate, formatBytesMb, formatPlayTime, formatRelativeDate } from './Format'
+export { formatBackendDate, formatPlayTime, formatRelativeDate } from './Format'
 export type {
   InstanceDetailTab,
   InstanceIdentityDraft,

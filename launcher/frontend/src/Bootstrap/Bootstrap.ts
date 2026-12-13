@@ -2,12 +2,17 @@
 // Solo muestra mensajes interesantes (apariencia, fondo, ajustes y aplicado);
 // la música se carga en silencio sin molestar al usuario.
 // Sin comunicación con Wails ni guardado de datos: todo vale en memoria.
-import { ref } from 'vue'
-import { loadAppearanceFromBackend, setCustomFontSlots } from '@/Common/Composables/Appearance'
+import { ref, watch } from 'vue'
+import { useDirectoryMigration } from '@/Common/Composables/DirectoryMigration'
+import {
+  loadAppearanceFromBackend,
+  loadUiScaleFromBackend,
+  setCustomFontSlots,
+} from '@/Common/Composables/Appearance'
 import { loadBackgroundFromBackend } from '@/Common/Composables/Background'
 import { fadeInBackgroundMusic, preloadBackgroundMusic } from '@/Common/Composables/BackgroundMusic'
 import { loadBackendSettings, loadCustomFonts } from '@/Settings/SettingsBackend'
-import type { BootstrapPhase } from './Types'
+import type { BootstrapMode, BootstrapPhase } from './Types'
 
 // Espera simple entre fases (transiciones visibles sin bloquear el hilo).
 function wait(ms: number): Promise<void> {
@@ -22,9 +27,14 @@ const APPLY_HOLD_MS = 2500
 
 // Crea el estado del bootstrap. Avisa con applied al montar el menú detrás
 // (ahí la app pinta el fondo real) y con done al terminar el fade-out.
-export function useBootstrap(emitDone: () => void, emitApplied: () => void) {
-  // Fase visible: intro, carga con feedback y salida.
-  const phase = ref<BootstrapPhase>('intro')
+export function useBootstrap(
+  emitDone: () => void,
+  emitApplied: () => void,
+  mode: BootstrapMode = 'startup',
+) {
+  // Fase visible: intro, carga con feedback y salida. En modo migración se
+  // arranca en 'loading' (no se reproduce la intro).
+  const phase = ref<BootstrapPhase>(mode === 'migration' ? 'loading' : 'intro')
   // Acción en curso (lo único que ve el usuario, sin textos secundarios).
   const status = ref<string>('Preparando el launcher…')
   // Progreso 0..100 de la caché inicial.
@@ -32,19 +42,26 @@ export function useBootstrap(emitDone: () => void, emitApplied: () => void) {
   // La secuencia solo corre una vez (la intro emite una sola vez).
   let started = false
 
+  // El zoom arranca ya, en cuanto se crea el bootstrap: se aplica al toque
+  // en cuanto responde el binding, sin esperar ni a la intro ni al resto de
+  // preferencias (antes venía dentro de la carga de apariencia).
+  const uiScaleReady = loadUiScaleFromBackend()
+  // La apariencia (incluida la intro elegida) arranca ya también: tiene que
+  // estar aplicada ANTES de que se monte la intro, o se vería la de fábrica.
+  const appearanceReady = loadAppearanceFromBackend()
+
   // Corre la caché inicial: los pasos interesantes actualizan el texto,
   // los silenciosos (música, tipografías) solo mueven la barra.
   async function runLoadSequence(): Promise<void> {
     phase.value = 'loading'
 
-    // 1. Apariencia (colores y estilo del usuario).
+    // 0. Zoom: primero y en silencio; ya venía cargando desde el inicio.
+    await uiScaleReady
+
+    // 1. Apariencia (ya venía cargando desde el inicio).
     status.value = 'Cargando apariencia…'
     {
-      try {
-        await loadAppearanceFromBackend()
-      } catch {
-        // Sin backend: valen los defectos ya aplicados.
-      }
+      await appearanceReady
       progress.value = 30
     }
 
@@ -125,5 +142,38 @@ export function useBootstrap(emitDone: () => void, emitApplied: () => void) {
     void runLoadSequence()
   }
 
-  return { phase, status, progress, onIntroFinished }
+  // Pausa de migración: el panel tapa la app mientras el backend mueve todo
+  // el contenido y recarga el motor con el nuevo workdir. El menú sigue
+  // montado detrás, así que NO se emite 'applied' ni se reanima la entrada.
+  async function runMigrationSequence(): Promise<void> {
+    const migration = useDirectoryMigration()
+    status.value = migration.status.value
+    progress.value = migration.progress.value
+    const stopMirror = watch([migration.status, migration.progress], () => {
+      status.value = migration.status.value
+      progress.value = migration.progress.value
+    })
+    await new Promise<void>((resolve) => {
+      if (!migration.running.value) {
+        resolve()
+        return
+      }
+      const stop = watch(migration.running, (value) => {
+        if (!value) {
+          stop()
+          resolve()
+        }
+      })
+    })
+    stopMirror()
+    status.value = migration.result.value === true ? 'Carpeta aplicada' : 'No se pudo cambiar la carpeta'
+    progress.value = 100
+    phase.value = 'applying'
+    await wait(900)
+    phase.value = 'leaving'
+    await wait(450)
+    emitDone()
+  }
+
+  return { phase, status, progress, appearanceReady, onIntroFinished, runMigrationSequence }
 }

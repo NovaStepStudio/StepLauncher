@@ -1,4 +1,4 @@
-// Layout personalizable del menú principal.
+﻿// Layout personalizable del menú principal.
 // Define qué botones van en el Sidebar y en el Dock, y en qué orden.
 // Registro único de botones (etiqueta + icono) para renderizar cualquier zona.
 // El orden vive en la tienda de Apariencia (menuSidebar/menuDock) y persiste
@@ -13,6 +13,7 @@ import { computed } from 'vue'
 import { commitAppearance, useAppearance } from '@/Common/Composables/Appearance'
 import { isOffline } from '@/Common/Composables/Connectivity'
 import { badgeDescription } from '@/Common/Components/Ui/Index'
+import Boxes from '@animated-color-icons/lucide-vue/Boxes.vue'
 import LayoutGrid from '@animated-color-icons/lucide-vue/LayoutGrid.vue'
 import Puzzle from '@animated-color-icons/lucide-vue/Puzzle.vue'
 import Image from '@animated-color-icons/lucide-vue/Image.vue'
@@ -33,8 +34,8 @@ export type MenuZone = 'sidebar' | 'dock'
 export interface MenuEntry {
   label: string
   icon: AnimatedIcon
-  // Estado fijo del botón (vacío = ninguno). Lo usan los que aún no están
-  // terminados (Mods todavía no abre nada).
+  // Estado fijo del botón (vacío = ninguno): "soon" (pronto) o "beta".
+  // Vacío en la mayoría (Mods ya no lo lleva).
   badge?: MenuBadge
   // El botón necesita internet para funcionar: sin red lleva el estado
   // "sin conexión" (aunque tenga otro estado fijo).
@@ -47,7 +48,8 @@ export interface MenuEntry {
 // Registro único de todos los botones (vale para sidebar, dock y personalización).
 export const MENU_REGISTRY: Record<string, MenuEntry> = {
   instances: { label: 'Instancias', icon: LayoutGrid },
-  mods: { label: 'Mods', icon: Puzzle, badge: 'soon', needsNet: true },
+  mods: { label: 'Mods', icon: Puzzle, needsNet: true },
+  modmanager: { label: 'Mods instalados', icon: Boxes },
   screenshots: { label: 'Capturas', icon: Image },
   logs: { label: 'Registros', icon: ScrollText },
   settings: { label: 'Ajustes', icon: Settings },
@@ -113,6 +115,7 @@ export function isAccountInMenu(): boolean {
 export const sidebarCatalog: string[] = [
   'instances',
   'mods',
+  'modmanager',
   'screenshots',
   'logs',
   'settings',
@@ -121,10 +124,8 @@ export const sidebarCatalog: string[] = [
 // Barra de lanzamiento de fábrica: abajo, con el Jugar en el centro.
 export const dockCatalog: string[] = ['play', 'version', 'downloads', 'news']
 
-// Botones ocultos de fábrica: Mods todavía no hace nada, así que no sale en
-// ninguna barra hasta que el usuario lo enseñe. Si ya está colocado en una barra
-// guardada, el usuario ya lo eligió y se respeta (ver useMenuLayout).
-const defaultHidden: string[] = ['mods']
+// Botones ocultos de fábrica: ya no hay ninguno pendiente (Mods tiene panel).
+const defaultHidden: string[] = []
 
 // Botones que no se pueden ocultar (siempre están en alguna barra). Se pueden
 // mover de una barra a otra, pero nunca desaparecer del menú.
@@ -181,6 +182,7 @@ export function useMenuLayout() {
   const hidden = computed<string[]>(() => {
     const saved = appearance.menuHidden.value
       .filter((id) => catalog.value.includes(id))
+      .filter((id) => id !== 'mods')
       .filter((id) => !lockedItems.includes(id) && !(id === 'account' && isAccountInMenu()))
     // Los ocultos de fábrica solo cuentan si el usuario no colocó el botón en
     // ninguna barra guardada (si lo movió, ya está donde quiso).

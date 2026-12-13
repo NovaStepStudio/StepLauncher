@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { IconBrandWindows, IconBrandApple, IconTerminal, IconFile, IconCalendar, IconTag, IconDownload } from '@tabler/icons-vue';
-import { assetsByPlatform, formatSize, formatDate, archOf, kindOf, type GithubRelease, type PlatformKey } from '@/Common/Composables/useReleases';
+import {
+    IconAlertTriangle,
+    IconArrowUpRight,
+    IconBrandAndroid,
+    IconBrandApple,
+    IconBrandWindows,
+    IconCalendar,
+    IconDownload,
+    IconFile,
+    IconTerminal2,
+} from '@tabler/icons-vue';
+import { assetsByPlatform, formatDate, formatSize, archOf, kindOf, type GithubRelease, type PlatformKey } from '@/Common/Composables/useReleases';
 
 const props = defineProps<{
     release: GithubRelease;
@@ -13,7 +23,8 @@ const groups = computed(() => assetsByPlatform(props.release));
 const platforms = [
     { key: 'windows', label: 'Windows', icon: IconBrandWindows },
     { key: 'macos', label: 'macOS', icon: IconBrandApple },
-    { key: 'linux', label: 'Linux', icon: IconTerminal },
+    { key: 'linux', label: 'Linux', icon: IconTerminal2 },
+    { key: 'android', label: 'Android', icon: IconBrandAndroid },
     { key: 'other', label: 'Otros', icon: IconFile },
 ] as const;
 
@@ -21,6 +32,7 @@ const active = ref<PlatformKey>('windows');
 
 function detectarSistema(): PlatformKey {
     const ua = navigator.userAgent.toLowerCase();
+    if (ua.includes('android')) return 'android';
     if (ua.includes('win')) return 'windows';
     if (ua.includes('mac')) return 'macos';
     if (ua.includes('linux')) return 'linux';
@@ -44,14 +56,13 @@ const totalArchivos = computed(() =>
     (Object.keys(groups.value) as PlatformKey[]).reduce((acc, k) => acc + groups.value[k].length, 0),
 );
 
-// Índice de la tab activa: mueve el span deslizante (cada columna mide lo
-// mismo, así que translateX(índice * 100%) cae justo en su columna).
-const activeIndex = computed(() => Math.max(0, platforms.findIndex((p) => p.key === active.value)));
+const informacionFormato = new Intl.NumberFormat('es-AR');
 
-// Delay escalonado por archivo (tope 560ms para que no se haga eterno).
-function delayDe(i: number): string {
-    return `${Math.min(i * 70, 560)}ms`;
-}
+const sinArchivosTxt = computed(() =>
+    active.value === 'android'
+        ? 'Todavía no hay un APK publicado. La versión móvil está en desarrollo: el instalador Android llegará a GitHub con la 2.7 y puede traer errores.'
+        : 'Sin archivos para este sistema en este release.',
+);
 </script>
 
 <template>
@@ -62,306 +73,406 @@ function delayDe(i: number): string {
                 <b>{{ release.tag }}</b>
             </div>
             <div class="ReleaseMeta">
-                <span><IconTag stroke="2" /> {{ release.name }}</span>
+                <span v-if="release.name && release.name !== release.tag">{{ release.name }}</span>
                 <span><IconCalendar stroke="2" /> {{ formatDate(release.publishedAt) }}</span>
                 <span class="Count">{{ totalArchivos }} archivos</span>
             </div>
         </div>
-        <div class="Tabs" role="tablist" :style="'--tab-index: ' + activeIndex">
-            <span class="TabSlider" aria-hidden="true"></span>
-            <button
-                v-for="p in platforms"
-                :key="p.key"
-                role="tab"
-                class="Tab"
-                :class="{ active: active === p.key, empty: groups[p.key].length === 0 }"
-                :aria-selected="active === p.key"
-                @click="active = p.key"
-            >
-                <component :is="p.icon" stroke="2" />
-                <span>{{ p.label }}</span>
-                <i>{{ groups[p.key].length }}</i>
-            </button>
-        </div>
-        <div class="TabBody sl-fade" :key="active" role="tabpanel">
-            <div v-if="groups[active].length > 0" class="Assets">
-                <a
-                    v-for="(a, i) in groups[active]"
-                    :key="a.url"
-                    class="Asset sl-item"
-                    :style="'--sl-delay: ' + delayDe(i)"
-                    :href="a.url"
-                    target="_blank"
-                    rel="noopener"
+
+        <div class="Body">
+            <div class="Tabs" role="tablist" aria-label="Plataformas del release">
+                <button
+                    v-for="p in platforms"
+                    :key="p.key"
+                    role="tab"
+                    class="Tab"
+                    :class="{ active: active === p.key, empty: groups[p.key].length === 0 }"
+                    :aria-selected="active === p.key"
+                    @click="active = p.key"
                 >
-                    <span class="AssetTxt">
-                        <b>{{ a.name }}</b>
-                        <small>
-                            <i v-if="archOf(a.name)" class="MiniBadge">{{ archOf(a.name) }}</i>
-                            <i v-if="kindOf(a.name)" class="MiniBadge">{{ kindOf(a.name) }}</i>
-                            {{ formatSize(a.size) }} • {{ a.downloads }} descargas
-                        </small>
-                    </span>
-                    <IconDownload stroke="2" />
+                    <span class="TabIcon"><component :is="p.icon" stroke="2" /></span>
+                    <span class="TabLabel">{{ p.label }}</span>
+                    <i>{{ groups[p.key].length }}</i>
+                </button>
+            </div>
+
+            <div class="Panel" role="tabpanel">
+                <div v-if="groups[active].length > 0" class="Assets">
+                    <a
+                        v-for="a in groups[active]"
+                        :key="a.url"
+                        class="Asset"
+                        :href="a.url"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        <span class="AssetIcon"><IconDownload stroke="2" /></span>
+                        <span class="AssetTxt">
+                            <b>{{ a.name }}</b>
+                            <small>
+                                <i v-if="archOf(a.name)" class="MiniBadge">{{ archOf(a.name) }}</i>
+                                <i v-if="kindOf(a.name)" class="MiniBadge">{{ kindOf(a.name) }}</i>
+                                <span>{{ formatSize(a.size) }} · {{ informacionFormato.format(a.downloads) }} descargas</span>
+                            </small>
+                        </span>
+                        <IconArrowUpRight class="AssetArrow" stroke="2" />
+                    </a>
+                </div>
+                <div v-else class="Empty">
+                    <IconAlertTriangle v-if="active === 'android'" stroke="2" />
+                    <p>{{ sinArchivosTxt }}</p>
+                </div>
+
+                <a class="AllReleases" :href="release.url" target="_blank" rel="noopener">
+                    Ver este release en GitHub
+                    <IconArrowUpRight stroke="2" />
                 </a>
             </div>
-            <small v-else class="Empty">Sin archivos para este sistema en este release.</small>
         </div>
-        <a class="AllReleases" :href="release.url" target="_blank" rel="noopener">Ver este release en GitHub</a>
     </div>
 </template>
 
 <style scoped lang="scss">
+@use '../../Home/Styles/Home' as *;
+
 .ReleaseCard{
+    @include tarjeta;
     width: 100%;
-    max-width: 60rem;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 1.2rem;
+    background: #070708;
+    overflow: hidden;
     .ReleaseHead{
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        text-align:center;
-        gap: .6rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .7rem 1.2rem;
+        padding: 1.05rem 1.15rem;
+        border-bottom: 1px solid #ffffff10;
         .ReleaseTitle{
-            display:flex;
-            align-items:center;
+            display: flex;
+            align-items: center;
             gap: .6rem;
+            min-width: 0;
             .BadgeMain{
-                font-size: .65rem;
-                font-weight: 700;
-                text-transform: uppercase;
-                letter-spacing: .08em;
-                padding: .25rem .6rem;
+                padding: .28rem .65rem;
                 border-radius: 99rem;
                 background: #fff;
                 color: #000;
                 border: 1px solid #fff;
+                font-size: .64rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .08em;
+                flex-shrink: 0;
             }
             b{
                 font-family: 'Lexend';
-                font-size: 1.3rem;
+                font-size: 1.25rem;
+                font-weight: 700;
+                letter-spacing: -.02em;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
         }
         .ReleaseMeta{
-            display:flex;
-            align-items:center;
-            justify-content:center;
+            display: flex;
+            align-items: center;
             flex-wrap: wrap;
-            gap: .5rem 1rem;
+            gap: .45rem .9rem;
+            font-size: .72rem;
+            color: #ffffff66;
             span{
-                display:flex;
-                align-items:center;
+                display: inline-flex;
+                align-items: center;
                 gap: .35rem;
-                font-size: .75rem;
-                opacity: .55;
                 svg{
                     width: .95rem;
                     height: .95rem;
+                    opacity: .7;
                 }
             }
             .Count{
-                padding: .15rem .55rem;
+                padding: .18rem .55rem;
                 border-radius: 99rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff0d;
+                border: 1px solid #ffffff1c;
+                background: #ffffff07;
+                color: #ffffff8c;
+            }
+        }
+    }
+    .Body{
+        display: grid;
+        grid-template-columns: 15rem minmax(0, 1fr);
+        min-height: 15rem;
+    }
+    .Tabs{
+        display: flex;
+        flex-direction: column;
+        gap: .35rem;
+        padding: 1rem;
+        border-right: 1px solid #ffffff10;
+        background: #ffffff03;
+    }
+    .Tab{
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+        width: 100%;
+        padding: .65rem .7rem;
+        border: 1px solid transparent;
+        border-radius: .7rem;
+        background: transparent;
+        color: #ffffffa8;
+        font-family: inherit;
+        font-size: .82rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: background 150ms, border-color 150ms, color 150ms;
+        .TabIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 1.85rem;
+            height: 1.85rem;
+            border-radius: .5rem;
+            border: 1px solid #ffffff14;
+            background: #ffffff07;
+            flex-shrink: 0;
+            svg{
+                width: 1rem;
+                height: 1rem;
                 opacity: .85;
             }
         }
-    }
-    .Tabs{
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        padding: .35rem;
-        border-radius: .7rem;
-        border: 1px solid #ffffff14;
-        background: #ffffff05;
-        overflow-x: auto;
-        .TabSlider{
-            position: absolute;
-            top: .35rem;
-            bottom: .35rem;
-            left: .35rem;
-            width: calc((100% - .7rem) / 4);
-            border-radius: .5rem;
-            background: #fff;
-            box-shadow: 0 2px 12px #00000080;
-            transform: translateX(calc(var(--tab-index, 0) * 100%));
-            transition: transform .38s cubic-bezier(.22, .61, .36, 1);
-            pointer-events: none;
-        }
-        .Tab{
-            position: relative;
-            z-index: 1;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            gap: .45rem;
-            padding: .55rem .8rem;
-            border-radius: .5rem;
-            border: 1px solid transparent;
-            background: transparent;
-            color: #ffffffa6;
-            font-size: .8rem;
-            font-weight: 600;
-            font-family: 'Lexend';
-            cursor: pointer;
+        .TabLabel{
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap;
-            transition: color 150ms;
-            svg{
-                width: 1.05rem;
-                height: 1.05rem;
-                flex-shrink: 0;
+        }
+        i{
+            margin-left: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-width: 1.45rem;
+            height: 1.45rem;
+            padding: 0 .35rem;
+            border-radius: 99rem;
+            border: 1px solid #ffffff1e;
+            background: #ffffff08;
+            font-style: normal;
+            font-size: .64rem;
+            font-weight: 700;
+            color: #ffffff8c;
+            flex-shrink: 0;
+        }
+        &:hover:not(.active){
+            background: #ffffff07;
+            color: #fff;
+        }
+        &.active{
+            background: #fff;
+            border-color: #fff;
+            color: #000;
+            .TabIcon{
+                border-color: #0000001f;
+                background: #0000000d;
             }
             i{
-                font-style: normal;
-                font-size: .65rem;
-                font-weight: 700;
-                min-width: 1.3rem;
-                height: 1.3rem;
-                display:flex;
-                justify-content:center;
-                align-items:center;
-                padding: 0 .3rem;
-                border-radius: 99rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff10;
-                transition: background 150ms, border-color 150ms;
-            }
-            &:hover:not(.active){
-                color: #fff;
-            }
-            &.active{
-                background: transparent;
+                border-color: #00000024;
+                background: #00000012;
                 color: #000;
-                border-color: transparent;
-                i{
-                    background: #00000015;
-                    border-color: #00000025;
+            }
+        }
+        &.empty:not(.active){
+            opacity: .55;
+        }
+        &:focus-visible{
+            outline: 2px solid #ffffff80;
+            outline-offset: 2px;
+        }
+    }
+    .Panel{
+        display: flex;
+        flex-direction: column;
+        gap: .8rem;
+        padding: 1rem;
+        min-width: 0;
+    }
+    .Assets{
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+    }
+    .Asset{
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        padding: .8rem .85rem;
+        border: 1px solid #ffffff12;
+        border-radius: .75rem;
+        background: #ffffff05;
+        color: #fff;
+        text-decoration: none;
+        transition: background 150ms, border-color 150ms, transform 150ms;
+        .AssetIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: .6rem;
+            border: 1px solid #ffffff16;
+            background: #ffffff08;
+            flex-shrink: 0;
+            svg{
+                width: 1.1rem;
+                height: 1.1rem;
+                opacity: .85;
+            }
+        }
+        .AssetTxt{
+            display: flex;
+            flex-direction: column;
+            gap: .22rem;
+            min-width: 0;
+            flex: 1;
+            b{
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: .8rem;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            small{
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: .35rem;
+                font-size: .7rem;
+                color: #ffffff66;
+                .MiniBadge{
+                    font-style: normal;
+                    padding: .12rem .45rem;
+                    border-radius: 99rem;
+                    border: 1px solid #ffffff1f;
+                    background: #ffffff09;
+                    font-family: 'Lexend';
+                    font-size: .58rem;
+                    font-weight: 700;
+                    letter-spacing: .06em;
+                    text-transform: uppercase;
+                    color: #ffffffa8;
                 }
             }
-            &.empty:not(.active){
-                opacity: .45;
+        }
+        .AssetArrow{
+            width: 1.05rem;
+            height: 1.05rem;
+            opacity: .55;
+            flex-shrink: 0;
+            transition: opacity 150ms, transform 150ms;
+        }
+        &:hover{
+            background: #ffffff09;
+            border-color: #ffffff22;
+            transform: translateY(-1px);
+            .AssetArrow{
+                opacity: 1;
+                transform: translate(2px, -2px);
             }
         }
     }
-    .TabBody{
-        display:flex;
-        flex-direction:column;
-        .Assets{
-            display:grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: .45rem;
-            .Asset:first-child:nth-last-child(1){
-                grid-column: 1 / -1;
-            }
-            .Asset{
-                display:flex;
-                justify-content:space-between;
-                align-items:center;
-                gap: .8rem;
-                padding: .6rem .8rem;
-                border-radius: .5rem;
-                border: 1px solid #ffffff14;
-                background: #ffffff08;
-                color: #fff;
-                text-decoration: none;
-                transition: background 150ms, transform 150ms;
-                svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
-                    flex-shrink: 0;
-                    opacity: .7;
-                }
-                .AssetTxt{
-                    display:flex;
-                    flex-direction:column;
-                    align-items:flex-start;
-                    gap: .1rem;
-                    min-width: 0;
-                    b{
-                        font-size: .78rem;
-                        white-space: nowrap;
-                        overflow: hidden;
-                        text-overflow: ellipsis;
-                        max-width: 100%;
-                    }
-                    small{
-                        font-size: .68rem;
-                        opacity: .5;
-                        display:flex;
-                        align-items:center;
-                        gap: .3rem;
-                        .MiniBadge{
-                            font-style: normal;
-                            font-size: .6rem;
-                            font-weight: 700;
-                            text-transform: uppercase;
-                            letter-spacing: .06em;
-                            padding: .1rem .4rem;
-                            border-radius: 99rem;
-                            border: 1px solid #ffffff25;
-                            background: #ffffff10;
-                            opacity: 1;
-                        }
-                    }
-                }
-                &:hover{
-                    background: #ffffff14;
-                    transform: translateY(-1px);
-                }
-            }
+    .Empty{
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .6rem;
+        padding: 1.1rem;
+        border: 1px dashed #ffffff1c;
+        border-radius: .75rem;
+        background: #ffffff04;
+        svg{
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #7ee787c7;
         }
-        .Empty{
-            font-size: .72rem;
-            opacity: .4;
-            text-align: center;
-            padding: 1rem 0;
+        p{
+            margin: 0;
+            max-width: 34rem;
+            font-size: .8rem;
+            line-height: 1.6;
+            color: #ffffff8c;
         }
     }
     .AllReleases{
-        align-self: center;
-        font-size: .78rem;
-        color: #ffffffa6;
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        align-self: flex-end;
+        margin-top: auto;
+        padding-top: .4rem;
+        font-size: .76rem;
+        font-weight: 600;
+        color: #ffffffa8;
         text-decoration: none;
+        transition: color 150ms, gap 150ms;
+        svg{
+            width: .95rem;
+            height: .95rem;
+        }
         &:hover{
             color: #fff;
+            gap: .5rem;
         }
     }
 }
-@media (max-width: 700px){
+@include movil(800px){
     .ReleaseCard{
-        .TabBody{
-            .Assets{
-                grid-template-columns: 1fr;
-            }
+        .Body{
+            grid-template-columns: 1fr;
         }
-    }
-}
-@media (max-width: 600px){
-    .ReleaseCard{
         .Tabs{
-            display: flex;
-            .TabSlider{
+            flex-direction: row;
+            overflow-x: auto;
+            padding: .8rem;
+            border-right: 0;
+            border-bottom: 1px solid #ffffff10;
+            scrollbar-width: none;
+            &::-webkit-scrollbar{
                 display: none;
             }
-            .Tab{
-                flex: 1 0 auto;
-                &.active{
-                    background: #fff;
-                }
+        }
+        .Tab{
+            flex: 0 0 auto;
+            width: auto;
+            .TabLabel{
+                overflow: visible;
+            }
+            i{
+                margin-left: .2rem;
             }
         }
     }
 }
-@media (prefers-reduced-motion: reduce){
+@include movil(600px){
     .ReleaseCard{
-        .Tabs{
-            .TabSlider{
-                transition: none;
+        .ReleaseHead{
+            padding: .9rem;
+        }
+        .Panel{
+            padding: .8rem;
+        }
+        .Asset{
+            padding: .7rem;
+            .AssetTxt b{
+                font-size: .72rem;
+                white-space: normal;
+                overflow-wrap: anywhere;
             }
         }
     }

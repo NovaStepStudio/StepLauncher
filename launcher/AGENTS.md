@@ -19,6 +19,14 @@ Toda tarea ejecutada por un agente de IA debe seguir este orden estricto de razo
 
 ---
 
+## Depuración en el dispositivo Android (adb)
+
+- **Solo con autorización explícita y adb ya configurado**: se puede usar `adb` para depurar StepLauncher en un teléfono real, pero únicamente si el usuario lo autoriza y `adb devices` muestra el dispositivo como `device` (conexión y depuración USB ya resueltas). El agente no configura adb, no empareja dispositivos ni instala herramientas por su cuenta.
+- **Si no se cumple, la tarea continúa sin adb**: si falta la autorización o adb no está listo, el agente sigue la petición con el código y las herramientas del proyecto, y avisa al usuario de que necesitará adb si requiere más información de cómo se está comportando la app en el dispositivo.
+- **Solo cuando sea estrictamente necesario**: adb no se usa por costumbre ni para tareas que se resuelven leyendo código o con los comandos del subproyecto. Se reserva para observar el dispositivo real (logs, pantalla, instalación, comportamiento del runtime) y nunca para descargar, crear instancias ni modificar datos del usuario sin permiso.
+
+---
+
 ## Changelog de la versión: un único Markdown en `launcher/News/` (obligatorio)
 
 - **El changelog vive en `launcher/News/`**: un solo archivo Markdown por versión (`launcher/News/StepLauncher-X.Y.Z/StepLauncher-X.Y.Z.md`) con **todos** los cambios y correcciones de esa versión, agrupados por tema. Ya no existe la carpeta `Changelogs/`: el changelog de usuario y la memoria del proyecto son el mismo documento.
@@ -86,6 +94,8 @@ Toda tarea ejecutada por un agente de IA debe seguir este orden estricto de razo
   - Ejemplo válido: `MainMenu/MainMenu.vue` + `MainMenu/MainMenu.ts` (`useMainMenu`) + `MainMenu/Styles/MainMenu.scss` componiendo `MainMenu/Components/MainSidebar/MainSidebar.vue` (+ su `useMainSidebar` + `Styles/MainSidebar.scss`) y `MainMenu/Components/MainDock/MainDock.vue` (+ su `useMainDock` + `Styles/MainDock.scss`).
 - **Estilos de UI**: Los componentes de Vue no deben contener estilos inline complejos. Las hojas SCSS residen en `Styles/` de su dominio o de su carpeta de componente (o `Common/Styles/Components/` por tipo si son compartidas, `Common/Styles/base/` si son globales) e importarse con `@use`. Respeta el sistema de variables de personalización en `var(--color-*)` y los tokens en `var(--ui-*)`. SCSS obligatorio: nada de CSS plano suelto ni `<style>` dentro del `.vue`.
 - **Imports Alias**: Usa siempre alias `@wailsjs/...` y `@/...` en lugar de rutas relativas largas en el frontend.
+- **StepRuntime (Android)**: el motor de ejecución en C solo se aplica en Android. En escritorio no se activa bajo ninguna circunstancia y el launcher sigue lanzando Java directamente. El puente vive en `internal/Game/Process/StepRuntime.go` y `internal/App/Services/stepruntime.go`; no extenderlo a desktop.
+- **Parches Java de Android**: los cambios sobre el proyecto Android generado (`MainActivity.java`, `WailsBridge.java`, `WailsJSBridge.java`, `org/lwjgl/glfw/CallbackBridge.java`) están copiados en `AndroidPatches/`, porque `wails3 task android:package` regenera `build/android/` y los borra. Después de regenerar, reaplícalos con `cp -r AndroidPatches/app/src/main/java/. build/android/app/src/main/java/` (su `LEEME.md` lo explica). El manifiesto también necesita `android:allowNativeHeapPointerTagging="false"` para que el JRE de Pojav no muera en `free()` en Android 16; si se regenera, vuelve a añadirlo (ver `AndroidPatches/LEEME.md`).
 - **Git y Destrucción**: No ejecutes comandos destructivos de git (`reset`, `clean`, `checkout .`) para limpiar errores. Tampoco borres archivos sin permiso explícito del usuario. Las carpetas de `build/<plataforma>/` existentes (`windows`, `darwin`, `linux`, `android`) son requeridas por los includes del `Taskfile.yml` raíz: no se eliminan. El proyecto es **desktop-only (Windows/macOS/Linux)**: el soporte iOS se eliminó en 2.5.0 por decisión del owner, así que `build/ios/` NO existe y su include NO está en el `Taskfile.yml` — no hay que restaurarlo ni añadirlo (ver el changelog de la 2.6.0 en `launcher/News/`).
 - **Nombres de archivo**: Todo archivo nuevo de código fuente (`.vue`, `.ts`, hojas `.scss` de componentes) empieza con **mayúscula** en `PascalCase` (ej. `UiButton.vue`, `UiButton.scss`, `Index.ts`). Excepciones: configuraciones y entradas ya existentes en minúscula (`vite.config.ts`, `env.d.ts`, `tsconfig*.json`, parciales SCSS históricos con `_` como `_buttons.scss`…).
 - **Idioma del código**: Los identificadores (archivos, funciones, métodos, variables, props, eventos, tipos) van en **inglés**; los comentarios de código y todo texto visible al usuario van en **español**.

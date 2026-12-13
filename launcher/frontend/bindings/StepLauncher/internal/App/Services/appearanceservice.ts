@@ -12,6 +12,12 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as engine$0 from "../Engine/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as config$0 from "../../Config/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -127,6 +133,10 @@ export function SearchGoogleFonts(query: string): $CancellablePromise<fonts$0.Fa
 
 export function SetHideLauncher(v: boolean): $CancellablePromise<void> {
     return $Call.ByID(2806253731, v);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, handler: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(1242361229, eng, handler);
 }
 
 export function SetScreenshotAsBackground(relPath: string): $CancellablePromise<string> {

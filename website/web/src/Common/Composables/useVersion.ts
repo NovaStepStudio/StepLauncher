@@ -3,19 +3,19 @@ import { guardarCache, leerCache } from '@/Common/Composables/githubCache';
 
 // ============================================================================
 // Composable useVersion — Versión viva del proyecto sin hardcodear.
-// Prioridad: última release de GitHub (estable, con previa como respaldo),
-// luego el worker propio y por último el badge del README.
+// Prioridad: última release de GitHub; si la API está limitada, el badge de
+// shields.io (la misma fuente que el README) y, al final, el README.
 // Todo lo que viene de red se cachea en localStorage (15 min) para no
 // golpear el rate limit y pintar los badges al instante.
-// Hoy la última estable es v2.5.0 (publicada el 2026-09-26).
 // ============================================================================
 
 const RELEASES_URL = 'https://api.github.com/repos/NovaStepStudio/StepLauncher/releases?per_page=10';
 const WORKER_RELEASES_URL = 'https://steplauncher.stepnicka012.workers.dev/updates/steplauncher/releases';
 const WORKER_PRERELEASES_URL = 'https://steplauncher.stepnicka012.workers.dev/updates/steplauncher/prereleases';
+const SHIELDS_VERSION_URL = 'https://img.shields.io/github/v/release/NovaStepStudio/StepLauncher';
 const README_URL = 'https://raw.githubusercontent.com/NovaStepStudio/StepLauncher/main/README.md';
 
-const CLAVE_VERSION = 'sl:version';
+const CLAVE_VERSION = 'sl:version:v2';
 
 const version = ref('');
 const loading = ref(false);
@@ -88,6 +88,18 @@ async function cargarDesdeReadme(): Promise<string> {
     return extraerDelReadme(texto);
 }
 
+async function cargarDesdeShields(): Promise<string> {
+    // El badge público de shields.io muestra la última release del repo
+    // (v2.6.0) y responde con CORS, así que sirve de respaldo cuando la
+    // API de GitHub agota la cuota por IP.
+    const res = await fetch(SHIELDS_VERSION_URL);
+    if (!res.ok) throw new Error(`shields.io respondió ${res.status}`);
+    const svg = await res.text();
+    const match = svg.match(/<title>release:\s*([^<]+)<\/title>/i);
+    if (!match) throw new Error('shields.io no devolvió la versión');
+    return normalizarBadge(match[1] ?? '');
+}
+
 export function useVersion() {
     async function load() {
         if (loaded.value || loading.value) return;
@@ -105,6 +117,13 @@ export function useVersion() {
                 v = await cargarDesdeApi();
             } catch {
                 v = '';
+            }
+            if (!v) {
+                try {
+                    v = await cargarDesdeShields();
+                } catch {
+                    v = '';
+                }
             }
             if (!v) {
                 try {

@@ -14,6 +14,7 @@ import { texturesApi } from "./routes/textures";
 import { cloaksApi, legacyApi, rootLegacyApi } from "./routes/legacy";
 import { profileByNameApi } from "./routes/profilebyname";
 import { stepApi } from "./routes/step";
+import { accountApi } from "./routes/account";
 import { friendsApi } from "./routes/friends";
 import { realmsReserved } from "./routes/realms";
 import { metaHandler } from "./routes/meta";
@@ -59,6 +60,10 @@ app.route("/skins", legacyApi);
 // `feature.legacy_skin_api=true`. Sin catch-all para no sombrear routers.
 app.route("/", rootLegacyApi);
 
+// Cuenta del launcher (dashboard in-app): ajustes, salud, renombrar,
+// subir skin/capa y borrar la cuenta. Va antes que `/profile/:name`.
+app.route("/", accountApi);
+
 // Perfil por nombre estilo Ely.by (`/profile/:name`, para launchers/plugins).
 app.route("/profile", profileByNameApi);
 
@@ -91,8 +96,19 @@ app.notFound((c) => {
 app.onError((err, c) => {
   const id = (c.get("requestId") as string | undefined) ?? "sin-id";
   console.error(`[${id}] error no controlado:`, err?.message ?? err);
-  if ((err as Error)?.message === "server_misconfigured") {
-    return c.json({ error: "InternalError", errorMessage: "Servicio no disponible." }, 500);
+  const mensajeError = (err as Error)?.message ?? "";
+  if (mensajeError.startsWith("server_misconfigured")) {
+    // El detalle ya quedó en el log de arriba. Al cliente solo se le muestra
+    // en local (nombres de variables, nunca valores); en producción, genérico.
+    const detalle = mensajeError.slice("server_misconfigured:".length).trim();
+    const esLocal = ((c.env as { API_ENV?: string }).API_ENV ?? "") === "local";
+    return c.json(
+      {
+        error: "InternalError",
+        errorMessage: esLocal && detalle ? `Servicio no disponible. Faltan variables: ${detalle}.` : "Servicio no disponible.",
+      },
+      500,
+    );
   }
   return c.json({ error: "InternalError", errorMessage: "Error interno." }, 500);
 });

@@ -73,15 +73,3 @@ export function formatRelativeDate(raw: string): string {
   }
   return date.toLocaleDateString('es', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
-
-// Bytes → tamaño legible con coma española (1,4 GB).
-export function formatBytesMb(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) {
-    return '—'
-  }
-  const mb = bytes / 1024 / 1024
-  if (mb < 1024) {
-    return `${mb.toFixed(1).replace('.', ',')} MB`
-  }
-  return `${(mb / 1024).toFixed(2).replace('.', ',')} GB`
-}

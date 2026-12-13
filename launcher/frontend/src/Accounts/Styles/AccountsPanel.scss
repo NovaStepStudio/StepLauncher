@@ -1,6 +1,6 @@
 // Estilos de la pantalla completa de cuentas (como las de noticias y
-// capturas, no un modal): barra superior propia + lista con filas elegibles
-// (barra lateral como la lista de descargas) + vista de alta con tarjetas.
+// capturas, no un modal): barra superior propia + lista de tarjetas
+// elegibles + vista de alta con tarjetas de clase.
 // Superficies planas con los colores de personalización, sin gradientes.
 .accounts-screen {
   position: fixed;
@@ -21,8 +21,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: 0.9rem 1.4rem 0.7rem;
+  padding: 1rem 1.4rem 0.85rem;
   border-bottom: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
 }
 
 .accounts-heading {
@@ -58,14 +59,20 @@
   white-space: nowrap;
 }
 
+// Recuento de cuentas: pastilla neutra con el número en cifras tabulares.
 .accounts-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   flex-shrink: 0;
   padding: 0.2rem 0.6rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
   border-radius: var(--ui-radius-pill);
-  background: var(--color-primary-soft);
-  color: var(--color-text);
-  font-size: 0.72rem;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -88,43 +95,95 @@
 .accounts-page {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  width: min(880px, 100%);
+  gap: 1.2rem;
+  width: 85%;
+  max-width: 85%;
   margin: 0 auto;
-  padding: 1.1rem 1.4rem 1.6rem;
+  padding: 1.4rem 1.6rem 2rem;
+  animation: var(--sl-anim-section);
 }
 
-// Barra: subtítulo + buscador + alta.
-.accounts-toolbar {
+// Cabecera de cada vista: título, pista y herramientas.
+.accounts-view-head {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.accounts-view-head-row {
+  flex-direction: row;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 0.8rem;
-  flex-wrap: wrap;
+  gap: 1.2rem;
+  flex-wrap: nowrap;
+  padding-bottom: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .accounts-view-head-row {
+    flex-wrap: wrap;
+  }
+}
+
+.accounts-view-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .accounts-subtitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.accounts-view-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
 }
 
 .accounts-tools {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  flex: 1;
-  justify-content: flex-end;
+  flex-wrap: nowrap;
   min-width: 0;
-  flex-wrap: wrap;
+  button{
+    text-wrap: nowrap;
+  }
 }
 
-// Filas con la marca en barra lateral (nada de checks de multiselección).
+.accounts-search {
+  flex: 0 1 18rem;
+  min-width: 12rem;
+  max-width: 24rem;
+}
+
+// Buscador: el campo ocupa el ancho de su caja (mismo patrón que el panel de mods).
+.accounts-search {
+  flex: 1 1 14rem;
+  min-width: 11rem;
+  max-width: 20rem;
+}
+
+.accounts-search :deep(.ui-text),
+.accounts-search :deep(.ui-text-input) {
+  width: 100%;
+}
+
+// Filas en tarjeta con la marca en barra lateral (nada de checks de multiselección).
 .accounts-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
 .accounts-row {
@@ -132,11 +191,12 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  width: 100%;
-  padding: 0.45rem 0.5rem 0.45rem 0.85rem;
-  border: 1px solid transparent;
-  border-radius: var(--ui-radius-md);
-  background: transparent;
+  width: 90%;
+  margin:auto;
+  padding: 0.55rem 0.55rem 0.55rem 0.95rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
   color: var(--color-text);
   transition:
     background var(--ui-duration-fast) var(--ui-ease),
@@ -145,9 +205,9 @@
   &::before {
     content: '';
     position: absolute;
-    left: 0.35rem;
-    top: 0.55rem;
-    bottom: 0.55rem;
+    left: 0.38rem;
+    top: 0.7rem;
+    bottom: 0.7rem;
     width: 0.2rem;
     border-radius: var(--ui-radius-pill);
     background: var(--color-primary);
@@ -159,7 +219,9 @@
   }
 
   &:hover {
+    border-color: var(--color-border-strong);
     background: var(--color-surface-2);
+    box-shadow: var(--ui-shadow-md);
   }
 
   &.is-selected {
@@ -171,12 +233,24 @@
       transform: scaleY(1);
     }
   }
+
+  // Anillo de foco del botón principal (la fila entera es el objetivo).
+  &:has(.accounts-main:focus-visible) {
+    box-shadow: var(--ui-focus-ring);
+  }
+
+  // La fila editándose deja de ser una tarjeta pulsable.
+  &:has(.accounts-editor) {
+    padding: 0.8rem 0.9rem;
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-2);
+  }
 }
 
 .accounts-main {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
   flex: 1;
   min-width: 0;
   border: none;
@@ -185,21 +259,27 @@
   cursor: pointer;
   text-align: left;
   padding: 0;
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
 .accounts-avatar {
+  position: relative;
   flex-shrink: 0;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.8rem;
+  height: 2.8rem;
   border-radius: var(--ui-radius-md);
   background: var(--color-surface-3);
-  overflow: hidden;
+  box-shadow: var(--ui-shadow-sm);
 }
 
 .accounts-avatar-image {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
   image-rendering: pixelated;
 }
@@ -209,72 +289,110 @@
   place-items: center;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-weight: 800;
   color: var(--color-text-muted);
 }
 
+// Punto de "en uso" sobre el avatar (decorativo: el texto ya lo dice).
+.accounts-avatar-live {
+  position: absolute;
+  right: -0.15rem;
+  bottom: -0.15rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-primary);
+  transition: border-color var(--ui-duration-fast) var(--ui-ease);
+
+  .accounts-row:hover &,
+  .accounts-row.is-selected & {
+    border-color: var(--color-surface-2);
+  }
+}
+
 .accounts-row-text {
   display: flex;
   flex-direction: column;
+  gap: 0.12rem;
   min-width: 0;
   flex: 1;
-  line-height: 1.3;
+  line-height: 1.35;
+}
+
+.accounts-row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
 
   strong {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.9rem;
+    font-weight: 700;
   }
+}
 
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.72rem;
-    color: var(--color-text-muted);
-  }
+.accounts-row-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
 
-  // Contacto tapado (el ojo de al lado lo revela a mano).
-  .accounts-contact {
-    font-variant-numeric: tabular-nums;
-  }
+.accounts-meta-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accounts-badge {
+  flex-shrink: 0;
+  padding: 0.05rem 0.45rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// Contacto tapado (el ojo de al lado lo revela a mano).
+.accounts-contact {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
 }
 
 .accounts-used {
   flex-shrink: 0;
-  padding: 0.2rem 0.6rem;
+  padding: 0.1rem 0.5rem;
   border-radius: var(--ui-radius-pill);
   background: var(--color-primary-soft);
   color: var(--color-text);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 800;
-}
-
-.accounts-badges {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-shrink: 0;
-}
-
-.accounts-badge {
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--ui-radius-pill);
-  background: var(--color-surface-3);
-  color: var(--color-text-muted);
-  font-size: 0.68rem;
-  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .accounts-dot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: var(--ui-radius-pill);
   background: var(--color-warning);
-  flex-shrink: 0;
 
   &.is-ok {
     background: var(--color-primary);
@@ -284,14 +402,55 @@
 .accounts-side {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.15rem;
   flex-shrink: 0;
+  padding-left: 0.3rem;
+}
+
+// Botones de fijado/favorito: persistentes (no UiButton, que no conserva estado).
+.accounts-flag {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.55rem;
+  border: none;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  &:hover:not(:disabled) {
+    background: var(--sl-panel-hover);
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  &.is-active:hover:not(:disabled) {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary-soft) 70%, var(--color-primary) 15%);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring);
+  }
 }
 
 // Botón de borrado armado (pide el segundo toque para confirmar).
-.is-armed {
+:deep(.ui-button.is-armed) {
   background: color-mix(in srgb, var(--color-danger) 18%, transparent);
   color: var(--color-danger);
+
+  &:hover:not(:disabled) {
+    color: var(--color-danger);
+    background: color-mix(in srgb, var(--color-danger) 24%, transparent);
+  }
 }
 
 // Editor en línea de la fila (nombre y, en offline, jugador).
@@ -301,7 +460,15 @@
   gap: 0.6rem;
   flex: 1;
   min-width: 0;
-  padding: 0.3rem 0.3rem 0.3rem 0.1rem;
+  padding: 0.1rem;
+}
+
+.accounts-editor-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .accounts-editor-hint {
@@ -338,13 +505,14 @@
 }
 
 .accounts-kind {
+  position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--ui-radius-md);
-  background: transparent;
+  gap: 0.65rem;
+  padding: 0.85rem 0.9rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
   text-align: left;
@@ -354,10 +522,11 @@
 
   &:hover {
     border-color: var(--color-border-strong);
+    background: var(--color-surface-2);
   }
 
   &.is-active {
-    border-color: var(--color-primary);
+    border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
     background: var(--color-primary-soft);
   }
 
@@ -367,11 +536,31 @@
   }
 }
 
+.accounts-kind-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-3);
+  color: var(--color-text-muted);
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+
+  .accounts-kind.is-active & {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+  }
+}
+
 .accounts-kind-text {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
+  padding-right: 0.9rem;
 
   strong {
     font-size: 0.85rem;
@@ -379,33 +568,62 @@
 
   span {
     font-size: 0.72rem;
+    line-height: 1.4;
     color: var(--color-text-muted);
   }
 }
 
-// Pista tenue de estados (carga, error, vacío).
+.accounts-kind-check {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  color: var(--color-text);
+}
+
+// Pista tenue de estados (error, sin resultados, vacío).
 .accounts-feedback {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin: auto;
-  padding: 2rem 1.4rem;
+  gap: 0.45rem;
+  width: 100%;
+  max-width: 26rem;
+  margin: 1rem auto;
+  padding: 2.4rem 1.6rem;
+  text-align: center;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
 }
 
-.accounts-feedback-icon {
-  margin-bottom: 0.2rem;
+.accounts-feedback-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  margin-bottom: 0.25rem;
+  border-radius: var(--ui-radius-pill);
+  background: var(--color-surface-2);
   color: var(--color-text-faint);
+}
+
+.accounts-feedback-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-text);
 }
 
 .accounts-hint {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
   text-align: center;
   color: var(--color-text-muted);
 }
 
-// Esqueletos con la forma de las filas.
+// Esqueletos con la forma de las filas (tarjeta + avatar + dos líneas).
 .accounts-skel {
   border-radius: var(--ui-radius-sm);
   background: var(--color-surface-2);
@@ -416,11 +634,15 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  padding: 0.55rem 0.6rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
 }
 
 .accounts-skel-avatar {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.6rem;
+  height: 2.6rem;
   border-radius: var(--ui-radius-md);
   flex-shrink: 0;
 }
@@ -442,8 +664,210 @@
   height: 0.8rem;
 }
 
-// En estrecho las tarjetas de alta van en columna.
-@media (max-width: 640px) {
+// Vista previa 3D de la skin al pasar el ratón por una cuenta en línea.
+// Se flota a la derecha de la tarjeta sin desplazar el resto de la fila.
+.accounts-row.has-skin-preview {
+  overflow: visible;
+}
+
+.accounts-skin-preview {
+  position: absolute;
+  top: 0;
+  left: calc(100% + .5rem);
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 8rem;
+  min-height: 11.5rem;
+  padding: 0.55rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  box-shadow: var(--ui-shadow-md);
+  animation: sl-preview-in var(--ui-duration-fast) var(--ui-ease);
+  pointer-events: none;
+}
+
+@keyframes sl-preview-in {
+  0% {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.accounts-skin-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--color-text-faint);
+  pointer-events: none;
+}
+
+.accounts-skin-empty {
+  font-size: 0.72rem;
+  text-align: center;
+  color: var(--color-text-faint);
+}
+
+// Controles de filtrado, ordenación y vista.
+.accounts-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  padding: 0.75rem 1rem;
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--ui-shadow-sm);
+
+  > .ui-select {
+    flex: 1 1 11rem;
+    min-width: 9rem;
+
+    .ui-select-label {
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-text-faint);
+    }
+  }
+
+  .accounts-view-toggle {
+    margin-left: auto;
+  }
+}
+
+.accounts-view-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: var(--ui-radius-md);
+  background: var(--color-surface-2);
+}
+
+.accounts-view-toggle {
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  border-radius: var(--ui-radius-md);
+}
+
+.accounts-view-toggle .ui-button {
+  min-width: 2.1rem;
+  display: grid;
+  place-items: center;
+  padding: 0.35rem;
+  border-radius: var(--ui-radius-sm);
+  color: var(--color-text-muted);
+  transition:
+    background var(--ui-duration-fast) var(--ui-ease),
+    color var(--ui-duration-fast) var(--ui-ease);
+}
+
+.accounts-view-toggle .ui-button.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+// Vista en grilla.
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.accounts-grid .accounts-row {
+  min-height: 100%;
+}
+
+// En grilla las tarjetas pasan a columna para que no se rompa el contenido.
+.accounts-grid .accounts-row {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100%;
+  width: 100%;
+  gap: 0.55rem;
+  overflow: hidden;
+}
+
+.accounts-grid .accounts-main {
+  flex: 0 0 auto;
+  align-items: flex-start;
+}
+
+.accounts-grid .accounts-row-text {
+  flex: 1 1 auto;
+}
+
+.accounts-grid .accounts-side {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-left: 0;
+}
+
+// En grilla el preview entra dentro de la tarjeta para no colisionar con nada.
+.accounts-grid .accounts-skin-preview {
+  position: static;
+  width: 100%;
+  max-width: 8.4rem;
+  margin: 0.5rem auto 0;
+  border-radius: var(--ui-radius-lg);
+  border: var(--sl-border-width) var(--sl-border-style) var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--ui-shadow-md);
+}
+
+.accounts-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0;
+}
+
+.accounts-page-indicator {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+// Botones de fijado/favorito activos (el estilo atraviesa UiButton).
+:deep(.ui-button.is-flag-active) {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+
+  &:hover:not(:disabled) {
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary-soft) 70%, var(--color-primary) 15%);
+  }
+}
+
+// En estrecho las tarjetas de alta van en columna y la cabecera se apila.
+@media (max-width: 720px) {
+  .accounts-view-head-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .accounts-tools {
+    justify-content: stretch;
+  }
+
+  .accounts-search {
+    max-width: none;
+  }
+
   .accounts-kinds {
     grid-template-columns: minmax(0, 1fr);
   }

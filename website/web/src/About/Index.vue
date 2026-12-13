@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MotionConfig } from 'motion-v';
 import Hero from './Components/Hero.vue';
 import Project from './Components/Project.vue';
 import HowItWorks from './Components/HowItWorks.vue';
@@ -10,20 +11,23 @@ import Studio from './Components/Studio.vue';
 
 <template>
     <div class="About">
-        <Hero />
-        <Project />
-        <HowItWorks />
-        <Yggdrasil />
-        <Stack />
-        <Ecosystem />
-        <Studio />
+        <MotionConfig reduced-motion="user">
+            <Hero />
+            <Project />
+            <HowItWorks />
+            <Yggdrasil />
+            <Stack />
+            <Ecosystem />
+            <Studio />
+        </MotionConfig>
     </div>
 </template>
 
 <style scoped lang="scss">
 .About{
-    display:flex;
-    flex-direction:column;
-    background:#000;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    overflow-x: clip;
 }
 </style>

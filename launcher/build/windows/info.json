@@ -1,12 +1,14 @@
 {
 	"fixed": {
-		"file_version": "2.5.0"
+		"file_version": "2.7.0",
+		"product_version": "2.7.0"
 	},
 	"info": {
-		"0000": {
-			"ProductVersion": "2.5.0",
+		"0409": {
+			"FileVersion": "2.7.0",
+			"ProductVersion": "2.7.0",
 			"CompanyName": "NovaStepStudio",
-			"FileDescription": "Launcher de Minecraft de NovaStepStudio",
+			"FileDescription": "El mejor launcher de Minecraft: Java Edition No Premium",
 			"LegalCopyright": "(c) 2026, NovaStepStudio",
 			"ProductName": "StepLauncher",
 			"Comments": "Launcher de Minecraft con instancias, modloaders y personalización completa"

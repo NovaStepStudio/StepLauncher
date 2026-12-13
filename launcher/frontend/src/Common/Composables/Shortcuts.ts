@@ -12,6 +12,7 @@ import {
   persistUiScale,
 } from '@/Common/Composables/Appearance'
 import { toggleLauncherFullscreen } from '@/Common/Composables/Window'
+import { isAndroid } from './Platform'
 
 // Atajo conocido (id estable para guardar y buscar).
 export type ShortcutId = 'zoomIn' | 'zoomOut' | 'zoomReset' | 'fullscreen'
@@ -44,8 +45,8 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
 // Paso del zoom por tecla y sus límites (los mismos del deslizador).
 const ZOOM_STEP = 10
 const ZOOM_MIN = 50
-const ZOOM_MAX = 200
-const ZOOM_DEFAULT = 100
+const ZOOM_MAX = isAndroid ? 125 : 200
+const ZOOM_DEFAULT = isAndroid ? 60 : 100
 
 // Combos activos (id → combo canónico).
 const combos = ref<Record<string, string>>({

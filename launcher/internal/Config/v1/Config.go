@@ -15,16 +15,48 @@ import (
 
 // MinecraftConfig agrupa los ajustes del juego (ventana, Java, proxy, GPU…).
 type MinecraftConfig struct {
+	// HardwareEnabled/HardwareAcceleration/GPUType se conservan para leer
+	// configuraciones antiguas; la interfaz ya no los usa. El comportamiento
+	// gráfico depende de los campos gpu* de abajo.
 	HardwareEnabled      bool   `json:"hardwareEnabled"`
 	HardwareAcceleration bool   `json:"hardwareAcceleration"`
 	GPUType              string `json:"gpuType"`
 	GPUPreset            string `json:"gpuPreset"`
+	// GPUDevice identifica la GPU concreta elegida ("auto" = la del
+	// sistema, "off" = no fijar ninguna). Lo devuelve la detección de GPU.
+	GPUDevice string `json:"gpuDevice"`
+	// GPUBackend elige la ruta de render: auto, native, zink o software.
+	GPUBackend string `json:"gpuBackend"`
+	// GPUShaderCacheDisabled apaga la caché de shaders de Mesa (estabilidad).
+	GPUShaderCacheDisabled bool `json:"gpuShaderCacheDisabled"`
+	// GPUThreading activa la carga de trabajo GL en un hilo aparte.
+	// Nil equivale a true.
+	GPUThreading *bool `json:"gpuThreading,omitempty"`
+	// GPUVsyncOff desactiva la sincronización vertical del juego.
+	GPUVsyncOff bool `json:"gpuVsyncOff"`
+	// AndroidRenderer elige el perfil gráfico del motor en Android: auto
+	// (GL4ES sobre GLES2; Zink desde 1.21.11), gles2, gles3, zink (Vulkan) o
+	// mobileglues (GL de escritorio sobre el GLES del sistema). En escritorio
+	// no se usa: allí manda gpuBackend.
+	AndroidRenderer string `json:"androidRenderer"`
+	// LwjglStack fuerza la pila LWJGL del motor en Android: auto, lwjgl33
+	// o lwjgl34. Sirve para probar una versión con la otra pila cuando la
+	// detección por classpath no acierta.
+	LwjglStack string `json:"lwjglStack"`
+	// AndroidSdlMode avisa a MainActivity de que la versión que se va a
+	// lanzar abre la ventana con SDL3 (26.3 en adelante). Se escribe como
+	// marcador antes de mostrar la SurfaceView, porque el puente Java debe
+	// inicializarse antes de que arranque la JVM. No se muestra en la UI.
+	AndroidSdlMode bool `json:"androidSdlMode,omitempty"`
 
 	JavaMode       string `json:"javaMode"`
 	JavaCustomPath string `json:"javaCustomPath"`
 	// JavaSystemPath es el Java concreto elegido en modo sistema (vacío =
 	// automático por PATH). Lo elige el usuario en Juego > Java.
 	JavaSystemPath string `json:"javaSystemPath"`
+	// JavaManagedPath es el binario de un Java descargado por el launcher
+	// (modo managed). Se elige en Juego > Java > Java descargado.
+	JavaManagedPath string `json:"javaManagedPath"`
 
 	ProxyEnabled bool   `json:"proxyEnabled"`
 	ProxyHost    string `json:"proxyHost"`
@@ -37,6 +69,12 @@ type MinecraftConfig struct {
 	WindowWidth  int  `json:"windowWidth"`
 	WindowHeight int  `json:"windowHeight"`
 	Fullscreen   bool `json:"fullscreen"`
+	// GameMargin es el margen horizontal en dp de la ventana del juego en
+	// Android (0 = pantalla completa). La altura siempre es el 100 %.
+	GameMargin int `json:"gameMargin"`
+	// GameMarginSide indica en qué lado se recorta el ancho: both, left o
+	// right. Sirve para esquivar la cámara frontal en horizontal.
+	GameMarginSide string `json:"gameMarginSide"`
 
 	JavaArgs string `json:"javaArgs"`
 	GameArgs string `json:"gameArgs"`
@@ -54,18 +92,17 @@ type MinecraftConfig struct {
 	// a mano tal cual los pida el agente y se añaden tras "-javaagent:ruta=".
 	CustomAgentArgs string `json:"customAgentArgs"`
 
-	// CustomClientEnabled descarga y ejecuta el JAR del cliente personalizado
-	// de NovaStepStudios vía --javaagent (Experimental: solo Minecraft 26.1
-	// en adelante; en versiones viejas exige DeobfuscateClient).
-	CustomClientEnabled bool `json:"customClientEnabled"`
-	// DeobfuscateClient desofusca el cliente para compatibilidad con el
-	// cliente personalizado (Experimental: solo Minecraft vainilla, sin
-	// modloaders, que esperan código ofuscado y fallan con el desofuscado).
-	DeobfuscateClient bool `json:"deobfuscateClient"`
-
 	// SeparateGameDir: true = <workDir>/game, false = workDir como gameDir
 	// (nil equivale a true). En modo Minecraft se fuerza a false.
 	SeparateGameDir *bool `json:"separateGameDir,omitempty"`
+}
+
+// GPUThreadingValue indica si la carga GL va en un hilo aparte (nil = true).
+func (mc MinecraftConfig) GPUThreadingValue() bool {
+	if mc.GPUThreading == nil {
+		return true
+	}
+	return *mc.GPUThreading
 }
 
 // SeparateGameDirValue devuelve el valor efectivo (nil = true).
@@ -98,10 +135,9 @@ type LauncherConfig struct {
 	// Nil equivale a true.
 	SkipVerify *bool `json:"skipVerify,omitempty"`
 	// Sin maxCores desde v1: el juego no permite varios núcleos.
-	VerifyIntegrity        *bool  `json:"verifyIntegrity"`
-	IntegritySector        string `json:"integritySector"`
-	CheckForUpdatesOnStart bool   `json:"checkForUpdatesOnStart"`
-	LaunchAfterInstall     bool   `json:"launchAfterInstall"`
+	VerifyIntegrity    *bool  `json:"verifyIntegrity"`
+	IntegritySector    string `json:"integritySector"`
+	LaunchAfterInstall bool   `json:"launchAfterInstall"`
 	// StartWithSystem abre el launcher al iniciar sesión (defecto false).
 	StartWithSystem    bool  `json:"startWithSystem"`
 	VerifyBeforeLaunch *bool `json:"verifyBeforeLaunch"`
@@ -242,14 +278,27 @@ type GameLogsConfig struct {
 	MaxLines int `json:"maxLines"`
 	// OpenOnCrash abre el panel de registros cuando un juego se cae.
 	OpenOnCrash bool `json:"openOnCrash"`
+	// KeepDays borra los registros más viejos que esos días al arrancar y al
+	// guardar la config (0 = conservarlos para siempre).
+	KeepDays int `json:"keepDays"`
+	// MaxSizeMB limita el tamaño total de la carpeta de registros (del
+	// launcher y de las partidas). Si se supera, se borran los más viejos
+	// hasta bajar del tope (0 = sin límite).
+	MaxSizeMB int `json:"maxSizeMB"`
 }
 
 // GameLogsConfigValue devuelve los valores por defecto del panel de
-// registros (límite de líneas en memoria).
+// registros (límite de líneas en memoria) y sanea los topes de retención.
 func (g GameLogsConfig) GameLogsConfigValue() GameLogsConfig {
 	out := g
 	if out.MaxLines <= 0 {
 		out.MaxLines = 2000
+	}
+	if out.KeepDays < 0 {
+		out.KeepDays = 0
+	}
+	if out.MaxSizeMB < 0 {
+		out.MaxSizeMB = 0
 	}
 	return out
 }
@@ -291,8 +340,36 @@ type AppearanceConfig struct {
 	Plain                map[string]string          `json:"plain"`
 	NotificationPosition string                     `json:"notificationPosition"`
 	NotificationDuration int                        `json:"notificationDuration"`
-	MenuSidebar          []string                   `json:"menuSidebar"`
-	MenuDock             []string                   `json:"menuDock"`
+	// Posiciones de los elementos reubicables (mismo vocabulario que la
+	// rejilla del frontend). Dos elementos nunca comparten posición: el
+	// saneado lo garantiza también en configs editadas a mano.
+	SidebarPosition        string `json:"sidebarPosition"`
+	DockPosition           string `json:"dockPosition"`
+	UserWidgetPosition     string `json:"userWidgetPosition"`
+	DownloadWidgetPosition string `json:"downloadWidgetPosition"`
+	// Pantalla de carga: intro elegida, tema propio y forma de avance.
+	IntroId         string `json:"introId"`
+	IntroAccent     string `json:"introAccent"`
+	IntroBackground string `json:"introBackground"`
+	IntroSurface    string `json:"introSurface"`
+	IntroFont       string `json:"introFont"`
+	IntroWeight     string `json:"introWeight"`
+	IntroSpacing    string `json:"introSpacing"`
+	IntroScale      string `json:"introScale"`
+	LoaderStyle     string `json:"loaderStyle"`
+	// IntroVideoPath es la animación de carga personalizada (MP4/WEBM/GIF)
+	// importada a cache/backgrounds; vacío = se usa la intro elegida. Cuando
+	// existe, ocupa el 100 % del bootstrap y tapa el contenido central.
+	IntroVideoPath string `json:"introVideoPath"`
+	// IntroBgImagePath es la imagen de fondo del bootstrap (en vez del color
+	// sólido); vacío = color de la intro. Solo se ve cuando no hay animación.
+	IntroBgImagePath string `json:"introBgImagePath"`
+	// IntroMediaOpacity es la opacidad 0..100 del fondo y la animación del
+	// bootstrap (100 = sólido). Permite atenuarlos para leer el contenido.
+	IntroMediaOpacity  int      `json:"introMediaOpacity"`
+	IntroCentralHidden bool     `json:"introCentralHidden"`
+	MenuSidebar        []string `json:"menuSidebar"`
+	MenuDock           []string `json:"menuDock"`
 	// MenuHidden son los botones ocultos por el usuario (no se ven en
 	// ninguna zona; el editor los ofrece en su zona de fábrica). Sin esta
 	// lista no se distingue "oculto a propósito" de "botón nuevo que aún

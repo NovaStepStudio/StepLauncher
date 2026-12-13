@@ -20,12 +20,24 @@ type AuthLibConfig struct {
 type AdvancedConfig struct {
 	AuthLibConfig AuthLibConfig `json:"authlib,omitempty"`
 
-	JavaExec             string `json:"javaExec,omitempty"`
-	UseOfficialJava      bool   `json:"useOfficialJava"`
-	MinRAM               int    `json:"minRam"`
-	MaxRAM               int    `json:"maxRam"`
-	GCPreset             string `json:"gcPreset,omitempty"`
-	GPUPreference        string `json:"gpuPreference,omitempty"`
+	JavaExec        string `json:"javaExec,omitempty"`
+	UseOfficialJava bool   `json:"useOfficialJava"`
+	MinRAM          int    `json:"minRam"`
+	MaxRAM          int    `json:"maxRam"`
+	GCPreset        string `json:"gcPreset,omitempty"`
+	GPUPreference   string `json:"gpuPreference,omitempty"`
+	GPUPreset       string `json:"gpuPreset,omitempty"`
+	GPUDevice       string `json:"gpuDevice,omitempty"`
+	GPUBackend      string `json:"gpuBackend,omitempty"`
+	// AndroidRenderer elige el perfil gráfico del motor en Android (auto,
+	// gles2, gles3 o zink). LwjglStack fuerza la pila LWJGL (auto, lwjgl33
+	// o lwjgl34). Ninguno se usa en escritorio.
+	AndroidRenderer        string `json:"androidRenderer,omitempty"`
+	LwjglStack             string `json:"lwjglStack,omitempty"`
+	GPUShaderCacheDisabled bool   `json:"gpuShaderCacheDisabled"`
+	GPUVsyncOff            bool   `json:"gpuVsyncOff"`
+	// GPUThreading nil equivale a true (carga GL en un hilo aparte).
+	GPUThreading         *bool  `json:"gpuThreading,omitempty"`
 	HardwareAcceleration *bool  `json:"hardwareAcceleration,omitempty"`
 	Fullscreen           bool   `json:"fullscreen"`
 	CustomResolution     bool   `json:"customResolution"`
@@ -48,13 +60,6 @@ type AdvancedConfig struct {
 	// los escribe a mano tal cual los pida su agente.
 	CustomAgentArgs string `json:"customAgentArgs,omitempty"`
 
-	// DeobfuscateClient genera (una vez por versión) una copia desofuscada
-	// del jar del cliente y la usa EN LUGAR del original en el classpath.
-	// El jar original nunca se borra ni se modifica (Experimental: en
-	// versiones ofuscadas solo vale con Minecraft vainilla, sin modloaders,
-	// que buscan el código ofuscado y no lo encuentran).
-	DeobfuscateClient bool `json:"deobfuscateClient"`
-
 	RuntimeDir     string `json:"runtimeDir,omitempty"`
 	GameDir        string `json:"gameDir,omitempty"`
 	AssetsDir      string `json:"assetsDir,omitempty"`
@@ -64,9 +69,6 @@ type AdvancedConfig struct {
 	NativesDir     string `json:"nativesDir,omitempty"`
 	CacheDir       string `json:"cacheDir,omitempty"`
 	WorkingDir     string `json:"workingDir,omitempty"`
-	// ToolsDir guarda los motores Java de la desofuscación (tiny-remapper,
-	// SpecialSource) y la caché de mappings.
-	ToolsDir string `json:"toolsDir,omitempty"`
 
 	AssetIndexID      string `json:"assetIndexId,omitempty"`
 	AssetIndexType    string `json:"assetIndexType,omitempty"`
@@ -141,9 +143,14 @@ type AdvancedConfig struct {
 
 func DefaultAdvancedConfig() AdvancedConfig {
 	return AdvancedConfig{
-		MinRAM:              512,
+		MinRAM:              64,
 		MaxRAM:              2048,
 		UserType:            "mojang",
+		GPUDevice:           "auto",
+		GPUBackend:          "auto",
+		AndroidRenderer:     "auto",
+		LwjglStack:          "auto",
+		GPUPreset:           "balanced",
 		CleanupDelay:        5 * time.Minute,
 		DownloadConcurrency: 4,
 		MaxRetries:          3,
@@ -151,6 +158,14 @@ func DefaultAdvancedConfig() AdvancedConfig {
 		GameLogLines:        1500,
 		VerifyBeforeLaunch:  true,
 	}
+}
+
+// GPUThreadingEnabled indica si la carga GL va en un hilo aparte (nil = true).
+func (a AdvancedConfig) GPUThreadingEnabled() bool {
+	if a.GPUThreading == nil {
+		return true
+	}
+	return *a.GPUThreading
 }
 
 // MergeAdvancedConfig superpone los valores informative de la capa sobre la
@@ -212,6 +227,9 @@ func MergeAdvancedConfig(base, layer AdvancedConfig) AdvancedConfig {
 	if layer.HardwareAcceleration != nil {
 		out.HardwareAcceleration = layer.HardwareAcceleration
 	}
+	if layer.GPUThreading != nil {
+		out.GPUThreading = layer.GPUThreading
+	}
 	if layer.AllowServerList != nil {
 		out.AllowServerList = layer.AllowServerList
 	}
@@ -234,6 +252,27 @@ func MergeAdvancedConfig(base, layer AdvancedConfig) AdvancedConfig {
 	}
 	if layer.GPUPreference != "" {
 		out.GPUPreference = layer.GPUPreference
+	}
+	if layer.GPUDevice != "" {
+		out.GPUDevice = layer.GPUDevice
+	}
+	if layer.GPUPreset != "" {
+		out.GPUPreset = layer.GPUPreset
+	}
+	if layer.GPUBackend != "" {
+		out.GPUBackend = layer.GPUBackend
+	}
+	if layer.AndroidRenderer != "" {
+		out.AndroidRenderer = layer.AndroidRenderer
+	}
+	if layer.LwjglStack != "" {
+		out.LwjglStack = layer.LwjglStack
+	}
+	if layer.GPUShaderCacheDisabled {
+		out.GPUShaderCacheDisabled = true
+	}
+	if layer.GPUVsyncOff {
+		out.GPUVsyncOff = true
 	}
 	if layer.WindowTitle != "" {
 		out.WindowTitle = layer.WindowTitle

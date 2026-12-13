@@ -1,6 +1,6 @@
 # Personalización y música
 
-> Dejá el launcher a tu gusto (fondos, fuentes, colores, zoom, avisos) y escuchá tu biblioteca local sin salir de la app.
+> Dejá el launcher a tu gusto (fondos, fuentes, colores, zoom, avisos) y poné una pista de fondo en bucle mientras navegás el menú.
 
 ## Personalización con vista previa en vivo
 
@@ -35,38 +35,20 @@ Mantené contraste alto: texto claro sobre fondo oscuro cansado menos al leer lo
 > [!TIP]
 > La personalización es solo visual: no toca versiones, mundos ni Java. Personalizá tranquilo sin respaldar.
 
-## Música: biblioteca local de verdad
+## Música de fondo: una pista en bucle
 
-El panel de música no es un reproductor de fondo: es una **biblioteca local** con índice persistente (`index_v2`, ~1 MB cada 5000 pistas) y escaneo incremental (solo reprocesa lo que cambió de tamaño o fecha).
+La música de StepLauncher es ambiente del menú, no un reproductor completo: **una sola pista en bucle, sin biblioteca, sin cola y sin carátulas**.
 
-### Formatos y límites reales
+### Cómo se activa
 
-- **Formatos:** mp3, flac, m4a/m4b, ogg, opus, wav, aiff, wma y aac.
-- **Límite:** 5000 rutas por escaneo, 3 workers en paralelo, timeout generoso por archivo.
-- **Carátulas:** deduplicadas por hash, thumbnails de 512 px para que la lista vuele.
-- **Búsqueda:** por título, artista, álbum o ruta, con paginado 20/50/100.
+1. Andá a **Ajustes > General > Música de fondo**.
+2. Activá la opción y elegí tu archivo de audio. El launcher lo copia a `cache/audio/` de tu carpeta de datos.
+3. Ajustá el **volumen (0 a 50 %)**, independiente del juego.
 
-Si un archivo no suena, convertilo a MP3 y reescaneá. Evitá carpetas temporales o USB que se desconectan: las playlists guardan rutas.
+Al terminar el arranque, la pista entra con fundido progresivo y sigue mientras el menú está abierto. Cuando jugás, manda el audio de Minecraft.
 
-### Secciones del panel
-
-| Sección | Qué hacés |
-|---|---|
-| **Inicio** | Resumen con carátula grande, paleta extraída de la cover y stats (pistas, listas, cola) |
-| **Música** | Lista paginada con búsqueda, carátulas y paginación |
-| **Biblioteca** | Playlists con grid de carátulas, edición y selector visual para agregar sin escribir rutas |
-| **Ahora suena** | Carátula enorme, progreso y cola lateral paginada |
-| **Cola** | Lista numerada con reorden y limpieza |
-
-**Reproductor (`PlayerBar`):** anterior/siguiente, ±10 s, aleatorio/bucle, volumen con popup y mini-cola en fondo/biblioteca.
-
-### Ajustes > Música que sí importan
-
-- **Música de fondo:** una pista para el menú con volumen 0 a 50%.
-- **Carátulas:** estilo (`cuadrada / disco / enorme`), mostrar/ocultar, opacidad y modo de color.
-- **Biblioteca:** carpetas (selector nativo), auto-escaneo (`apagado / al iniciar / cada hora / diario`), tamaño de página y **Reescanear ahora**.
-
-Guardá todo en una carpeta estable como `Música/StepLauncher` y dejá el auto-escaneo en `al iniciar` si agregás música seguido.
+> [!TIP]
+> Si el archivo no suena en tu sistema, probá con MP3: es el formato que mejor se comporta en Windows, Linux, macOS y Android. El launcher no escanea carpetas ni lleva una biblioteca: una pista, en bucle, y nada más.
 
 ## Rendimiento
 

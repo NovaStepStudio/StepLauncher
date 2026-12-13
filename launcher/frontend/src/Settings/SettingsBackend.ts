@@ -3,15 +3,19 @@
 // valen los defectos en memoria. La apariencia vive en su propio sistema;
 // el fondo personalizado sí se persiste aquí (personalization.background).
 import { ref } from 'vue'
+import { isAndroid } from '@/Common/Composables/Platform'
 import type { Config } from '@/Common/NativeWails/Index'
 import type { GoogleFontFamily } from '@/Common/NativeWails/Index'
+import type { GPUInfo } from '@/Common/NativeWails/Index'
+import type { JavaInstallation } from '@/Common/NativeWails/Index'
 import {
   applyDownloadPreset,
   clearAllCache,
   deleteCacheCategory,
+  detectGPUs,
   detectJavaInstallations,
   getConfig,
-  getDirectoryMode,
+  getDirectorySettings,
   getHideLauncher,
   GetLauncherFullscreen,
   getMinecraftConfig,
@@ -23,10 +27,9 @@ import {
   pickBackgroundFile,
   setAuthVerify,
   setCacheTTLs,
-  setCheckForUpdatesOnStart,
   setConcurrentDownloads,
-  setDirectoryMode,
   setDownloadJavaRuntime,
+  setGameLogsSettings,
   setHideLauncher,
   setMaxMbps,
   setMaxRAM,
@@ -66,7 +69,6 @@ import {
 import type { BackgroundPick } from '@/Common/NativeWails/Index'
 import type { UiSelectOption } from '@/Common/Components/Ui/UiSelect/UiSelect'
 import { commitAppearance, setCustomFontSlots, useAppearance } from '@/Common/Composables/Appearance'
-import { notify } from '@/Common/Components/Ui/Index'
 import { setLauncherFullscreen, syncLauncherFullscreen } from '@/Common/Composables/Window'
 import { refreshBackground } from '@/Common/Composables/Background'
 import { refreshBackgroundMusic, startBackgroundMusic } from '@/Common/Composables/BackgroundMusic'
@@ -88,6 +90,7 @@ export interface BackendSnapshot {
   lists: Record<string, string[]>
   totalRamGB: number
   javaOptions: string[]
+  gpuDevices: GPUInfo[]
   // Vino de launcher_config.json (false = defectos sin backend).
   fromBackend: boolean
 }
@@ -119,6 +122,49 @@ export function baseFileName(path: string): string {
   return index >= 0 ? clean.slice(index + 1) : clean
 }
 
+// Javas descargados por el launcher (reactivo: lo comparten el panel, el
+// gestor de Java y el widget de descargas). El estado vive en Common para que
+// el widget siga viéndolo con el sub-panel cerrado.
+import { javaInstalls, loadJavaInstalls } from '@/Common/Composables/JavaDownloads'
+
+export { javaInstalls as managedJavaInstalls }
+
+// Recarga los Javas descargados (vacío sin backend).
+export { loadJavaInstalls as loadManagedJava }
+
+// Opciones del selector de Javas descargados: cada instalación con su
+// proveedor, versión y plataforma. El valor guardado se conserva aunque ya
+// no exista, para no perder la elección si la instalación se borró.
+export function managedJavaOptions(
+  installs: JavaInstallation[],
+  current: string,
+): UiSelectOption[] {
+  const options: UiSelectOption[] = []
+  const seen = new Set<string>()
+  for (const installation of installs) {
+    const path = installation.javaPath.trim()
+    if (path === '' || seen.has(path)) {
+      continue
+    }
+    seen.add(path)
+    options.push({
+      value: path,
+      label: `${installation.providerLabel} ${installation.version} (${installation.os} ${installation.arch})`,
+    })
+  }
+  const kept = current.trim()
+  if (kept !== '' && !seen.has(kept)) {
+    options.push({ value: kept, label: `${baseFileName(kept)} (no encontrado)` })
+  }
+  return options
+}
+
+// Usa un Java descargado: modo managed + ruta del binario en una sola guarda.
+export function useManagedJava(path: string): Promise<boolean> {
+  invalidateBackendCache()
+  return updateMinecraftConfig({ javaMode: 'managed', javaManagedPath: path.trim() })
+}
+
 // Opciones del Java del sistema: la detección trae "ruta (versión)" y el
 // valor es la ruta (corte por el último " ("; la versión no lleva
 // paréntesis). El actual se conserva aunque ya no se detecte.
@@ -146,6 +192,31 @@ export function javaInstallOptions(entries: string[], current: string): UiSelect
   const kept = current.trim()
   if (kept !== '' && !seen.has(kept)) {
     push(kept, kept)
+  }
+  return options
+}
+
+// Opciones del selector de GPU: la automática primero y luego cada GPU
+// detectada (la predeterminada se marca). El valor guardado se conserva
+// aunque ya no se detecte, para no perder la elección del usuario.
+export function gpuDeviceOptions(devices: GPUInfo[], current: string): UiSelectOption[] {
+  const options: UiSelectOption[] = [
+    { value: 'auto', label: 'Automática (la del sistema)' },
+    { value: 'off', label: 'Desactivada (no fijar GPU)' },
+  ]
+  const seen = new Set<string>(['auto', 'off'])
+  for (const device of devices) {
+    const id = device.id.trim()
+    if (id === '' || seen.has(id)) {
+      continue
+    }
+    seen.add(id)
+    const label = device.isDefault ? `${device.name} (predeterminada)` : device.name
+    options.push({ value: id, label })
+  }
+  const kept = current.trim()
+  if (kept !== '' && !seen.has(kept)) {
+    options.push({ value: kept, label: kept })
   }
   return options
 }
@@ -235,18 +306,23 @@ async function saveCacheTTL(category: 'manifest' | 'assets' | 'versions' | 'modl
   await setCacheTTLs(current.manifest, current.assets, current.versions, current.modloader, current.java)
 }
 
-// Cambia el directorio de trabajo del launcher (se aplica al reiniciar).
+// La elección de carpeta se guarda en memoria hasta que el usuario pulsa
+// «Mover y aplicar»: cambiar de ubicación mueve archivos y pide confirmación,
+// así que no puede dispararse al tocar un desplegable o escribir una ruta.
 async function saveDirectoryMode(mode: string, customPath: string): Promise<void> {
-  const clean = mode.trim() === '' ? 'normal' : mode.trim()
-  currentDirMode.value = clean
-  const error = await setDirectoryMode(clean, customPath.trim())
-  if (error !== null) {
-    notify({
-      type: 'danger',
-      title: 'No se pudo cambiar la carpeta',
-      message: error,
-    })
-  }
+  currentDirMode.value = mode.trim() === '' ? 'normal' : mode.trim()
+  currentCustomDir.value = customPath.trim()
+}
+
+// Valores en curso del panel de ubicación (los usa el botón de aplicar).
+export function getStorageDraft(): { mode: string; customPath: string } {
+  return { mode: currentDirMode.value, customPath: currentCustomDir.value }
+}
+
+// Sincroniza el borrador con la ruta ya aplicada (tras una mudanza).
+export function setStorageDraft(mode: string, customPath: string): void {
+  currentDirMode.value = mode.trim() === '' ? 'normal' : mode.trim()
+  currentCustomDir.value = customPath.trim()
 }
 
 // Lee la foto completa del backend (una vez por caché; ver arriba).
@@ -262,17 +338,24 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
   if (config !== null) {
     const launcher = config.launcher
     const mc = config.minecraftConfig
+    // Registros: retención y apertura al caerse (viven en gameLogs).
+    const gameLogs = config.gameLogs
+    if (gameLogs !== undefined && gameLogs !== null) {
+      switches['openOnCrash'] = gameLogs.openOnCrash ?? false
+      texts['logsKeepDays'] = String(gameLogs.keepDays ?? 0)
+      texts['logsMaxSize'] = String(gameLogs.maxSizeMB ?? 0)
+      texts['logsMaxLines'] = String(gameLogs.maxLines ?? 2000)
+    }
     // Lecturas independientes en paralelo (un solo viaje al backend).
-    const [richPresence, hideLauncher, startWithSystem, skipVerify, uiScale, launcherFullscreen, dirMode] = await Promise.all([
+    const [richPresence, hideLauncher, startWithSystem, skipVerify, uiScale, launcherFullscreen, directory] = await Promise.all([
       GetRichPresenceConfig(),
       getHideLauncher(),
       GetStartWithSystem(),
       getSkipVerify(),
       getUiScale(),
       GetLauncherFullscreen(),
-      getDirectoryMode(),
+      getDirectorySettings(),
     ])
-    switches['checkUpdates'] = launcher.checkForUpdatesOnStart ?? true
     switches['trayOnClose'] = launcher.trayOnClose ?? true
     switches['notifyInstall'] = launcher.notifyInstall ?? true
     switches['notifyLaunch'] = launcher.notifyLaunch ?? true
@@ -296,13 +379,12 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     switches['proxyEnabled'] = mc.proxyEnabled
     switches['skipVerify'] = skipVerify
     switches['verifyIntegrity'] = launcher.verifyIntegrity ?? false
-    switches['hwEnabled'] = mc.hardwareEnabled
-    switches['hwAccel'] = mc.hardwareAcceleration
     switches['fullscreen'] = mc.fullscreen
+    switches['gpuShaderCacheDisabled'] = mc.gpuShaderCacheDisabled ?? false
+    switches['gpuThreading'] = mc.gpuThreading ?? true
+    switches['gpuVsyncOff'] = mc.gpuVsyncOff ?? false
     switches['detailedLogs'] = mc.detailedLogs
     switches['customAgentEnabled'] = mc.customAgentEnabled ?? false
-    switches['customClient'] = mc.customClientEnabled ?? false
-    switches['deobfuscateClient'] = mc.deobfuscateClient ?? false
     switches['separateGameDir'] = mc.separateGameDir ?? true
     numbers['parallel'] = launcher.concurrentDownloads
     numbers['maxMbps'] = launcher.maxMbps
@@ -312,6 +394,11 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     numbers['stallTimeout'] = Math.round(launcher.stallTimeoutMs / 1000)
     numbers['maxStallRetries'] = launcher.maxStallRetries
     numbers['uiScale'] = uiScale
+    // Margen de la ventana del juego en Android (0 = pantalla completa).
+    numbers['gameMargin'] = Math.min(64, Math.max(0, Math.round(mc.gameMargin ?? 0)))
+    // Lado del margen horizontal (both, left o right).
+    texts['gameMarginSide'] =
+      mc.gameMarginSide === 'left' || mc.gameMarginSide === 'right' ? mc.gameMarginSide : 'both'
     // Caducidad de la caché: el backend la guarda como duración de Go
     // ("24h0m0s") y el panel la muestra en horas.
     numbers['ttlManifest'] = durationToHours(launcher.cacheTTLManifest, 24)
@@ -319,9 +406,11 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     numbers['ttlVersions'] = durationToHours(launcher.cacheTTLVersions, 24)
     numbers['ttlModloader'] = durationToHours(launcher.cacheTTLModloader, 24)
     numbers['ttlJava'] = durationToHours(launcher.cacheTTLJava, 48)
-    // Modo de almacenamiento (vive en el bootstrap del backend).
-    texts['dirMode'] = dirMode ?? 'normal'
-    currentDirMode.value = dirMode ?? 'normal'
+    // Modo y ruta de almacenamiento (viven en el bootstrap del backend).
+    texts['dirMode'] = directory?.mode ?? 'normal'
+    texts['customDir'] = directory?.customPath ?? ''
+    currentDirMode.value = directory?.mode ?? 'normal'
+    currentCustomDir.value = directory?.customPath ?? ''
     // Personalización y pista de fondo en paralelo (un viaje).
     const [personalization, tracks] = await Promise.all([getPersonalization(), listBackgroundTracks()])
     // Fondo personalizado (vocabulario de la UI; el backend usa dynamic).
@@ -344,11 +433,18 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     texts['proxyPort'] = String(mc.proxyPort)
     texts['proxyUser'] = mc.proxyUser
     texts['proxyPass'] = mc.proxyPass
-    texts['javaMode'] = javaModeToUI(mc.javaMode)
+    const uiJavaMode = javaModeToUI(mc.javaMode)
+    // Android no ofrece el Java oficial: una config antigua se muestra como
+    // automático (que usa el Java del sistema con StepRuntime).
+    texts['javaMode'] = isAndroid && uiJavaMode === 'mojang' ? 'auto' : uiJavaMode
     texts['javaCustomPath'] = mc.javaCustomPath
     texts['javaSystemPath'] = mc.javaSystemPath ?? ''
-    texts['gpuType'] = mc.gpuType
-    texts['gpuPreset'] = mc.gpuPreset
+    texts['javaManagedPath'] = mc.javaManagedPath ?? ''
+    texts['gpuDevice'] = mc.gpuDevice || 'auto'
+    texts['gpuBackend'] = mc.gpuBackend || 'auto'
+    texts['androidRenderer'] = mc.androidRenderer || 'auto'
+    texts['lwjglStack'] = mc.lwjglStack || 'auto'
+    texts['gpuPreset'] = mc.gpuPreset || 'balanced'
     texts['winWidth'] = String(mc.windowWidth)
     texts['winHeight'] = String(mc.windowHeight)
     texts['javaArgs'] = mc.javaArgs
@@ -362,7 +458,13 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     proxyCache.pass = mc.proxyPass
     proxyLoaded = true
   }
-  const [ram, java] = await Promise.all([totalRamGB(), detectJavaInstallations()])
+  const [ram, java, gpus] = await Promise.all([
+    totalRamGB(),
+    detectJavaInstallations(),
+    detectGPUs(),
+    // Deja lista la lista reactiva de Javas descargados para el selector.
+    loadJavaInstalls(),
+  ])
   return {
     switches,
     numbers,
@@ -370,6 +472,7 @@ async function fetchBackendSettings(): Promise<BackendSnapshot> {
     lists,
     totalRamGB: ram,
     javaOptions: java,
+    gpuDevices: gpus,
     fromBackend,
   }
 }
@@ -417,9 +520,6 @@ export function saveBackendSetting(_kind: string, key: string, value: boolean | 
 async function persistSetting(key: string, value: boolean | number | string): Promise<void> {
   if (typeof value === 'boolean') {
     switch (key) {
-      case 'checkUpdates':
-        await setCheckForUpdatesOnStart(value)
-        return
       case 'trayOnClose':
         await setTrayOnClose(value)
         return
@@ -468,11 +568,14 @@ async function persistSetting(key: string, value: boolean | number | string): Pr
       case 'verifyIntegrity':
         await setVerifyIntegrity(value)
         return
-      case 'hwEnabled':
-        await updateMinecraftConfig({ hardwareEnabled: value })
+      case 'gpuShaderCacheDisabled':
+        await updateMinecraftConfig({ gpuShaderCacheDisabled: value })
         return
-      case 'hwAccel':
-        await updateMinecraftConfig({ hardwareAcceleration: value })
+      case 'gpuThreading':
+        await updateMinecraftConfig({ gpuThreading: value })
+        return
+      case 'gpuVsyncOff':
+        await updateMinecraftConfig({ gpuVsyncOff: value })
         return
       case 'fullscreen':
         // Pantalla completa del JUEGO (la del launcher va en
@@ -485,14 +588,11 @@ async function persistSetting(key: string, value: boolean | number | string): Pr
       case 'customAgentEnabled':
         await updateMinecraftConfig({ customAgentEnabled: value })
         return
-      case 'customClient':
-        await updateMinecraftConfig({ customClientEnabled: value })
-        return
-      case 'deobfuscateClient':
-        await updateMinecraftConfig({ deobfuscateClient: value })
-        return
       case 'separateGameDir':
         await setSeparateGameDir(value)
+        return
+      case 'openOnCrash':
+        await setGameLogsSettings({ openOnCrash: value })
         return
       case 'bgMusicEnabled':
         await writeBackgroundMusic({ enabled: value })
@@ -531,6 +631,9 @@ async function persistSetting(key: string, value: boolean | number | string): Pr
         return
       case 'uiScale':
         await setUiScale(Math.round(value))
+        return
+      case 'gameMargin':
+        await updateMinecraftConfig({ gameMargin: Math.max(0, Math.min(64, Math.round(value))) })
         return
       case 'ttlManifest':
         await saveCacheTTL('manifest', Math.round(value))
@@ -602,11 +705,29 @@ async function persistSetting(key: string, value: boolean | number | string): Pr
     case 'javaSystemPath':
       await updateMinecraftConfig({ javaSystemPath: value })
       return
-    case 'gpuType':
-      await updateMinecraftConfig({ gpuType: value })
+    case 'javaManagedPath':
+      await updateMinecraftConfig({ javaManagedPath: value })
+      return
+    case 'gpuDevice':
+      await updateMinecraftConfig({ gpuDevice: value })
+      return
+    case 'gpuBackend':
+      await updateMinecraftConfig({ gpuBackend: value })
+      return
+    case 'androidRenderer':
+      await updateMinecraftConfig({ androidRenderer: value })
+      return
+    case 'lwjglStack':
+      await updateMinecraftConfig({ lwjglStack: value })
       return
     case 'gpuPreset':
       await updateMinecraftConfig({ gpuPreset: value })
+      return
+    case 'gameMarginSide':
+      // Solo se aceptan los tres valores canónicos; el backend sanea igual.
+      await updateMinecraftConfig({
+        gameMarginSide: value === 'left' || value === 'right' ? value : 'both',
+      })
       return
     case 'winWidth': {
       const width = parseCount(value)
@@ -640,15 +761,41 @@ async function persistSetting(key: string, value: boolean | number | string): Pr
       await writeBackground({ type: uiTypeToBackend(value) })
       return
     case 'bgImage':
-      await writeBackground({ imagePath: value })
+      // Elige imagen = cambia el tipo también: si la ruta se guardaba con
+      // type "none", el fondo nunca se aplicaba aunque la ruta estuviera.
+      await writeBackground(value === '' ? { imagePath: value } : { type: 'image', imagePath: value })
       return
     case 'bgVideo':
-      await writeBackground({ videoPath: value })
+      await writeBackground(value === '' ? { videoPath: value } : { type: 'video', videoPath: value })
       return
     case 'bgTrack':
       // El nombre ya quedó registrado al elegir (pickBgTrack): solo se aplica.
       refreshBackgroundMusic()
       return
+    case 'logsKeepDays': {
+      const days = parseCount(value)
+      if (days === null) {
+        return
+      }
+      await setGameLogsSettings({ keepDays: Math.max(0, days) })
+      return
+    }
+    case 'logsMaxSize': {
+      const size = parseCount(value)
+      if (size === null) {
+        return
+      }
+      await setGameLogsSettings({ maxSizeMB: Math.max(0, size) })
+      return
+    }
+    case 'logsMaxLines': {
+      const lines = parseCount(value)
+      if (lines === null) {
+        return
+      }
+      await setGameLogsSettings({ maxLines: Math.max(100, lines) })
+      return
+    }
     default:
       return
   }

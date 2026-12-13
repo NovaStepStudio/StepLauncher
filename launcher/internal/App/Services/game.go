@@ -5,6 +5,7 @@ import (
 
 	engine "StepLauncher/internal/App/Engine"
 	"StepLauncher/internal/Game"
+	process "StepLauncher/internal/Game/Process"
 )
 
 // GameService gestiona ejecucion de juegos e historial.
@@ -134,6 +135,29 @@ func (s *GameService) LaunchMinecraft(cfg engine.LaunchConfig) (*engine.GameResp
 	return s.engine.LaunchMinecraft(cfg)
 }
 
+// RuntimeNeedsRestart indica que la JVM ya se creó en este proceso. Android
+// solo permite una JVM por proceso (HotSpot), así que una nueva partida exige
+// reiniciar la app: el frontend anota la partida pendiente y pide el reinicio.
+func (s *GameService) RuntimeNeedsRestart() bool {
+	return process.StepRuntimeJVMCreated()
+}
+
+// SavePendingGameLaunch anota la partida que debe arrancar sola tras reiniciar.
+func (s *GameService) SavePendingGameLaunch(kind, value string) error {
+	if s.engine == nil {
+		return errors.New("engine no disponible")
+	}
+	return s.engine.SavePendingGameLaunch(kind, value)
+}
+
+// TakePendingGameLaunch devuelve y consume la partida pendiente (nil si no hay).
+func (s *GameService) TakePendingGameLaunch() *engine.PendingGameLaunch {
+	if s.engine == nil {
+		return nil
+	}
+	return s.engine.TakePendingGameLaunch()
+}
+
 func (s *GameService) ListGames() []engine.GameResp {
 	if s.engine == nil {
 		return []engine.GameResp{}
@@ -180,6 +204,22 @@ func (s *GameService) ListLauncherLogs() []game.LogFile {
 		return []game.LogFile{}
 	}
 	return s.engine.ListLauncherLogs()
+}
+
+// ListStepRuntimeLogs devuelve los registros diarios del motor StepRuntime.
+func (s *GameService) ListStepRuntimeLogs() []game.LogFile {
+	if s.engine == nil {
+		return []game.LogFile{}
+	}
+	return s.engine.ListStepRuntimeLogs()
+}
+
+// ReadStepRuntimeLog lee un registro diario del motor StepRuntime.
+func (s *GameService) ReadStepRuntimeLog(name string) string {
+	if s.engine == nil {
+		return ""
+	}
+	return s.engine.ReadStepRuntimeLog(name)
 }
 
 // ReadLauncherLog lee un registro del launcher.

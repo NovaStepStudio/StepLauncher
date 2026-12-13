@@ -3,16 +3,13 @@ import HomeIndex from './Home/Index.vue';
 import DownloadIndex from './Download/Index.vue';
 import AboutIndex from './About/Index.vue';
 import FaqIndex from './Faq/Index.vue';
-import ChangelogIndex from './Changelog/Index.vue';
 import DocsIndex from './Docs/Index.vue';
 import BrandingIndex from './Branding/Index.vue';
 import CreditsIndex from './Credits/Index.vue';
 import PrivacyIndex from './Privacy/Index.vue';
 import TermsIndex from './Terms/Index.vue';
 import AuthIndex from './Auth/Index.vue';
-import AuthCallbackIndex from './Auth/Callback/Index.vue';
 import DashboardIndex from './Auth/Dashboard/Index.vue';
-import CuentaIndex from './Community/Index.vue';
 import { useAuth } from './Auth/Composables/useAuth';
 import { DOCS } from './Docs/docs';
 import { applySeo, DEFAULT_IMAGE, SITE_URL, type SeoData } from '@/Common/Composables/useSeo';
@@ -50,12 +47,6 @@ const SEO_FAQ: SeoData = {
     description: 'Respuestas cortas sobre StepLauncher: descargas oficiales, mods, cuentas con Yggdrasil, modo offline y online, seguridad y datos.',
     image: DEFAULT_IMAGE,
     url: `${SITE_URL}/faq`,
-};
-const SEO_CHANGELOG: SeoData = {
-    title: 'Historial de cambios - StepLauncher',
-    description: 'Todas las versiones de StepLauncher: estables, betas y alphas con sus notas, fechas y descargas desde GitHub.',
-    image: DEFAULT_IMAGE,
-    url: `${SITE_URL}/changelog`,
 };
 const SEO_BRANDING: SeoData = {
     title: 'Branding oficial - StepLauncher',
@@ -95,32 +86,11 @@ const SEO_REGISTER: SeoData = {
     url: `${SITE_URL}/auth`,
     robots: 'noindex, nofollow',
 };
-const SEO_RECOVERY: SeoData = {
-    title: 'Recuperar contraseña - StepLauncher',
-    description: 'Pedí un enlace a tu correo para elegir una contraseña nueva de StepLauncher.',
-    image: DEFAULT_IMAGE,
-    url: `${SITE_URL}/auth`,
-    robots: 'noindex, nofollow',
-};
-const SEO_CALLBACK: SeoData = {
-    title: 'Confirmar correo - StepLauncher',
-    description: 'Confirmá tu correo o restablecé tu contraseña de StepLauncher desde el enlace que te llegó.',
-    image: DEFAULT_IMAGE,
-    url: `${SITE_URL}/auth/callback`,
-    robots: 'noindex, nofollow',
-};
 const SEO_DASHBOARD: SeoData = {
     title: 'Mi panel - StepLauncher',
     description: 'Tu panel de StepLauncher: perfil, seguridad, cosméticos en 3D, amigos y notificaciones.',
     image: DEFAULT_IMAGE,
     url: `${SITE_URL}/dashboard`,
-    robots: 'noindex, nofollow',
-};
-const SEO_COMMUNITY: SeoData = {
-    title: 'Comunidad StepLauncher - Buscar jugadores',
-    description: 'Buscá jugadores de la comunidad StepLauncher y mirá sus perfiles, cosméticos y datos de Minecraft.',
-    image: DEFAULT_IMAGE,
-    url: `${SITE_URL}/community/account`,
     robots: 'noindex, nofollow',
 };
 const SEO_DOCS: SeoData = {
@@ -130,42 +100,14 @@ const SEO_DOCS: SeoData = {
     url: `${SITE_URL}/docs`,
 };
 
-// Sufijos del panel según ?tab= para que la pestaña coincida con el título.
-const PANEL_TITLES: Record<string, string> = {
-    perfil: 'Mi panel · Perfil - StepLauncher',
-    seguridad: 'Mi panel · Seguridad - StepLauncher',
-    cosmeticos: 'Mi panel · Cosméticos - StepLauncher',
-    amigos: 'Mi panel · Amigos - StepLauncher',
-    notificaciones: 'Mi panel · Notificaciones - StepLauncher',
-};
-
 // Resuelve el SEO final según ruta, query (?tab=) y params (:id).
 function seoForRoute(to: RouteLocationNormalized): SeoData {
     if (to.name === 'auth') {
         if (to.query.tab === 'register') return SEO_REGISTER;
-        if (to.query.tab === 'recovery') return SEO_RECOVERY;
         return SEO_LOGIN;
     }
-    if (to.name === 'auth-callback') {
-        return SEO_CALLBACK;
-    }
     if (to.name === 'dashboard') {
-        const tab = typeof to.query.tab === 'string' ? to.query.tab : '';
-        const title = PANEL_TITLES[tab] ?? SEO_DASHBOARD.title;
-        return { ...SEO_DASHBOARD, title };
-    }
-    if (to.name === 'cuenta') {
-        const raw = to.params.id;
-        const id = (Array.isArray(raw) ? (raw[0] ?? '') : (raw ?? '')).trim().replace(/^@/, '');
-        if (!id) return SEO_COMMUNITY;
-        return {
-            title: `Perfil de @${id} en StepLauncher`,
-            description: `Mirá el perfil de @${id} en la comunidad StepLauncher: cosméticos, datos de Minecraft y más.`,
-            image: DEFAULT_IMAGE,
-            url: `${SITE_URL}${to.path}`,
-            type: 'profile',
-            robots: 'noindex, nofollow',
-        };
+        return SEO_DASHBOARD;
     }
     if (to.name === 'docs' || to.name === 'docs-slug') {
         const raw = to.params.slug;
@@ -189,7 +131,6 @@ const Router = createRouter({
         { path: '/download', name: 'download', component: DownloadIndex, meta: { seo: SEO_DOWNLOAD } },
         { path: '/about', name: 'about', component: AboutIndex, meta: { seo: SEO_ABOUT } },
         { path: '/faq', name: 'faq', component: FaqIndex, meta: { seo: SEO_FAQ } },
-        { path: '/changelog', name: 'changelog', component: ChangelogIndex, meta: { seo: SEO_CHANGELOG } },
         { path: '/docs', name: 'docs', component: DocsIndex, meta: { seo: SEO_DOCS } },
         { path: '/docs/:slug', name: 'docs-slug', component: DocsIndex, meta: { seo: SEO_DOCS } },
         { path: '/branding', name: 'branding', component: BrandingIndex, meta: { seo: SEO_BRANDING } },
@@ -199,16 +140,7 @@ const Router = createRouter({
         { path: '/login', redirect: { path: '/auth', query: { tab: 'login' } } },
         { path: '/register', redirect: { path: '/auth', query: { tab: 'register' } } },
         { path: '/auth', name: 'auth', component: AuthIndex, meta: { guest: true, seo: SEO_LOGIN } },
-        { path: '/auth/callback', name: 'auth-callback', component: AuthCallbackIndex, meta: { seo: SEO_CALLBACK } },
         { path: '/dashboard', name: 'dashboard', component: DashboardIndex, meta: { requiresAuth: true, seo: SEO_DASHBOARD } },
-        { path: '/community/account/:id?', name: 'cuenta', component: CuentaIndex, meta: { requiresAuth: true, seo: SEO_COMMUNITY } },
-        {
-            path: '/jugador/:id',
-            redirect: (to) => {
-                const id = Array.isArray(to.params.id) ? (to.params.id[0] ?? '') : (to.params.id ?? '');
-                return { path: `/community/account/${id}` };
-            },
-        },
     ],
     scrollBehavior(to) {
         // Los anchors de Docs (/docs/<slug>#<seccion>) son compartibles:

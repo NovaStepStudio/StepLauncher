@@ -1,0 +1,81 @@
+// Estilos compartidos del Home. Solo mixins y variables: cada componente los
+// incluye dentro de su propio <style scoped> para conservar el aislamiento.
+
+$ancho-max: 78rem;
+$borde-suave: #ffffff14;
+
+@mixin contenedor {
+    width: min(calc(100% - 4rem), $ancho-max);
+    margin-inline: auto;
+}
+
+@mixin seccion {
+    position: relative;
+    padding: clamp(4rem, 8vw, 7rem) 0;
+    overflow: clip;
+}
+
+@mixin etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .28rem .7rem;
+    border-radius: 99rem;
+    border: 1px solid #ffffff24;
+    background: #ffffff0a;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #ffffffc4;
+    svg{
+        width: .95rem;
+        height: .95rem;
+        opacity: .8;
+    }
+}
+
+@mixin titulo {
+    margin: 0;
+    font-family: 'Lexend';
+    font-size: clamp(1.75rem, 3.2vw, 2.7rem);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+
+@mixin texto {
+    margin: 0;
+    font-size: .92rem;
+    line-height: 1.7;
+    color: #ffffff9e;
+}
+
+@mixin tarjeta {
+    border: 1px solid $borde-suave;
+    border-radius: .9rem;
+    background: #ffffff06;
+}
+
+@mixin cabecera {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .85rem;
+    max-width: 38rem;
+    .Tag{
+        @include etiqueta;
+    }
+    h2{
+        @include titulo;
+    }
+    p{
+        @include texto;
+    }
+}
+
+@mixin movil($bp) {
+    @media (max-width: $bp) {
+        @content;
+    }
+}

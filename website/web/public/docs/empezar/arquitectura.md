@@ -46,7 +46,7 @@ El backend se organiza por dominios, uno por responsabilidad. A vos te sirven pa
 
 | Servicio | Qué hace por vos |
 |---|---|
-| Sistema | Ventana, directorios, actualizador, diagnósticos, tray |
+| Sistema | Ventana, directorios, plataforma y diagnósticos |
 | Configuración | Tu config general, caché, red y proxy solo para Minecraft |
 | Instancias | Crear, clonar, verificar, respaldar y borrar perfiles |
 | Juego | Lanzar y detener Minecraft, historial y crashes |

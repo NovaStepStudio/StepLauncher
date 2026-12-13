@@ -1,0 +1,146 @@
+// Sintonía: un dial con 24 graduaciones y una aguja que gira hasta su marca,
+// rematado con el nombre completo y una línea de lectura. Solo formas planas,
+// ángulos calculados con --i y las curvas/tiempos de los tokens.
+.intro-sintonia {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  pointer-events: none;
+}
+
+.intro-sintonia-caption {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+}
+
+.intro-sintonia-dial {
+  --dial-radius: min(8rem, 26vw);
+
+  position: relative;
+  width: calc(var(--dial-radius) * 2 + 1.5rem);
+  height: calc(var(--dial-radius) * 2 + 1.5rem);
+}
+
+.intro-sintonia-ring {
+  position: absolute;
+  inset: 0.75rem;
+  border: 1px solid var(--sl-intro-accent, var(--color-primary));
+  border-radius: var(--ui-radius-pill);
+  opacity: 0.18;
+}
+
+.intro-sintonia-tick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -1px;
+  background: var(--sl-intro-accent, var(--color-primary));
+  opacity: 0;
+  transform: rotate(calc(var(--i, 0) * 15deg)) translateY(calc(var(--dial-radius) * -1));
+  transition: opacity 400ms var(--ui-ease);
+  transition-delay: calc(var(--ui-stagger) * var(--i, 0));
+
+  &.is-major {
+    height: 0.9rem;
+    margin-top: -0.45rem;
+  }
+}
+
+.intro-sintonia.is-ready .intro-sintonia-tick {
+  opacity: 0.32;
+}
+
+.intro-sintonia.is-ready .intro-sintonia-tick.is-major {
+  opacity: 0.75;
+}
+
+.intro-sintonia-needle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: var(--dial-radius);
+  margin: calc(var(--dial-radius) * -1) 0 0 -1px;
+  background: var(--sl-intro-accent, var(--color-primary));
+  transform: rotate(-125deg);
+  transform-origin: bottom center;
+  transition: transform 1000ms var(--ui-ease);
+  transition-delay: 240ms;
+}
+
+.intro-sintonia.is-ready .intro-sintonia-needle {
+  transform: rotate(55deg);
+}
+
+.intro-sintonia-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: -0.275rem 0 0 -0.275rem;
+  border: 2px solid var(--sl-intro-accent, var(--color-primary));
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-bg, var(--color-background));
+}
+
+.intro-sintonia-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.intro-sintonia-word {
+  color: var(--color-text);
+  font-family: var(--sl-intro-font, var(--font-display));
+  font-size: calc(clamp(1.5rem, 4.6vw, 2.7rem) * var(--sl-intro-scale, 1));
+  font-weight: var(--sl-intro-weight, 700);
+  letter-spacing: var(--sl-intro-spacing, 0);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 650ms var(--ui-ease),
+    transform 650ms var(--ui-ease);
+  transition-delay: 560ms;
+}
+
+.intro-sintonia.is-ready .intro-sintonia-word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-sintonia-track {
+  display: block;
+  width: min(22rem, 70vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--ui-radius-pill);
+  background: var(--sl-intro-surface, var(--color-surface-3));
+
+  span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--sl-intro-accent, var(--color-primary));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 900ms var(--ui-ease);
+    transition-delay: 620ms;
+  }
+}
+
+.intro-sintonia.is-ready .intro-sintonia-track span {
+  transform: scaleX(1);
+}

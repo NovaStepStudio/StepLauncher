@@ -9,6 +9,8 @@ import type { AppearanceConfig as BackendAppearance } from '@wailsjs/internal/Co
 import type { Personalization as BackendPersonalization } from '@wailsjs/internal/Config/models'
 import type { FontSlot as AssetFontSlot } from '@wailsjs/internal/Media/Assets/models'
 import { tryNative } from './Calls'
+import { onNativeFilePickerError } from './Dialogs'
+import { isAndroid } from '@/Common/Composables/Platform'
 
 // Reexportada para que la biblioteca de tipografías use el modelo del backend.
 export type { AssetFontSlot }
@@ -52,9 +54,9 @@ export function updatePersonalization(personalization: BackendPersonalization): 
   )
 }
 
-// Escala de la interfaz guardada (100 sin backend).
+// Escala de la interfaz guardada (60 en Android, 100 en escritorio sin backend).
 export function getUiScale(): Promise<number> {
-  return tryNative(() => AppearanceBindings.GetUIScale(), 100)
+  return tryNative(() => AppearanceBindings.GetUIScale(), isAndroid ? 60 : 100)
 }
 
 // Persiste la escala de la interfaz (false sin backend).
@@ -85,14 +87,24 @@ function isPickCancelled(message: string): boolean {
 // Los fallos reales (peso, formato, resolución…) vuelven como error para
 // que los ajustes avisen; sin backend todo es nulo sin romper la UI.
 export function pickBackgroundFile(kind: 'image' | 'video'): Promise<BackgroundPick> {
+  let pickerError = ''
+  const stop = onNativeFilePickerError((message) => {
+    pickerError = message
+  })
   return tryNative(
     async () => {
       try {
         const rel = await AppearanceBindings.PickBackgroundFile(kind)
         const clean = (rel ?? '').trim()
+        if (pickerError !== '') {
+          return { path: null, error: pickerError, cancelled: false }
+        }
         return { path: clean !== '' ? clean : null, error: null, cancelled: clean === '' }
       } catch (failure) {
         const message = failure instanceof Error && failure.message !== '' ? failure.message : 'No se pudo elegir el fondo.'
+        if (pickerError !== '') {
+          return { path: null, error: pickerError, cancelled: false }
+        }
         if (isPickCancelled(message)) {
           return { path: null, error: null, cancelled: true }
         }
@@ -100,53 +112,105 @@ export function pickBackgroundFile(kind: 'image' | 'video'): Promise<BackgroundP
       }
     },
     { path: null, error: null, cancelled: true },
-  )
+  ).finally(stop)
 }
 
-// Mime de un fondo por su extensión (imagen o video).
-function backgroundMime(rel: string): string {
-  const ext = rel.split('.').pop()?.toLowerCase() ?? ''
-  if (ext === 'png') {
-    return 'image/png'
-  }
-  if (ext === 'jpg' || ext === 'jpeg') {
-    return 'image/jpeg'
-  }
-  if (ext === 'webp') {
-    return 'image/webp'
-  }
-  if (ext === 'gif') {
-    return 'image/gif'
-  }
-  if (ext === 'bmp') {
-    return 'image/bmp'
-  }
-  if (ext === 'mp4') {
-    return 'video/mp4'
-  }
-  if (ext === 'webm') {
+// Resuelve un fondo ya importado (ruta relativa del backend) a una URL servida
+// por el launcher (sin base64, evita el consumo excesivo de RAM).
+// Devuelve null si la ruta está vacía.
+// Descarga una imagen remota de la galería como fondo local: la persiste
+// en cache/backgrounds/, la registra en launcher_assets.json y la deja
+// como personalization.background. Devuelve la ruta relativa (vacía=fallo).
+export function downloadGalleryImageAsBackground(
+  url: string,
+  author: string,
+  modName: string,
+  title: string,
+): Promise<string> {
+  const clean = url.trim()
+  if (clean === '') return Promise.resolve('')
+  return tryNative(async () => {
+    const rel = await AppearanceBindings.DownloadGalleryImageAsBackground(
+      clean,
+      author.trim(),
+      modName.trim(),
+      title.trim(),
+    )
+    return (rel ?? '').trim()
+  }, '')
+}
+
+// Tipo MIME de un fondo según la extensión (video/mp4 por defecto).
+function videoMime(path: string): string {
+  const clean = path.split('?')[0].toLowerCase()
+  if (clean.endsWith('.webm')) {
     return 'video/webm'
   }
+  if (clean.endsWith('.gif')) {
+    return 'image/gif'
+  }
+  if (clean.endsWith('.mov')) {
+    return 'video/quicktime'
+  }
+  if (clean.endsWith('.ogv') || clean.endsWith('.ogg')) {
+    return 'video/ogg'
+  }
+  return 'video/mp4'
+}
+
+// MIME de una imagen de fondo (para el data URI de Android).
+function imageMime(path: string): string {
+  const clean = path.split('?')[0].toLowerCase()
+  if (clean.endsWith('.jpg') || clean.endsWith('.jpeg')) return 'image/jpeg'
+  if (clean.endsWith('.webp')) return 'image/webp'
+  if (clean.endsWith('.gif')) return 'image/gif'
+  if (clean.endsWith('.bmp')) return 'image/bmp'
   return 'image/png'
 }
 
-// Lee un fondo ya importado (ruta relativa del backend) como data URL para
-// <img>/<video>. Nulo = sin backend o ilegible.
+// Lee un archivo del launcher (ruta relativa) y lo devuelve como data URI
+// para los videos de fondo: sobre cualquier origen (vite en dev, wails en
+// producción) funciona igual, sin depender de un servidor de archivos ni de
+// CORS, y sin rangos HTTP que el esquema del launcher no soporta.
+// Vacío = no se pudo leer; el llamador cae en el fondo de fábrica.
+export async function readVideoAsDataUri(rel: string): Promise<string | null> {
+  const clean = rel.replace(/\\\\/g, '/').trim()
+  if (clean === '') {
+    return null
+  }
+  const payload = await ReadLocalFile(clean)
+  if (payload === null || payload === '') {
+    return null
+  }
+  return `data:${videoMime(clean)};base64,${payload}`
+}
+
 export function readBackgroundFile(rel: string): Promise<string | null> {
-  const clean = rel.trim()
+  const clean = rel.trim().replace(/\\\\/g, '/')
   if (clean === '') {
     return Promise.resolve(null)
   }
-  return tryNative(async () => {
-    const payload = await ReadLocalFile(clean)
-    if (payload === null || payload === '') {
-      return null
-    }
-    if (payload.startsWith('data:')) {
-      return payload
-    }
-    return `data:${backgroundMime(clean)};base64,${payload}`
-  }, null)
+  // En Android no existe el servidor /bgfile/ (el WebView sirve solo los
+  // assets embebidos, con allowFileAccess=false): la imagen se entrega como
+  // data URI, igual que ya se hace con vídeos, capturas y fuentes.
+  if (isAndroid) {
+    return tryNative(async () => {
+      const payload = await ReadLocalFile(clean)
+      if (payload === null || payload === '') {
+        return null
+      }
+      if (payload.startsWith('data:')) {
+        return payload
+      }
+      return `data:${imageMime(clean)};base64,${payload}`
+    }, null)
+  }
+  const encoded = clean
+    .split('/')
+    .filter((segment) => segment !== '')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')
+  return Promise.resolve(`/bgfile/${encoded}`)
 }
 
 // Ocultar el launcher al jugar (true sin backend).

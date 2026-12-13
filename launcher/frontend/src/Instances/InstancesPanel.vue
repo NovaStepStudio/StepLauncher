@@ -62,10 +62,6 @@
     <!-- Detalle -->
     <div v-else-if="view === 'detail'" class="instances-scroll">
       <div class="instances-page is-wide">
-        <UiButton variant="ghost" class="instances-back" @click="backToList">
-          <BackIcon :size="16" :stroke-width="2" aria-hidden="true" />
-          Volver a instancias
-        </UiButton>
         <InstanceDetail :key="selectedName" :name="selectedName" @back="backToList" @deleted="afterDeleted" />
       </div>
     </div>
@@ -174,9 +170,12 @@
                 :downloading="downloadForInstance(entry.name)"
                 :download-percent="downloadPercentFor(entry.name)"
                 :layout="layout"
+                :description="descriptionFor(entry.name)"
                 @open="openDetail(entry.name)"
                 @play="playFromCard(entry.name)"
                 @toggle="toggleCardFlag(entry, $event)"
+                @deleted="refresh"
+                @changed="refresh"
               />
             </div>
           </UiMotion>
@@ -242,6 +241,7 @@ const {
   sorted,
   summary,
   iconUrlFor,
+  descriptionFor,
   bannerUrlFor,
   loaderLabelFor,
   playVersionFor,

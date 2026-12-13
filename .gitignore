@@ -1,15 +1,59 @@
-bin
-dist
-node_modules
-launcher/build/linux/appimage/build
-launcher/build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# StepLauncher — reglas comunes del monorepo.
+# Solo se ignoran artefactos generados, dependencias y secretos.
+# Lo que el proyecto necesita para compilar (assets, bindings, parches,
+# runtime, News, recursos y configuración) NO se ignora.
 
-*.wrangler
-*.bindings-tmp
-*.env
-*.task
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+
+# Temporales de análisis y herramientas
+.tmp_*/
+tmp-*/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.keys/
+*.devvars.txt
+*.secret.txt
 *.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
 
-!api/wrangler.jsonc
-!website/wrangler.jsonc
-!yggdrasil/wrangler.jsonc
+# Dependencias y cachés de paquetes
+node_modules/
+.bun/
+.pnpm-store/
+
+# Salidas de compilación comunes
+dist/
+coverage/
+*.tsbuildinfo
+
+# Registros y volcados de fallos
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# Instaladores, paquetes y archivos comprimidos
+*.apk
+*.aab
+*.ipa
+*.msi
+*.dmg
+*.AppImage
+*.snap
+*.zip

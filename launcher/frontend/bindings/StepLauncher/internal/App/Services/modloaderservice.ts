@@ -12,6 +12,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
 
 export function BuildModLoaderExecution(instancePath: string, versionsDir: string, librariesPath: string): $CancellablePromise<engine$0.ExecutionPlan | null> {
@@ -52,4 +55,8 @@ export function RemoveModLoaderState(instancePath: string): $CancellablePromise<
 
 export function ResolveModLoaderVersion(loader: string, mcVersion: string, strategy: string): $CancellablePromise<string> {
     return $Call.ByID(2123754809, loader, mcVersion, strategy);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, $1: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(2675909752, eng, $1);
 }

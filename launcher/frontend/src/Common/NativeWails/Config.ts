@@ -7,6 +7,7 @@ import * as ConfigBindings from '@wailsjs/internal/App/Services/configservice'
 import type { Config } from '@wailsjs/internal/Config/models'
 import type { MinecraftConfig } from '@wailsjs/internal/Config/v1/models'
 import { tryNative } from './Calls'
+import type { GPUInfo } from './Types'
 
 // Tipos del backend que el dominio reexporta sin importar @wailsjs fuera.
 export type { Config } from '@wailsjs/internal/Config/models'
@@ -29,7 +30,12 @@ export function getMinecraftConfig(): Promise<MinecraftConfig | null> {
 let updateTail: Promise<unknown> = Promise.resolve()
 
 // Guarda la config del juego mezclada con la actual (false sin backend).
-export function updateMinecraftConfig(patch: Partial<MinecraftConfig>): Promise<boolean> {
+// androidSdlMode se añade aquí hasta que Wails regenere los modelos: solo lo
+// consume el backend para escribir el marcador del puente SDL3 antes de
+// mostrar la Surface.
+export function updateMinecraftConfig(
+  patch: Partial<MinecraftConfig> & { androidSdlMode?: boolean },
+): Promise<boolean> {
   const run = updateTail.then(() =>
     tryNative(
       async () => {
@@ -55,6 +61,12 @@ export function totalRamGB(): Promise<number> {
 // Java instalados detectados (vacío sin backend).
 export async function detectJavaInstallations(): Promise<string[]> {
   const found = await tryNative<string[] | null>(() => ConfigBindings.DetectJavaInstallations(), null)
+  return found ?? []
+}
+
+// GPU detectadas en el equipo (lista con la opción automática sin backend).
+export async function detectGPUs(): Promise<GPUInfo[]> {
+  const found = await tryNative<GPUInfo[] | null>(() => ConfigBindings.DetectGPUs(), null)
   return found ?? []
 }
 
@@ -98,6 +110,9 @@ export function javaModeToBackend(uiMode: string): string {
   if (uiMode === 'system') {
     return 'system'
   }
+  if (uiMode === 'managed') {
+    return 'managed'
+  }
   return uiMode
 }
 
@@ -111,6 +126,9 @@ export function javaModeToUI(backendMode: string): string {
   }
   if (backendMode === 'system') {
     return 'system'
+  }
+  if (backendMode === 'managed') {
+    return 'managed'
   }
   return 'auto'
 }
@@ -126,11 +144,6 @@ function setFlag(
     },
     false,
   )
-}
-
-// Buscar actualizaciones al abrir.
-export function setCheckForUpdatesOnStart(value: boolean): Promise<boolean> {
-  return setFlag(() => ConfigBindings.SetCheckForUpdatesOnStart(value))
 }
 
 // Minimizar a la bandeja al cerrar.
@@ -329,12 +342,19 @@ export function clearAllTemp(): Promise<TempCleanupResult | null> {
 export interface GameLogsSettings {
   maxLines: number
   openOnCrash: boolean
+  // Días que se conservan los registros (0 = sin límite).
+  keepDays: number
+  // Tope total de la carpeta de registros en MB (0 = sin límite).
+  maxSizeMB: number
 }
 
-// Ajustes de los registros con los valores por defecto.
+// Ajustes de los registros con los valores por defecto (de fábrica no se
+// borra nada solo: el usuario elige los topes en Almacenamiento).
 export const defaultGameLogsSettings: GameLogsSettings = {
   maxLines: 2000,
   openOnCrash: false,
+  keepDays: 0,
+  maxSizeMB: 0,
 }
 
 // Lee los ajustes del panel de registros (nulo sin backend).
@@ -347,6 +367,8 @@ export async function getGameLogsSettings(): Promise<GameLogsSettings | null> {
   return {
     maxLines: raw.maxLines ?? defaultGameLogsSettings.maxLines,
     openOnCrash: raw.openOnCrash ?? defaultGameLogsSettings.openOnCrash,
+    keepDays: raw.keepDays ?? defaultGameLogsSettings.keepDays,
+    maxSizeMB: raw.maxSizeMB ?? defaultGameLogsSettings.maxSizeMB,
   }
 }
 
@@ -359,6 +381,8 @@ export function setGameLogsSettings(patch: Partial<GameLogsSettings>): Promise<b
       await ConfigBindings.SetGameLogsConfig({
         maxLines: next.maxLines,
         openOnCrash: next.openOnCrash,
+        keepDays: next.keepDays,
+        maxSizeMB: next.maxSizeMB,
       })
       return true
     },

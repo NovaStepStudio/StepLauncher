@@ -26,15 +26,25 @@ import {
   storageSection,
 } from '@/Settings/Sections/Index'
 import { isNewsVisible, setNewsVisible } from '@/Widgets/Index'
+import { isAndroid } from '@/Common/Composables/Platform'
 import { WELCOME_STEPS } from '../../Types'
 
 // Modos de Java de la interfaz (el backend traduce al arrancar la descarga).
-const JAVA_MODES: UiSelectOption[] = [
-  { value: 'mojang', label: 'Oficial de Mojang (recomendado)' },
-  { value: 'auto', label: 'Automático' },
-  { value: 'system', label: 'Del sistema' },
-  { value: 'manual', label: 'Personalizado' },
-]
+// En Android no se ofrece el Java oficial de Mojang: se usa StepRuntime con
+// el Java del sistema/gestionado/manual.
+const JAVA_MODES: UiSelectOption[] = isAndroid
+  ? [
+      { value: 'auto', label: 'Automático' },
+      { value: 'system', label: 'Del sistema' },
+      { value: 'managed', label: 'Gestionado por el launcher' },
+      { value: 'manual', label: 'Personalizado' },
+    ]
+  : [
+      { value: 'mojang', label: 'Oficial de Mojang (recomendado)' },
+      { value: 'auto', label: 'Automático' },
+      { value: 'system', label: 'Del sistema' },
+      { value: 'manual', label: 'Personalizado' },
+    ]
 
 // Las secciones cuyos defaults definen la configuración inicial del paso.
 // Se leen de los propios datos de Ajustes (no se duplican aquí): si un día un
@@ -121,6 +131,10 @@ export function useStepConfigure() {
     try {
       const snapshot = await loadBackendSettings()
       applySnapshot(snapshot)
+      // Una config antigua puede traer el modo oficial: en Android no se ofrece.
+      if (isAndroid && (texts.value['javaMode'] === 'mojang' || texts.value['javaMode'] === 'official')) {
+        texts.value['javaMode'] = 'auto'
+      }
       maxRam.value = Math.max(2, snapshot.totalRamGB)
       javaOptions.value = javaInstallOptions(snapshot.javaOptions, snapshot.texts['javaSystemPath'] ?? '')
     } catch {

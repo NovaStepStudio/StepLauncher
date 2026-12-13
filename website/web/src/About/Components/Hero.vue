@@ -1,232 +1,305 @@
 <script setup lang="ts">
-import { IconBrandGithub } from '@tabler/icons-vue';
-import { capturaAlAzar } from '@/Common/Composables/capturas';
+import { computed, onMounted } from 'vue';
+import { IconArrowRight, IconBrandAndroid, IconBrandApple, IconBrandGithub, IconBrandWindows, IconCertificate, IconDownload, IconStar, IconTerminal2 } from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+import { useReleases } from '@/Common/Composables/useReleases';
+import { useVersion } from '@/Common/Composables/useVersion';
+import { capturaEn } from '@/Common/Composables/capturas';
 
-const captura = capturaAlAzar('Welcome');
+const captura = capturaEn('MainMenu', 0);
+const { repo, downloads, main, load } = useReleases();
+const { version, load: loadVersion } = useVersion();
+
+const formato = new Intl.NumberFormat('es-AR');
+const versionTxt = computed(() => main.value?.tag ?? (version.value || '—'));
+const descargasTxt = computed(() =>
+    typeof downloads.value === 'number' && downloads.value > 0 ? formato.format(downloads.value) : '—',
+);
+const estrellasTxt = computed(() => (repo.value.stars > 0 ? formato.format(repo.value.stars) : '—'));
+
+onMounted(() => {
+    load();
+    loadVersion();
+});
 </script>
 
 <template>
-    <div class="FirstPrew">
-        <div class="TextAndButtons">
-            <div class="AppName sl-enter" style="--sl-delay: 0s">
-                <img class="sl-float" src="../../../assets/logo-step-white.png" alt="StepLauncher" loading="eager" decoding="async" fetchpriority="high">
-                <h1>Acerca De</h1>
-            </div>
-            <div class="Badges sl-enter" style="--sl-delay: .08s">
-                <span class="BadgeMain">Open Source</span>
-                <span class="Badge">NovaStepStudio</span>
-            </div>
-            <div class="Description sl-enter" style="--sl-delay: .16s">
-                <h2>Un launcher hecho a tu medida.</h2>
-                <p>StepLauncher nació para jugar Minecraft: Java Edition sin vueltas: rápido, personalizable y con todo integrado, desde la descarga oficial del juego y los modloaders hasta tu música y tu cuenta con Yggdrasil público.</p>
-            </div>
-            <div class="Buttons sl-enter" style="--sl-delay: .24s">
-                <RouterLink class="BtnPrimary" to="/download">
-                    Descargar
-                </RouterLink>
-                <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
-                    <IconBrandGithub stroke="2" />
-                    GitHub
-                </a>
-            </div>
-            <div class="MiniInfo sl-enter" style="--sl-delay: .32s">
-                <span>Licencia GPL-3.0</span>
-                <i></i>
-                <span>Hecho con Wails + Vue</span>
-            </div>
+    <section class="AcercaHero">
+        <div class="Container">
+            <motion.div
+                class="Copy"
+                :initial="{ opacity: 0, y: 26 }"
+                :animate="{ opacity: 1, y: 0 }"
+                :transition="{ duration: 0.65, ease: [0.22, 0.61, 0.36, 1] }"
+            >
+                <span class="Tag">
+                    <IconCertificate stroke="2" />
+                    Acerca de · NovaStepStudio
+                </span>
+                <h1>Un launcher pensado para jugar, no para pelear con la interfaz.</h1>
+                <p>
+                    StepLauncher junta descarga oficial de Minecraft, instancias, mods, cuentas y personalización en
+                    una sola app nativa y gratuita. Sin launchers pesados ni diez programas dando vueltas.
+                </p>
+                <div class="Buttons">
+                    <RouterLink class="BtnPrimary" to="/download">
+                        <IconDownload stroke="2" />
+                        Descargar StepLauncher
+                        <IconArrowRight stroke="2" />
+                    </RouterLink>
+                    <a class="Btn" href="https://github.com/NovaStepStudio/StepLauncher" target="_blank" rel="noopener">
+                        <IconBrandGithub stroke="2" />
+                        Ver código
+                    </a>
+                </div>
+                <div class="Stats">
+                    <div class="Stat">
+                        <b>{{ versionTxt }}</b>
+                        <small>última versión</small>
+                    </div>
+                    <div class="Stat">
+                        <b>{{ descargasTxt }}</b>
+                        <small>descargas en GitHub</small>
+                    </div>
+                    <div class="Stat">
+                        <b><IconStar stroke="2" /> {{ estrellasTxt }}</b>
+                        <small>estrellas del repo</small>
+                    </div>
+                    <div class="Stat">
+                        <b>GPL-3.0</b>
+                        <small>licencia abierta</small>
+                    </div>
+                </div>
+                <div class="Platforms">
+                    <span><IconBrandWindows stroke="2" /> Windows</span>
+                    <span><IconBrandApple stroke="2" /> macOS</span>
+                    <span><IconTerminal2 stroke="2" /> Linux</span>
+                    <span class="Android"><IconBrandAndroid stroke="2" /> Android 15+ <i>en desarrollo</i></span>
+                </div>
+            </motion.div>
+
+            <motion.figure
+                class="Shot"
+                :initial="{ opacity: 0, y: 34 }"
+                :animate="{ opacity: 1, y: 0 }"
+                :transition="{ duration: 0.75, delay: 0.12, ease: [0.22, 0.61, 0.36, 1] }"
+            >
+                <img :src="captura" alt="Menú principal de StepLauncher en el escritorio" loading="eager" decoding="async" fetchpriority="high">
+                <figcaption>
+                    <span>Así se ve el launcher</span>
+                    <b>Instancias, mods y novedades en un solo lugar</b>
+                </figcaption>
+            </motion.figure>
         </div>
-        <div class="Image sl-fade" style="--sl-delay: .2s">
-            <img :src="captura" alt="Bienvenida de StepLauncher" loading="eager" decoding="async" fetchpriority="high">
-            <div class="ImageTag">
-                <b>Bienvenida guiada</b>
-                <small>Así arranca tu primera vez</small>
-            </div>
-        </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
-.FirstPrew{
-    position:relative;
-    width: 100%;
-    min-height: 100dvh;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 1;
-    &::after{
-        content:'';
-        position:absolute;
-        inset:0;
-        width: 100%;
-        height:100%;
-        mask: linear-gradient(#0008 50%,transparent);
-        background: linear-gradient(#000000b3,#000000b3), url('../../../assets/background/3.webp');
-        background-position: center center;
-        background-size: cover;
-        z-index: -1;
+@use '../../Home/Styles/Home' as *;
+
+.AcercaHero{
+    position: relative;
+    padding: 10rem 0 4.5rem 0;
+    overflow: clip;
+    background: #000;
+    .Container{
+        @include contenedor;
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
     }
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
-    }
-    .TextAndButtons{
-        width: 50%;
-        flex-direction:column;
-        align-items:flex-start;
-        text-align:left;
-        padding-left: 6rem;
-        gap: 1rem;
-        .AppName{
-            gap: .5rem;
+    .Copy{
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.1rem;
+        max-width: 38rem;
+        .Tag{
+            @include etiqueta;
+        }
+        h1{
+            margin: 0;
             font-family: 'Lexend';
-            img{
-                width: 5rem;
-            }
-            h1{
-                margin: 0;
-                font-size: 2.6rem;
-            }
+            font-size: clamp(2.35rem, 4.8vw, 4rem);
+            font-weight: 700;
+            line-height: 1.02;
+            letter-spacing: -.04em;
+            text-wrap: balance;
         }
-        .Badges{
-            gap: .5rem;
-            .BadgeMain,
-            .Badge{
-                font-size: .7rem;
-                padding: .25rem .65rem;
-                border-radius: 99rem;
-                border: 1px solid #ffffff25;
-                background: #ffffff0d;
-            }
-            .BadgeMain{
-                background: #fff;
-                color: #000;
-                font-weight: 700;
-                border-color: #fff;
-            }
-        }
-        .Description{
-            flex-direction:column;
-            align-items:flex-start;
-            gap: .5rem;
-            max-width: 28rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-            }
+        p{
+            @include texto;
+            max-width: 33rem;
         }
         .Buttons{
-            gap: .6rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: .55rem;
+            margin-top: .25rem;
             a{
-                display:flex;
-                justify-content:center;
-                align-items:center;
+                display: inline-flex;
+                justify-content: center;
+                align-items: center;
                 gap: .45rem;
-                padding: .6rem 1.3rem;
-                border-radius: .5rem;
-                font-size: .85rem;
+                padding: .75rem 1.35rem;
+                border-radius: 99rem;
+                border: 1px solid transparent;
+                font-size: .86rem;
                 font-weight: 600;
                 text-decoration: none;
-                transition: filter 150ms, background 150ms, transform 150ms;
+                transition: background 150ms, border-color 150ms, transform 150ms;
                 svg{
-                    width: 1.1rem;
-                    height: 1.1rem;
+                    width: 1.05rem;
+                    height: 1.05rem;
+                }
+                &:hover{
+                    transform: translateY(-1px);
                 }
             }
             .BtnPrimary{
                 background: #fff;
                 color: #000;
-                border: 1px solid #fff;
+                border-color: #fff;
                 &:hover{
-                    filter: brightness(.85);
-                    transform: translateY(-1px);
+                    background: #e6e6e6;
                 }
             }
             .Btn{
-                background: #ffffff10;
+                background: #ffffff0a;
                 color: #fff;
-                border: 1px solid #ffffff25;
+                border-color: #ffffff22;
                 &:hover{
-                    background: #ffffff1c;
-                    transform: translateY(-1px);
+                    background: #ffffff16;
                 }
             }
         }
-        .MiniInfo{
-            gap: .6rem;
-            font-size: .72rem;
-            opacity: .5;
-            i{
-                width: 3px;
-                height: 3px;
+        .Stats{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.4rem 2rem;
+            margin-top: .55rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid #ffffff12;
+            .Stat{
+                display: flex;
+                flex-direction: column;
+                gap: .2rem;
+                b{
+                    display: inline-flex;
+                    align-items: center;
+                    gap: .3rem;
+                    font-family: 'Lexend';
+                    font-size: 1.05rem;
+                    font-weight: 600;
+                    line-height: 1;
+                    svg{
+                        width: 1rem;
+                        height: 1rem;
+                        opacity: .75;
+                    }
+                }
+                small{
+                    font-size: .66rem;
+                    color: #ffffff5e;
+                }
+            }
+        }
+        .Platforms{
+            display: flex;
+            flex-wrap: wrap;
+            gap: .45rem .7rem;
+            span{
+                display: inline-flex;
+                align-items: center;
+                gap: .35rem;
+                padding: .32rem .65rem;
+                border: 1px solid #ffffff16;
                 border-radius: 99rem;
-                background: #fff;
+                background: #ffffff06;
+                font-size: .72rem;
+                color: #ffffffa8;
+                svg{
+                    width: .95rem;
+                    height: .95rem;
+                    opacity: .8;
+                }
+                i{
+                    font-style: normal;
+                    font-size: .58rem;
+                    text-transform: uppercase;
+                    letter-spacing: .06em;
+                    color: #7ee787c7;
+                }
+                &.Android{
+                    color: #7ee787c4;
+                    border-color: #7ee7872b;
+                }
             }
         }
     }
-    .Image {
-        position: relative;
-        margin: 5rem;
+    .Shot{
+        margin: 0;
+        min-width: 0;
         img{
-            transform: perspective(120px) rotateY(-2deg);
-            border-radius: .5rem;
-            object-fit: cover;
-            width: 85dvh;
-            box-shadow: 0 0 15px #000;
-            border: 1px solid #ffffff18;
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: .85rem;
+            border: 1px solid #ffffff1c;
+            background: #000;
+            box-shadow: 0 42px 90px -38px #000;
         }
-        .ImageTag{
-            position: absolute;
-            left: 1rem;
-            bottom: 1rem;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: .1rem;
-            padding: .55rem .8rem;
-            border-radius: .5rem;
-            border: 1px solid #ffffff20;
-            background: #000000b3;
-            transform: perspective(120px) rotateY(-2deg);
-            b{
-                font-size: .75rem;
-                font-family: 'Lexend';
+        figcaption{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .35rem .8rem;
+            padding-top: .75rem;
+            span{
+                font-size: .72rem;
+                color: #ffffff52;
             }
-            small{
-                font-size: .65rem;
-                opacity: .55;
+            b{
+                font-family: 'Lexend';
+                font-size: .76rem;
+                font-weight: 600;
+                color: #ffffffa8;
             }
         }
     }
 }
-@media (max-width: 1000px){
-    .FirstPrew{
-        flex-direction:column;
-        justify-content:center;
-        gap: 1rem;
-        padding: 5rem 1.5rem 2rem 1.5rem;
-        .TextAndButtons{
-            width: 100%;
-            padding-left: 0;
-            align-items:center;
-            text-align:center;
-            .Description{
-                align-items:center;
-            }
+@include movil(1000px){
+    .AcercaHero{
+        padding-top: 8.5rem;
+        .Container{
+            grid-template-columns: 1fr;
         }
-        .Image{
-            margin: 0;
-            img{
+        .Copy{
+            max-width: 40rem;
+        }
+    }
+}
+@include movil(600px){
+    .AcercaHero{
+        padding: 7.5rem 0 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 2rem;
+        }
+        .Copy{
+            h1{
+                font-size: clamp(2rem, 10vw, 2.8rem);
+            }
+            .Buttons{
+                flex-direction: column;
+                align-items: stretch;
                 width: 100%;
-                max-width: 34rem;
+                a{
+                    width: 100%;
+                }
+            }
+            .Stats{
+                gap: 1rem 1.4rem;
             }
         }
     }

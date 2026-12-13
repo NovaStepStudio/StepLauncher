@@ -1,5 +1,6 @@
 <template>
   <div class="account-form">
+    <p class="account-form-title">Datos de la cuenta</p>
     <!-- Offline: solo pide el nombre -->
     <template v-if="kind === 'offline'">
       <p class="account-form-text">Juega sin cuenta, con un nombre de invitado.</p>
@@ -19,7 +20,7 @@
       </div>
     </template>
 
-    <!-- Yggdrasil (StepLauncher o externo): usuario + contraseña -->
+    <!-- Yggdrasil (StepLauncher o externo): entrar con la cuenta del servidor -->
     <template v-else>
       <p class="account-form-text">
         <template v-if="kind === 'steplauncher'">
@@ -29,6 +30,7 @@
           Entra con tu cuenta de ese servidor (su usuario y su contraseña).
         </template>
       </p>
+
       <div v-if="kind === 'custom'" class="account-form-field">
         <UiTextInput
           :model-value="serverUrl"
@@ -42,6 +44,7 @@
         <ServerIcon :size="15" :stroke-width="2" aria-hidden="true" />
         Servidor oficial de StepLauncher
       </div>
+
       <UiTextInput
         :model-value="identity"
         label="Email o usuario"
@@ -57,6 +60,7 @@
         :disabled="busy"
         @update:model-value="password = $event"
       />
+
       <p v-if="formError !== ''" class="account-form-error" role="alert">{{ formError }}</p>
       <div v-if="waitingLogin" class="account-form-waiting" role="status">
         <span class="account-form-spinner" aria-hidden="true" />
@@ -65,7 +69,7 @@
       <div class="account-form-actions">
         <UiButton v-if="waitingLogin" variant="ghost" @click="cancelLogin">Cancelar</UiButton>
         <UiButton v-else variant="ghost" :disabled="busy" @click="$emit('cancel')">Volver</UiButton>
-        <UiButton variant="primary" :disabled="busy" @click="submitLogin">
+        <UiButton variant="primary" :disabled="busy" @click="submitLogin()">
           {{ waitingLogin ? 'Conectando…' : 'Iniciar sesión' }}
         </UiButton>
       </div>

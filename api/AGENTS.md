@@ -37,39 +37,18 @@ Todo endpoint que lea o modifique datos del usuario debe cumplir, por orden:
 6. Tablas de usuario con RLS `auth.uid() = user_id` (USING + WITH CHECK) y prueba
    cruzada A-vs-B antes de mergear.
 
-Checklist completa: `docs/arquitectura/seguridad.md`. Si un punto falla, no se mergea.
+Si un punto falla, no se mergea.
 
 ## 3. Versionado v1, v2, v3… (nunca romper)
 
 - Toda ruta pública cuelga de `/vN`. Solo `/` (índice) vive fuera de versión.
 - Compatible (campo opcional nuevo, endpoint nuevo) → puede entrar en la misma versión.
 - Incompatible (quitar/renombrar, cambiar semántica, exigir auth nueva) → **versión nueva**
-  copiando la carpeta anterior (`src/routes/`, `src/schemas/`, `docs/api/`).
-- Deprecar = marcar `Deprecated` en `docs/api/vX/` + ADR + aviso; mantener hasta que el
-  launcher viejo deje de usarlo. Detalle: `docs/arquitectura/versionado.md`.
+  copiando la carpeta anterior (`src/routes/`, `src/schemas/`).
+- Deprecar = marcar `Deprecated` + aviso; mantener hasta que el launcher viejo
+  deje de usarlo.
 
-## 4. Documentación en `docs/` (esencial, sin excepciones)
-
-`docs/` es la memoria del proyecto: un dev debe entender decisiones y contratos sin
-preguntar. Si no está en `docs/`, no existe.
-
-```text
-docs/arquitectura/  → porqués: decisiones.md (ADRs), estructura.md, versionado.md,
-                      seguridad.md, secretos-y-entorno.md
-docs/oauth/          → TODO lo de OAuth: flujos, tokens, PKCE, sesiones, launcher desktop
-docs/cuentas/        → TODO lo de cuentas: modelo, perfil, tabla profiles
-docs/api/v1/...     → contrato HTTP exacto v1 (health.md, cuentas.md). v2 será carpeta nueva.
-```
-
-Reglas:
-
-- Endpoint nuevo/changed → actualizar `docs/api/vX/<dominio>.md` **en el mismo cambio**.
-- Decisión (librería, tabla, flujo, secreto) → ADR en `docs/arquitectura/decisiones.md`.
-- Duda de ubicación: OAuth → `docs/oauth/`; cuentas → `docs/cuentas/`; cómo versionar
-  o dónde poner un archivo → `docs/arquitectura/`; método/ruta/códigos → `docs/api/vX/`.
-- Índice y obligación de documentar: `docs/README.md`.
-
-## 5. Código abierto: disciplina de secretos antes de commit/pull
+## 4. Código abierto: disciplina de secretos antes de commit/pull
 
 - **Nada incrustado en código**: ni tokens, ni `service_role`, ni URLs con credenciales.
   Config no secreta → `vars` en `wrangler.jsonc`. Secreto → `wrangler secret put`
@@ -78,11 +57,9 @@ Reglas:
   `git diff --cached` + buscar `service_role|secret|token\s*=\s*['"]` en `src` y
   `wrangler.jsonc`. Si aparece un valor real: parar, mover a secreto y **rotarlo**
   (borrar del código no basta, queda en historial).
-- Decisión seria = documentada (ADR) + typecheck verde + docs actualizadas. Sin eso, no hay merge.
+- Decisión seria = typecheck verde. Sin eso, no hay merge.
 
-Detalle: `docs/arquitectura/secretos-y-entorno.md`.
-
-## 6. Verificación obligatoria
+## 5. Verificación obligatoria
 
 ```bash
 # Dentro de api/
@@ -91,11 +68,20 @@ bun run typecheck  # tsc --noEmit, obligatorio antes de cada PR
 bun run dev        # wrangler dev (probar / y /v1/health)
 ```
 
+## 6. Configuración pública del launcher
+
+Endpoint público (sin auth) pensado para el launcher al arrancar:
+
+- `GET /config` → `{ schemaVersion, provider, version, yggdrasilEndpoint, stepLauncherApiVersion }`.
+- `YGGDRASIL_URL` va en `vars` de `wrangler.jsonc` (producción) / `.dev.vars` (local).
+- **Regla**: si se añade o promueve una versión de la API, actualizar `version`,
+  `stepLauncherApiVersion` y (si aplica) `schemaVersion` de este endpoint, además de
+  montar la nueva versión en `src/index.ts` y el documento OpenAPI.
+
 ## 7. Añadir un endpoint (chuleta)
 
 1. Esquema Zod en `src/schemas/v1/<dominio>.ts` (si hay entrada).
 2. Ruta en `src/routes/v1/<dominio>.ts`: `rateLimit` → `requireAuth` (si es cuenta)
    → `validate*` → handler con `ok`/`fail`.
 3. Montar en `src/routes/v1/index.ts` si es dominio nuevo.
-4. Docs en `docs/api/v1/<dominio>.md` (+ `docs/cuentas/` u `docs/oauth/` si aplica).
-5. `bun run typecheck` + revisión de secretos (§5).
+4. `bun run typecheck` + revisión de secretos (§4).

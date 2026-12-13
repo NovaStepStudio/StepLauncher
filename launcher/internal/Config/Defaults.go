@@ -26,6 +26,14 @@ func defaultRAMGB() int {
 	return halfGB
 }
 
+// defaultUIScale fija el zoom inicial en 60 % para Android y 100 % para escritorio.
+func defaultUIScale() int {
+	if platform.IsAndroid() {
+		return 60
+	}
+	return 100
+}
+
 func Default() Config {
 	return Config{
 		SchemaVersion: CurrentSchemaVersion,
@@ -34,36 +42,39 @@ func Default() Config {
 			HardwareEnabled:      false,
 			HardwareAcceleration: false,
 			GPUType:              "disabled",
-			GPUPreset:            "disabled",
+			GPUPreset:            "balanced",
+			GPUDevice:            "auto",
+			GPUBackend:           "auto",
+			AndroidRenderer:      "auto",
+			LwjglStack:           "auto",
+			AndroidSdlMode:       false,
+			GPUThreading:         boolPtr(true),
 			JavaMode:             "official",
 			AuthVerify:           true,
 			WindowWidth:          854,
 			WindowHeight:         480,
 			SeparateGameDir:      boolPtr(true),
 			DetailedLogs:         true,
-			CustomClientEnabled:  false,
-			DeobfuscateClient:    false,
 		},
 		Launcher: LauncherConfig{
-			MaxRAMGB:               defaultRAMGB(),
-			MaxMbps:                0,
-			MinMbps:                0,
-			ConcurrentDownloads:    4,
-			HideLauncherOnLaunch:   true,
-			TrayOnClose:            boolPtr(true),
-			MaxRetries:             15,
-			StallTimeoutMs:         60000,
-			MaxStallRetries:        10,
-			SkipVerify:             boolPtr(true),
-			VerifyIntegrity:        boolPtr(false),
-			IntegritySector:        "todo",
-			CheckForUpdatesOnStart: true,
-			VerifyBeforeLaunch:     boolPtr(true),
-			RichPresence:           boolPtr(true),
-			DownloadJavaRuntime:    boolPtr(true),
-			NewsEnabled:            boolPtr(true),
-			NotifyInstall:          boolPtr(true),
-			NotifyLaunch:           boolPtr(true),
+			MaxRAMGB:             defaultRAMGB(),
+			MaxMbps:              0,
+			MinMbps:              0,
+			ConcurrentDownloads:  4,
+			HideLauncherOnLaunch: true,
+			TrayOnClose:          boolPtr(true),
+			MaxRetries:           15,
+			StallTimeoutMs:       60000,
+			MaxStallRetries:      10,
+			SkipVerify:           boolPtr(true),
+			VerifyIntegrity:      boolPtr(false),
+			IntegritySector:      "todo",
+			VerifyBeforeLaunch:   boolPtr(true),
+			RichPresence:         boolPtr(true),
+			DownloadJavaRuntime:  boolPtr(!platform.IsAndroid()),
+			NewsEnabled:          boolPtr(true),
+			NotifyInstall:        boolPtr(true),
+			NotifyLaunch:         boolPtr(true),
 		},
 		ExtraData: ExtraData{
 			Assets:       FileAssets,
@@ -74,7 +85,7 @@ func Default() Config {
 		},
 		FirstLaunch: true,
 		Personalization: Personalization{
-			UIScale: 100,
+			UIScale: defaultUIScale(),
 			Background: BackgroundConfig{
 				Type:            "none",
 				ImagePath:       "",
@@ -97,6 +108,10 @@ func Default() Config {
 			// (que explica la causa). El panel de registros se abre a mano
 			// o con el botón "Ver registro completo" del informe.
 			OpenOnCrash: false,
+			// Sin límites de fábrica: los registros se conservan hasta que
+			// el usuario decida recortarlos desde Ajustes > Almacenamiento.
+			KeepDays:  0,
+			MaxSizeMB: 0,
 		},
 	}
 }

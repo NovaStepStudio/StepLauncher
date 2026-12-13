@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"StepLauncher/internal/Config/Version"
 	"StepLauncher/internal/Game/Downloads"
 )
 
@@ -50,6 +51,16 @@ type Client struct {
 	http    *http.Client
 	baseURL string
 	root    string
+	// Versión de Minecraft a reportar al servidor (vacío = no se reporta).
+	// La fija quien lanza el juego antes de Authenticate/Refresh; el login
+	// desde el panel no la conoce y solo reporta la versión del launcher.
+	mcVersion string
+}
+
+// SetMCVersion fija la versión de Minecraft que se reporta en el próximo
+// Authenticate/Refresh (actividad que el servidor guarda en la cuenta).
+func (c *Client) SetMCVersion(v string) {
+	c.mcVersion = v
 }
 
 func New(baseURL string) (*Client, error) {
@@ -187,6 +198,14 @@ func (c *Client) Authenticate(ctx context.Context, username, password, clientTok
 		"clientToken": clientToken,
 		"requestUser": true,
 	}
+	// Actividad para el servidor: versión del launcher (siempre) y de
+	// Minecraft si quien lanza la fijó con SetMCVersion.
+	if version.AppVersion != "" {
+		body["launcherVersion"] = version.AppVersion
+	}
+	if c.mcVersion != "" {
+		body["mcVersion"] = c.mcVersion
+	}
 	var out AuthResult
 	if err := c.do(ctx, "authenticate", body, &out); err != nil {
 		return nil, err
@@ -198,6 +217,15 @@ func (c *Client) Validate(ctx context.Context, accessToken, clientToken string) 
 	body := map[string]any{
 		"accessToken": accessToken,
 		"clientToken": clientToken,
+	}
+	// Actividad para el servidor igual que en authenticate/refresh: validar
+	// es lo que el launcher hace al lanzar con la sesión aún vigente, así que
+	// sin esto esos lanzamientos nunca llegan a la cuenta.
+	if version.AppVersion != "" {
+		body["launcherVersion"] = version.AppVersion
+	}
+	if c.mcVersion != "" {
+		body["mcVersion"] = c.mcVersion
 	}
 	req, err := c.newRequest(ctx, "validate", body)
 	if err != nil {
@@ -225,6 +253,12 @@ func (c *Client) Refresh(ctx context.Context, accessToken, clientToken string, p
 		"accessToken": accessToken,
 		"clientToken": clientToken,
 		"requestUser": true,
+	}
+	if version.AppVersion != "" {
+		body["launcherVersion"] = version.AppVersion
+	}
+	if c.mcVersion != "" {
+		body["mcVersion"] = c.mcVersion
 	}
 	if prof != nil {
 		body["selectedProfile"] = prof

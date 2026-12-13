@@ -1,0 +1,140 @@
+// Bastidor: un visor con cuatro escuadras que se dibujan alrededor del nombre.
+// Líneas finas, superficies planas y jerarquía tipográfica; sin resplandores.
+.intro-bastidor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.intro-bastidor-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(36rem, 84vw);
+  height: min(25rem, 62vh);
+}
+
+.intro-bastidor-corner {
+  position: absolute;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--sl-intro-accent, var(--color-primary));
+  border-style: solid;
+  border-width: 0;
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    transform 700ms var(--ui-ease),
+    opacity var(--ui-duration-fast) var(--ui-ease);
+
+  &.is-tl {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+    transition-delay: 80ms;
+  }
+
+  &.is-tr {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+    transition-delay: 180ms;
+  }
+
+  &.is-br {
+    right: 0;
+    bottom: 0;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    transition-delay: 280ms;
+  }
+
+  &.is-bl {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    transition-delay: 380ms;
+  }
+}
+
+.intro-bastidor.is-ready .intro-bastidor-corner {
+  opacity: 0.65;
+  transform: scale(1);
+}
+
+.intro-bastidor-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: min(16rem, 60vw);
+}
+
+.intro-bastidor-overline {
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5em;
+  opacity: 0;
+  transition: opacity 600ms var(--ui-ease);
+  transition-delay: 480ms;
+}
+
+.intro-bastidor.is-ready .intro-bastidor-overline {
+  opacity: 1;
+}
+
+.intro-bastidor-word {
+  color: var(--color-text);
+  font-family: var(--sl-intro-font, var(--font-display));
+  font-size: calc(clamp(1.6rem, 5vw, 3rem) * var(--sl-intro-scale, 1));
+  font-weight: var(--sl-intro-weight, 700);
+  letter-spacing: var(--sl-intro-spacing, 0);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 700ms var(--ui-ease),
+    transform 700ms var(--ui-ease);
+  transition-delay: 240ms;
+}
+
+.intro-bastidor.is-ready .intro-bastidor-word {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-bastidor-rule {
+  width: 100%;
+  height: 1px;
+  background: var(--sl-intro-accent, var(--color-primary));
+  opacity: 0.6;
+  transform: scaleX(0);
+  transition: transform 700ms var(--ui-ease);
+  transition-delay: 400ms;
+}
+
+.intro-bastidor.is-ready .intro-bastidor-rule {
+  transform: scaleX(1);
+}
+
+.intro-bastidor-sub {
+  color: var(--color-text-faint);
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  opacity: 0;
+  transition: opacity 600ms var(--ui-ease);
+  transition-delay: 580ms;
+}
+
+.intro-bastidor.is-ready .intro-bastidor-sub {
+  opacity: 1;
+}

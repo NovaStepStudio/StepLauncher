@@ -1,195 +1,201 @@
 <script setup lang="ts">
-import { IconBolt, IconFeather, IconDevices, IconRocket } from '@tabler/icons-vue';
-import { capturaAlAzar } from '@/Common/Composables/capturas';
-
-const captura = capturaAlAzar('Playing');
+import {
+    IconAlertTriangle,
+    IconArrowRight,
+    IconBolt,
+    IconDownload,
+    IconFileText,
+    IconRocket,
+} from '@tabler/icons-vue';
+import { motion } from 'motion-v';
+import CapturaCarrusel from './CapturaCarrusel.vue';
+import { useParallax } from '../Composables/useParallax';
+const { objetivo, y: mediaY } = useParallax(20);
 </script>
 
 <template>
-    <div class="Performance" v-reveal>
-        <div class="Head">
-            <div class="Tag">
-                <IconRocket stroke="2" />
-                <span>Rendimiento</span>
+    <section ref="objetivo" class="Engine" id="engine" v-reveal>
+        <div class="Container">
+            <div class="Head">
+                <span class="Tag">
+                    <IconBolt stroke="2" />
+                    Motor y rendimiento
+                </span>
+                <h2>Rápido por dentro, simple por fuera.</h2>
+                <p>App nativa con Wails + Go: descarga en serio, lanza con el Java correcto y te muestra qué pasó cuando algo falla.</p>
             </div>
-            <div class="Description">
-                <h2>Rápido, liviano y multiplataforma.</h2>
-                <p>App nativa hecha con Wails + Go: arranca rápido, descarga en serio y corre en tu sistema, sea cual sea.</p>
-            </div>
-        </div>
-        <div class="Cards sl-stagger">
-            <div class="Card">
-                <span class="CardIcon"><IconBolt stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Rápido de verdad</b>
-                    <small>Descargas concurrentes de 1 a 16 hilos, con pausa, reanudación y verificación SHA1.</small>
+
+            <div class="Cards">
+                <div class="Card">
+                    <span class="CardIcon"><IconDownload stroke="2" /></span>
+                    <div class="CardTxt">
+                        <b>Descargas de verdad</b>
+                        <small>De 1 a 8 hilos, pausa real, reanudación por rangos, límite de velocidad, reintentos y verificación SHA1.</small>
+                    </div>
+                    <span class="CardTag">1–8 hilos</span>
+                </div>
+                <div class="Card">
+                    <span class="CardIcon"><IconRocket stroke="2" /></span>
+                    <div class="CardTxt">
+                        <b>Lanzamiento preciso</b>
+                        <small>Detección de Java (auto, sistema, oficial o custom), classpath, natives y argumentos JVM/juego.</small>
+                    </div>
+                    <span class="CardTag">Java auto</span>
+                </div>
+                <div class="Card">
+                    <span class="CardIcon"><IconAlertTriangle stroke="2" /></span>
+                    <div class="CardTxt">
+                        <b>Crash con causa real</b>
+                        <small>Informe de caída con el motivo concreto, no un cartel genérico, y acceso directo a los registros.</small>
+                    </div>
+                    <span class="CardTag">Diagnóstico</span>
+                </div>
+                <div class="Card">
+                    <span class="CardIcon"><IconFileText stroke="2" /></span>
+                    <div class="CardTxt">
+                        <b>Logs en vivo</b>
+                        <small>Consola del launcher y del juego en tiempo real, con historial para revisar lo que pasó.</small>
+                    </div>
+                    <span class="CardTag">Tiempo real</span>
                 </div>
             </div>
-            <div class="Card">
-                <span class="CardIcon"><IconFeather stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Liviano</b>
-                    <small>Binario nativo sin Electron pesado. Interfaz Vue fluida que no come RAM.</small>
-                </div>
-            </div>
-            <div class="Card">
-                <span class="CardIcon"><IconDevices stroke="2" /></span>
-                <div class="CardTxt">
-                    <b>Multiplataforma</b>
-                    <small>Windows, Linux y macOS con la misma experiencia y tus datos donde elijas.</small>
-                </div>
-            </div>
+
+            <motion.div class="Media" :style="{ y: mediaY }">
+                <CapturaCarrusel dominio="Download" :inicial="1" alt="Descarga de una versión de Minecraft en StepLauncher" />
+            </motion.div>
+
+            <RouterLink class="Link" to="/docs/descargas">
+                Cómo funcionan las descargas
+                <IconArrowRight stroke="2" />
+            </RouterLink>
         </div>
-        <div class="Image">
-            <img :src="captura" alt="Menú de juego de StepLauncher" loading="lazy" decoding="async">
-            <div class="ImageTag">
-                <b>Listo para jugar</b>
-                <small>Detecta tu Java y a jugar</small>
-            </div>
-        </div>
-    </div>
+    </section>
 </template>
 
 <style scoped lang="scss">
-.Performance{
-    width: calc(100% - 10rem);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 4rem 0;
-    margin: auto;
-    gap: 1.5rem;
-    div{
-        display:flex;
-        justify-content:center;
-        align-items:center;
+@use '../Styles/Home' as *;
+
+.Engine{
+    @include seccion;
+    background: #000;
+    .Container{
+        @include contenedor;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2.2rem;
     }
     .Head{
-        flex-direction:column;
-        gap: 1rem;
-        text-align:center;
-        .Tag{
-            gap: .4rem;
-            font-size: .7rem;
-            text-transform: uppercase;
-            letter-spacing: .12em;
-            padding: .25rem .65rem;
-            border-radius: 99rem;
-            border: 1px solid #ffffff25;
-            background: #ffffff0d;
-            opacity: .85;
-            svg{
-                width: .95rem;
-                height: .95rem;
-            }
-        }
-        .Description{
-            flex-direction:column;
-            gap: .5rem;
-            h2{
-                margin: 0;
-                font-family: 'Lexend';
-                font-size: 1.6rem;
-                font-weight: 600;
-            }
-            p{
-                margin: 0;
-                font-size: .9rem;
-                line-height: 1.6;
-                opacity: .65;
-                max-width: 32rem;
-            }
-        }
+        @include cabecera;
+        align-items: center;
+        text-align: center;
     }
     .Cards{
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: .8rem;
-        align-items:stretch;
         width: 100%;
-        max-width: 60rem;
-        .Card{
-            flex: 1;
-            align-items:flex-start;
-            gap: .7rem;
-            padding: .9rem 1rem;
-            border-radius: .7rem;
-            border: 1px solid #ffffff14;
-            background: #ffffff08;
-            .CardIcon{
-                display:flex;
-                justify-content:center;
-                align-items:center;
-                width: 2.4rem;
-                height: 2.4rem;
-                border-radius: .55rem;
-                background: #ffffff10;
-                border: 1px solid #ffffff14;
-                flex-shrink: 0;
-                svg{
-                    width: 1.2rem;
-                    height: 1.2rem;
-                }
-            }
-            .CardTxt{
-                flex-direction:column;
-                align-items:flex-start;
-                text-align:left;
-                gap: .3rem;
-                b{
-                    font-size: .82rem;
-                    font-family: 'Lexend';
-                }
-                small{
-                    font-size: .72rem;
-                    opacity: .55;
-                    line-height: 1.5;
-                }
-            }
-        }
+        max-width: 70rem;
     }
-    .Image{
-        position: relative;
-        margin-top: 1rem;
-        img{
-            border-radius: .5rem;
-            object-fit: cover;
-            width: 120dvh;
-            max-width: 100%;
-            box-shadow: 0 0 15px #000;
-            border: 1px solid #ffffff18;
+    .Card{
+        @include tarjeta;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .6rem;
+        padding: 1rem;
+        transition: background 160ms, border-color 160ms, transform 160ms;
+        &:hover{
+            background: #ffffff09;
+            border-color: #ffffff22;
+            transform: translateY(-2px);
         }
-        .ImageTag{
-            position: absolute;
-            left: 1rem;
-            bottom: 1rem;
+        .CardIcon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 2.2rem;
+            height: 2.2rem;
+            border-radius: .55rem;
+            border: 1px solid #ffffff15;
+            background: #ffffff09;
+            svg{
+                width: 1.1rem;
+                height: 1.1rem;
+                opacity: .85;
+            }
+        }
+        .CardTxt{
+            display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            gap: .1rem;
-            padding: .55rem .8rem;
-            border-radius: .5rem;
-            border: 1px solid #ffffff20;
-            background: #000000b3;
+            gap: .25rem;
             b{
-                font-size: .75rem;
                 font-family: 'Lexend';
+                font-size: .86rem;
+                font-weight: 600;
             }
             small{
-                font-size: .65rem;
-                opacity: .55;
+                font-size: .74rem;
+                line-height: 1.55;
+                color: #ffffff7a;
             }
+        }
+        .CardTag{
+            margin-top: auto;
+            padding-top: .35rem;
+            font-size: .62rem;
+            color: #ffffff5e;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+    }
+    .Media{
+        position: relative;
+        width: 100%;
+        max-width: 70rem;
+    }
+    .Link{
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        padding: .5rem .2rem;
+        font-size: .8rem;
+        font-weight: 600;
+        color: #ffffffa8;
+        text-decoration: none;
+        transition: color 150ms, gap 150ms;
+        svg{
+            width: 1rem;
+            height: 1rem;
+        }
+        &:hover{
+            color: #fff;
+            gap: .6rem;
         }
     }
 }
-@media (max-width: 1000px){
-    .Performance{
-        width: calc(100% - 3rem);
-        padding: 3rem 1.5rem;
+@include movil(1000px){
+    .Engine{
         .Cards{
-            flex-direction:column;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-        .Image{
-            img{
-                width: 100%;
-                max-width: 34rem;
+    }
+}
+@include movil(600px){
+    .Engine{
+        padding: 3.5rem 0;
+        .Container{
+            width: calc(100% - 2rem);
+            gap: 1.8rem;
+        }
+        .Cards{
+            grid-template-columns: 1fr;
+            gap: .65rem;
+        }
+        .Card{
+            padding: .85rem;
+            .CardTxt small{
+                font-size: .72rem;
             }
         }
     }

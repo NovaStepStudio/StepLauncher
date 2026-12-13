@@ -257,7 +257,7 @@ func (e *Engine) indexIntegrity(ctx context.Context, scope, globalDir, instances
 					Libraries: true,
 					Natives:   true,
 					Assets:    true,
-					Java:      true,
+					Java:      e.config.Get().DownloadJavaEnabled(),
 				}
 				dlCfg := downloads.Config{
 					WorkDir:      globalDir,
@@ -324,7 +324,7 @@ func (e *Engine) indexIntegrity(ctx context.Context, scope, globalDir, instances
 						Libraries:          true,
 						Natives:            true,
 						Assets:             true,
-						Java:               true,
+						Java:               e.config.Get().DownloadJavaEnabled(),
 						InstanceVersionDir: instVerDir,
 					}
 					dlCfg := downloads.Config{

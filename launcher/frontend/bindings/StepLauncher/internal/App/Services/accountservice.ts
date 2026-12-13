@@ -12,7 +12,14 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as app$0 from "../models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as engine$0 from "../Engine/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
 
 export function CancelAuthlibLogin(): $CancellablePromise<void> {
     return $Call.ByID(1053966688);
@@ -40,6 +47,15 @@ export function GetAccount(id: string): $CancellablePromise<engine$0.AccountInfo
 
 export function GetAccountAssets(id: string): $CancellablePromise<void> {
     return $Call.ByID(107062086, id);
+}
+
+/**
+ * GetAccountCosmetics obtiene (a través del backend, evitando CORS) la skin y
+ * la capa equipadas en un servidor Yggdrasil a partir del UUID del jugador.
+ * Devuelve URLs vacías si el perfil no tiene texturas, sin error.
+ */
+export function GetAccountCosmetics(uuid: string, authServerUrl: string): $CancellablePromise<$models.AccountCosmetics | null> {
+    return $Call.ByID(1279950081, uuid, authServerUrl);
 }
 
 export function GetAccountsAutoRefresh(): $CancellablePromise<boolean> {
@@ -90,6 +106,10 @@ export function ResolveAccountCredentials(id: string): $CancellablePromise<engin
     return $Call.ByID(1652221751, id);
 }
 
+export function SetAccountCustomProperty(id: string, key: string, value: string): $CancellablePromise<void> {
+    return $Call.ByID(2871993057, id, key, value);
+}
+
 export function SetAccountsAutoRefresh(v: boolean): $CancellablePromise<void> {
     return $Call.ByID(1100637346, v);
 }
@@ -106,6 +126,10 @@ export function SetRichPresenceEnabled(v: boolean): $CancellablePromise<void> {
  */
 export function SetRichPresenceState(section: string, target: string): $CancellablePromise<void> {
     return $Call.ByID(3050590224, section, target);
+}
+
+export function SetRuntime(eng: engine$0.Engine | null, handler: app$0.App | null): $CancellablePromise<void> {
+    return $Call.ByID(3674042168, eng, handler);
 }
 
 export function SetSelectedAccount(id: string): $CancellablePromise<void> {

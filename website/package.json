@@ -12,23 +12,24 @@
     "deploy": "bun run build && bunx wrangler pages deploy dist --project-name steplauncher"
   },
   "dependencies": {
-    "marked": "^18.0.13",
+    "marked": "^18.4.1",
+    "motion-v": "^2.14.0",
     "skinview3d": "^3.4.2",
-    "vue": "^3.5.42",
-    "vue-router": "^5.3.1"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.1"
   },
   "devDependencies": {
-    "@tabler/icons-vue": "^3.47.0",
-    "@tsconfig/node24": "^24.0.5",
-    "@types/node": "^24.13.4",
-    "@vitejs/plugin-vue": "^6.0.8",
+    "@tabler/icons-vue": "^3.57.0",
+    "@tsconfig/node24": "^24.0.6",
+    "@types/node": "^24.19.5",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",
-    "npm-run-all2": "^9.0.3",
-    "sass-embedded": "^1.104.1",
-    "typescript": "~6.0.0",
-    "vite": "^8.2.2",
+    "npm-run-all2": "^9.1.0",
+    "sass-embedded": "^1.109.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.2",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.11",
+    "vue-tsc": "^3.4.1",
     "wrangler": "4.135.0"
   },
   "engines": {
