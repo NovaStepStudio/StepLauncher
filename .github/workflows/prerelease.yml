@@ -1,4 +1,4 @@
-name: Build Prerelease Draft
+name: Build Prerelease
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
         required: false
         default: ""
 
-# Evita que dos ejecuciones peleen por el mismo draft a la vez.
+# Evita que dos ejecuciones peleen por la misma prerelease a la vez.
 concurrency:
   group: prerelease-${{ github.ref }}
   cancel-in-progress: false
@@ -151,7 +151,7 @@ jobs:
       # Se instalan ambos pares (35 y 36) + el NDK pineado, con licencias aceptadas por la action.
       - name: Setup JDK 21 (Android)
         if: matrix.os == 'android'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -279,6 +279,23 @@ jobs:
         working-directory: launcher/frontend
         run: bun install --frozen-lockfile
 
+      # Los bindings de Android se generan analizando paquetes con cgo (import "C", jni.h):
+      # con el gcc del runner aparecen errores "could not import C (no metadata for C)".
+      # Se fija el entorno completo de cross-compile (NDK) solo para Build/Package.
+      - name: Entorno CGO de Android para el build
+        if: matrix.os == 'android'
+        shell: bash
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/.android/sdk}}"
+          TOOLCHAIN="$SDK_ROOT/ndk/26.3.11579264/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          echo "GOOS=android" >> "$GITHUB_ENV"
+          echo "GOARCH=arm64" >> "$GITHUB_ENV"
+          echo "CGO_ENABLED=1" >> "$GITHUB_ENV"
+          echo "CC=$TOOLCHAIN/aarch64-linux-android21-clang" >> "$GITHUB_ENV"
+          echo "CXX=$TOOLCHAIN/aarch64-linux-android21-clang++" >> "$GITHUB_ENV"
+          "$TOOLCHAIN/aarch64-linux-android21-clang" --version | head -n 1
+
       - name: Build ${{ matrix.name }}
         working-directory: launcher
         shell: bash
@@ -395,11 +412,11 @@ jobs:
           retention-days: 7
 
   # ───────────────────────────────────────────────────────────────
-  # Draft único: junta las 7 plataformas (desktop + Android), genera checksums +
-  # latest.yml/latest.json y crea UN solo draft dev con gh CLI.
+  # Publicación única: junta las 7 plataformas (desktop + Android), genera checksums +
+  # latest.yml/latest.json y publica la prerelease directo con gh CLI, sin draft intermedio.
   # ───────────────────────────────────────────────────────────────
-  draft:
-    name: Crear Draft Prerelease
+  publish:
+    name: Publicar Prerelease
     needs: prerelease
     runs-on: ubuntu-24.04
     permissions:
@@ -537,7 +554,7 @@ jobs:
           PYEOF
           ls -lh all-dist/
 
-      - name: Componer cuerpo del draft dev
+      - name: Componer cuerpo de la prerelease
         shell: bash
         env:
           TAG: ${{ steps.meta.outputs.tag }}
@@ -591,7 +608,7 @@ jobs:
           } > body.md
           wc -l body.md all-dist/latest.yml
 
-      - name: Crear o actualizar draft dev y subir assets
+      - name: Publicar prerelease y subir assets
         shell: bash
         env:
           TAG: ${{ steps.meta.outputs.tag }}
@@ -599,16 +616,16 @@ jobs:
         run: |
           set -e
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "→ El draft $TAG ya existe, se actualiza"
-            gh release edit "$TAG" --draft --prerelease \
+            echo "→ La prerelease $TAG ya existe: se actualiza y se publica (--draft=false)"
+            gh release edit "$TAG" --draft=false --prerelease \
               --title "StepLauncher $TAG (DEV #${{ github.run_number }})" \
               --notes-file body.md
           else
-            echo "→ Creando draft $TAG"
-            gh release create "$TAG" --draft --prerelease \
+            echo "→ Publicando prerelease $TAG"
+            gh release create "$TAG" --prerelease \
               --title "StepLauncher $TAG (DEV #${{ github.run_number }})" \
               --notes-file body.md
           fi
           echo "→ Subiendo assets (binarios + instaladores + latest.yml/json + checksums)"
           gh release upload "$TAG" all-dist/* --clobber
-          echo "✓ Draft listo: $(gh release view "$TAG" --json url -q '.url')"
+          echo "✓ Prerelease publicada: $(gh release view "$TAG" --json url -q '.url')"

@@ -21,6 +21,7 @@
 /build/android/app/build/
 /build/android/build/
 /build/android/gen/
+/build/android/app/src/main/jniLibs/arm64-v8a/libwails.so
 /build/android/overlay.json
 /build/android/local.properties
 /build/android/app/src/main/assets/

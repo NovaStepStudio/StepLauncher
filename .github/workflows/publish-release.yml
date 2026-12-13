@@ -1,5 +1,9 @@
 name: Publish Release
 
+# Rescate manual: los workflows de build ya publican directo (release y
+# prerelease), así que este workflow solo hace falta si una release quedó
+# en draft por algún motivo (por ejemplo, un draft creado a mano).
+
 on:
   workflow_dispatch:
     inputs:

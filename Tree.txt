@@ -1,0 +1,1881 @@
+.
+├── AGENTS.md
+├── api
+│   ├── AGENTS.md
+│   ├── bun.lock
+│   ├── db
+│   │   ├── README.md
+│   │   └── v1
+│   │       ├── 01_profiles.sql
+│   │       ├── 02_storage.sql
+│   │       ├── install.sql
+│   │       ├── README.md
+│   │       └── verify.sql
+│   ├── docs
+│   │   ├── api
+│   │   │   └── v1
+│   │   │       ├── auth.md
+│   │   │       ├── cuentas.md
+│   │   │       ├── health.md
+│   │   │       └── README.md
+│   │   ├── arquitectura
+│   │   │   ├── decisiones.md
+│   │   │   ├── estructura.md
+│   │   │   ├── secretos-y-entorno.md
+│   │   │   ├── seguridad.md
+│   │   │   └── versionado.md
+│   │   ├── cuentas
+│   │   │   └── README.md
+│   │   ├── oauth
+│   │   │   └── README.md
+│   │   └── README.md
+│   ├── package.json
+│   ├── README.md
+│   ├── scripts
+│   │   └── build-db-bundle.ts
+│   ├── src
+│   │   ├── env.ts
+│   │   ├── index.ts
+│   │   ├── lib
+│   │   │   ├── images.ts
+│   │   │   ├── openapi.ts
+│   │   │   ├── respond.ts
+│   │   │   └── supabase.ts
+│   │   ├── middleware
+│   │   │   ├── auth.ts
+│   │   │   ├── cors.ts
+│   │   │   ├── rate-limit.ts
+│   │   │   ├── request-id.ts
+│   │   │   ├── security-headers.ts
+│   │   │   └── validate.ts
+│   │   ├── routes
+│   │   │   ├── config.ts
+│   │   │   ├── openapi.ts
+│   │   │   └── v1
+│   │   │       ├── accounts.ts
+│   │   │       ├── auth.ts
+│   │   │       ├── health.ts
+│   │   │       ├── index.ts
+│   │   │       └── service.ts
+│   │   ├── schemas
+│   │   │   └── v1
+│   │   │       ├── account.ts
+│   │   │       ├── auth.ts
+│   │   │       └── service.ts
+│   │   └── types
+│   │       └── app.ts
+│   ├── tsconfig.json
+│   └── wrangler.jsonc
+├── branding
+│   ├── appicon-black.png
+│   ├── appicon-neon.png
+│   ├── appicon-nobg-white.png
+│   ├── appicon-normal.png
+│   ├── appicon-tray.png
+│   ├── appicon-white.png
+│   ├── banner-001.png
+│   ├── banner-002.png
+│   ├── banner-003-rectangle.png
+│   └── Rich-Presence-v1.png
+├── CODE_OF_CONDUCT.md
+├── launcher
+│   ├── AGENTS.md
+│   ├── AndroidPatches
+│   │   ├── app
+│   │   │   └── src
+│   │   │       └── main
+│   │   │           ├── AndroidManifest.xml
+│   │   │           ├── java
+│   │   │           │   ├── com
+│   │   │           │   │   └── wails
+│   │   │           │   │       └── app
+│   │   │           │   │           ├── MainActivity.java
+│   │   │           │   │           ├── WailsBridge.java
+│   │   │           │   │           └── WailsJSBridge.java
+│   │   │           │   └── org
+│   │   │           │       ├── libsdl
+│   │   │           │       │   └── app
+│   │   │           │       │       ├── HIDDeviceBLESteamController.java
+│   │   │           │       │       ├── HIDDevice.java
+│   │   │           │       │       ├── HIDDeviceManager.java
+│   │   │           │       │       ├── HIDDeviceUSB.java
+│   │   │           │       │       ├── SDLActivity.java
+│   │   │           │       │       ├── SDLAudioManager.java
+│   │   │           │       │       ├── SDLControllerManager.java
+│   │   │           │       │       ├── SDLDummyEdit.java
+│   │   │           │       │       ├── SDLInputConnection.java
+│   │   │           │       │       ├── SDL.java
+│   │   │           │       │       ├── SDLSensorManager.java
+│   │   │           │       │       └── SDLSurface.java
+│   │   │           │       └── lwjgl
+│   │   │           │           └── glfw
+│   │   │           │               └── CallbackBridge.java
+│   │   │           └── res
+│   │   │               ├── mipmap-anydpi-v26
+│   │   │               │   ├── ic_launcher_round.xml
+│   │   │               │   └── ic_launcher.xml
+│   │   │               ├── mipmap-hdpi
+│   │   │               │   ├── ic_launcher.png
+│   │   │               │   └── ic_launcher_round.png
+│   │   │               ├── mipmap-mdpi
+│   │   │               │   ├── ic_launcher.png
+│   │   │               │   └── ic_launcher_round.png
+│   │   │               ├── mipmap-xhdpi
+│   │   │               │   ├── ic_launcher.png
+│   │   │               │   └── ic_launcher_round.png
+│   │   │               ├── mipmap-xxhdpi
+│   │   │               │   ├── ic_launcher_foreground.png
+│   │   │               │   ├── ic_launcher.png
+│   │   │               │   └── ic_launcher_round.png
+│   │   │               ├── mipmap-xxxhdpi
+│   │   │               │   ├── ic_launcher.png
+│   │   │               │   └── ic_launcher_round.png
+│   │   │               ├── values
+│   │   │               │   ├── colors.xml
+│   │   │               │   ├── strings.xml
+│   │   │               │   └── themes.xml
+│   │   │               └── xml
+│   │   │                   └── file_paths.xml
+│   │   └── LEEME.md
+│   ├── build
+│   │   ├── android
+│   │   │   ├── app
+│   │   │   │   ├── build.gradle
+│   │   │   │   ├── proguard-rules.pro
+│   │   │   │   └── src
+│   │   │   │       └── main
+│   │   │   │           ├── AndroidManifest.xml
+│   │   │   │           ├── java
+│   │   │   │           │   ├── com
+│   │   │   │           │   │   └── wails
+│   │   │   │           │   │       └── app
+│   │   │   │           │   │           ├── MainActivity.java
+│   │   │   │           │   │           ├── WailsBridge.java
+│   │   │   │           │   │           ├── WailsForegroundService.java
+│   │   │   │           │   │           ├── WailsJSBridge.java
+│   │   │   │           │   │           └── WailsPathHandler.java
+│   │   │   │           │   └── org
+│   │   │   │           │       ├── libsdl
+│   │   │   │           │       │   └── app
+│   │   │   │           │       │       ├── HIDDeviceBLESteamController.java
+│   │   │   │           │       │       ├── HIDDevice.java
+│   │   │   │           │       │       ├── HIDDeviceManager.java
+│   │   │   │           │       │       ├── HIDDeviceUSB.java
+│   │   │   │           │       │       ├── SDLActivity.java
+│   │   │   │           │       │       ├── SDLAudioManager.java
+│   │   │   │           │       │       ├── SDLControllerManager.java
+│   │   │   │           │       │       ├── SDLDummyEdit.java
+│   │   │   │           │       │       ├── SDLInputConnection.java
+│   │   │   │           │       │       ├── SDL.java
+│   │   │   │           │       │       ├── SDLSensorManager.java
+│   │   │   │           │       │       └── SDLSurface.java
+│   │   │   │           │       └── lwjgl
+│   │   │   │           │           └── glfw
+│   │   │   │           │               └── CallbackBridge.java
+│   │   │   │           ├── jniLibs
+│   │   │   │           │   └── arm64-v8a
+│   │   │   │           │       └── libwails.so
+│   │   │   │           └── res
+│   │   │   │               ├── layout
+│   │   │   │               │   └── activity_main.xml
+│   │   │   │               ├── mipmap-anydpi-v26
+│   │   │   │               │   ├── ic_launcher_round.xml
+│   │   │   │               │   └── ic_launcher.xml
+│   │   │   │               ├── mipmap-hdpi
+│   │   │   │               │   ├── ic_launcher.png
+│   │   │   │               │   └── ic_launcher_round.png
+│   │   │   │               ├── mipmap-mdpi
+│   │   │   │               │   ├── ic_launcher.png
+│   │   │   │               │   └── ic_launcher_round.png
+│   │   │   │               ├── mipmap-xhdpi
+│   │   │   │               │   ├── ic_launcher.png
+│   │   │   │               │   └── ic_launcher_round.png
+│   │   │   │               ├── mipmap-xxhdpi
+│   │   │   │               │   ├── ic_launcher_foreground.png
+│   │   │   │               │   ├── ic_launcher.png
+│   │   │   │               │   └── ic_launcher_round.png
+│   │   │   │               ├── mipmap-xxxhdpi
+│   │   │   │               │   ├── ic_launcher.png
+│   │   │   │               │   └── ic_launcher_round.png
+│   │   │   │               ├── values
+│   │   │   │               │   ├── colors.xml
+│   │   │   │               │   ├── strings.xml
+│   │   │   │               │   └── themes.xml
+│   │   │   │               └── xml
+│   │   │   │                   └── file_paths.xml
+│   │   │   ├── build.gradle
+│   │   │   ├── gradle
+│   │   │   │   └── wrapper
+│   │   │   │       ├── gradle-wrapper.jar
+│   │   │   │       └── gradle-wrapper.properties
+│   │   │   ├── gradle.properties
+│   │   │   ├── gradlew
+│   │   │   ├── gradlew.bat
+│   │   │   ├── main_android.go
+│   │   │   ├── scripts
+│   │   │   │   └── deps
+│   │   │   │       └── install_deps.go
+│   │   │   ├── settings.gradle
+│   │   │   └── Taskfile.yml
+│   │   ├── appicon.icon
+│   │   │   ├── Assets
+│   │   │   │   └── wails_icon_vector.svg
+│   │   │   └── icon.json
+│   │   ├── appicon.png
+│   │   ├── apptray-nobg.png
+│   │   ├── apptray.png
+│   │   ├── config.yml
+│   │   ├── darwin
+│   │   │   ├── Assets.car
+│   │   │   ├── dmg-background.png
+│   │   │   ├── dmg-file-icon.icns
+│   │   │   ├── dmg-file-icon.png
+│   │   │   ├── icons.icns
+│   │   │   ├── Info.dev.plist
+│   │   │   ├── Info.plist
+│   │   │   └── Taskfile.yml
+│   │   ├── docker
+│   │   │   ├── Dockerfile.cross
+│   │   │   └── Dockerfile.server
+│   │   ├── linux
+│   │   │   ├── appimage
+│   │   │   │   └── build.sh
+│   │   │   ├── desktop
+│   │   │   ├── nfpm
+│   │   │   │   ├── nfpm.yaml
+│   │   │   │   └── scripts
+│   │   │   │       ├── postinstall.sh
+│   │   │   │       ├── postremove.sh
+│   │   │   │       ├── preinstall.sh
+│   │   │   │       └── preremove.sh
+│   │   │   ├── steplauncher.desktop
+│   │   │   └── Taskfile.yml
+│   │   ├── Taskfile.yml
+│   │   └── windows
+│   │       ├── icon.ico
+│   │       ├── info.json
+│   │       ├── msix
+│   │       │   ├── app_manifest.xml
+│   │       │   └── template.xml
+│   │       ├── nsis
+│   │       │   ├── project.nsi
+│   │       │   └── wails_tools.nsh
+│   │       ├── Taskfile.yml
+│   │       └── wails.exe.manifest
+│   ├── frontend
+│   │   ├── assets
+│   │   │   ├── background
+│   │   │   │   └── bg.webp
+│   │   │   ├── banner.webp
+│   │   │   ├── decorations
+│   │   │   │   ├── Alex Explore.png
+│   │   │   │   ├── Alex.png
+│   │   │   │   ├── Creeper.png
+│   │   │   │   ├── Ender Dragon.png
+│   │   │   │   ├── Friends.png
+│   │   │   │   ├── Minwi.png
+│   │   │   │   ├── Player.png
+│   │   │   │   ├── steve_and_alex.webp
+│   │   │   │   ├── SteveAndHorse.png
+│   │   │   │   ├── SteveStep.png
+│   │   │   │   └── WorkInProgress.png
+│   │   │   ├── fonts
+│   │   │   │   ├── Fredoka.woff2
+│   │   │   │   ├── Inter.woff2
+│   │   │   │   └── Lexend.woff2
+│   │   │   ├── gif
+│   │   │   │   ├── bee.gif
+│   │   │   │   ├── chicken_jockey_run.gif
+│   │   │   │   └── loading.gif
+│   │   │   ├── icons
+│   │   │   │   ├── fabric.webp
+│   │   │   │   ├── forge.webp
+│   │   │   │   ├── legacyfabric.webp
+│   │   │   │   ├── minecraft.webp
+│   │   │   │   ├── neoforge.webp
+│   │   │   │   └── quilt.webp
+│   │   │   ├── logos
+│   │   │   │   ├── adoptium.svg
+│   │   │   │   ├── curseforge.svg
+│   │   │   │   ├── modrinth.svg
+│   │   │   │   ├── mojang.svg
+│   │   │   │   └── zulu.svg
+│   │   │   ├── logo-step.webp
+│   │   │   └── logo-wails.webp
+│   │   ├── bindings
+│   │   │   ├── events
+│   │   │   │   └── index.ts
+│   │   │   ├── github.com
+│   │   │   │   └── wailsapp
+│   │   │   │       └── wails
+│   │   │   │           └── v3
+│   │   │   │               ├── internal
+│   │   │   │               │   ├── eventcreate.ts
+│   │   │   │               │   └── eventdata.d.ts
+│   │   │   │               └── pkg
+│   │   │   │                   └── services
+│   │   │   │                       └── notifications
+│   │   │   │                           ├── index.ts
+│   │   │   │                           ├── models.ts
+│   │   │   │                           └── notificationservice.ts
+│   │   │   └── StepLauncher
+│   │   │       └── internal
+│   │   │           ├── App
+│   │   │           │   ├── Engine
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── index.ts
+│   │   │           │   ├── models.ts
+│   │   │           │   └── Services
+│   │   │           │       ├── accountservice.ts
+│   │   │           │       ├── appearanceservice.ts
+│   │   │           │       ├── configservice.ts
+│   │   │           │       ├── downloadservice.ts
+│   │   │           │       ├── gameservice.ts
+│   │   │           │       ├── index.ts
+│   │   │           │       ├── instanceservice.ts
+│   │   │           │       ├── javaservice.ts
+│   │   │           │       ├── models.ts
+│   │   │           │       ├── modloaderservice.ts
+│   │   │           │       ├── modsservice.ts
+│   │   │           │       ├── stepruntimeservice.ts
+│   │   │           │       └── systemservice.ts
+│   │   │           ├── Config
+│   │   │           │   ├── Engine
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── index.ts
+│   │   │           │   ├── models.ts
+│   │   │           │   └── v1
+│   │   │           │       ├── index.ts
+│   │   │           │       └── models.ts
+│   │   │           ├── Game
+│   │   │           │   ├── Accounts
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── Downloads
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── History
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── index.ts
+│   │   │           │   ├── Instance
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── Java
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── models.ts
+│   │   │           │   ├── Modloader
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   ├── Mods
+│   │   │           │   │   ├── index.ts
+│   │   │           │   │   └── models.ts
+│   │   │           │   └── Profile
+│   │   │           │       ├── index.ts
+│   │   │           │       └── models.ts
+│   │   │           ├── Media
+│   │   │           │   └── Assets
+│   │   │           │       ├── index.ts
+│   │   │           │       └── models.ts
+│   │   │           └── System
+│   │   │               ├── Cache
+│   │   │               │   ├── index.ts
+│   │   │               │   └── models.ts
+│   │   │               ├── Fonts
+│   │   │               │   ├── index.ts
+│   │   │               │   └── models.ts
+│   │   │               ├── News
+│   │   │               │   ├── index.ts
+│   │   │               │   └── models.ts
+│   │   │               ├── Platform
+│   │   │               │   ├── index.ts
+│   │   │               │   └── models.ts
+│   │   │               └── Temp
+│   │   │                   ├── index.ts
+│   │   │                   └── models.ts
+│   │   ├── bun.lock
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── public
+│   │   │   └── favicon.svg
+│   │   ├── src
+│   │   │   ├── Accounts
+│   │   │   │   ├── AccountsPanel.ts
+│   │   │   │   ├── AccountsPanel.vue
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── AccountDashboard
+│   │   │   │   │   │   ├── AccountDashboard.ts
+│   │   │   │   │   │   ├── AccountDashboard.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── AccountDashboard.scss
+│   │   │   │   │   └── AccountForm
+│   │   │   │   │       ├── AccountForm.ts
+│   │   │   │   │       ├── AccountForm.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── AccountForm.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── OfflineGuard.ts
+│   │   │   │   ├── Store.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── AccountsPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── AnimatedIcons.d.ts
+│   │   │   ├── App.ts
+│   │   │   ├── App.vue
+│   │   │   ├── Bootstrap
+│   │   │   │   ├── Bootstrap.ts
+│   │   │   │   ├── Bootstrap.vue
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── BootstrapIntro
+│   │   │   │   │   │   ├── BootstrapIntro.ts
+│   │   │   │   │   │   ├── BootstrapIntro.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── BootstrapIntro.scss
+│   │   │   │   │   ├── IntroBastidor
+│   │   │   │   │   │   ├── IntroBastidor.ts
+│   │   │   │   │   │   ├── IntroBastidor.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── IntroBastidor.scss
+│   │   │   │   │   ├── IntroCenit
+│   │   │   │   │   │   ├── IntroCenit.ts
+│   │   │   │   │   │   ├── IntroCenit.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── IntroCenit.scss
+│   │   │   │   │   ├── IntroMarea
+│   │   │   │   │   │   ├── IntroMarea.ts
+│   │   │   │   │   │   ├── IntroMarea.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── IntroMarea.scss
+│   │   │   │   │   ├── IntroSintonia
+│   │   │   │   │   │   ├── IntroSintonia.ts
+│   │   │   │   │   │   ├── IntroSintonia.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── IntroSintonia.scss
+│   │   │   │   │   └── IntroUmbral
+│   │   │   │   │       ├── IntroUmbral.ts
+│   │   │   │   │       ├── IntroUmbral.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── IntroUmbral.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Registry.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── Bootstrap.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── Common
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── DominantColor
+│   │   │   │   │   │   ├── DominantColor.ts
+│   │   │   │   │   │   └── DominantColor.vue
+│   │   │   │   │   └── Ui
+│   │   │   │   │       ├── Index.ts
+│   │   │   │   │       ├── UiBadge
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiBadge.scss
+│   │   │   │   │       │   ├── UiBadge.ts
+│   │   │   │   │       │   └── UiBadge.vue
+│   │   │   │   │       ├── UiButton
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiButton.scss
+│   │   │   │   │       │   ├── UiButton.ts
+│   │   │   │   │       │   └── UiButton.vue
+│   │   │   │   │       ├── UiColorInput
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiColorInput.scss
+│   │   │   │   │       │   ├── UiColorInput.ts
+│   │   │   │   │       │   └── UiColorInput.vue
+│   │   │   │   │       ├── UiConfirm
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiConfirm.scss
+│   │   │   │   │       │   ├── UiConfirm.ts
+│   │   │   │   │       │   └── UiConfirm.vue
+│   │   │   │   │       ├── UiMenuOrder
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiMenuOrder.scss
+│   │   │   │   │       │   ├── UiMenuOrder.ts
+│   │   │   │   │       │   └── UiMenuOrder.vue
+│   │   │   │   │       ├── UiMotion
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiMotion.scss
+│   │   │   │   │       │   ├── UiMotion.ts
+│   │   │   │   │       │   └── UiMotion.vue
+│   │   │   │   │       ├── UiNotifications
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiNotifications.scss
+│   │   │   │   │       │   ├── UiNotifications.ts
+│   │   │   │   │       │   └── UiNotifications.vue
+│   │   │   │   │       ├── UiSelect
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiSelect.scss
+│   │   │   │   │       │   ├── UiSelect.ts
+│   │   │   │   │       │   └── UiSelect.vue
+│   │   │   │   │       ├── UiSlider
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiSlider.scss
+│   │   │   │   │       │   ├── UiSlider.ts
+│   │   │   │   │       │   └── UiSlider.vue
+│   │   │   │   │       ├── UiSwitch
+│   │   │   │   │       │   ├── Styles
+│   │   │   │   │       │   │   └── UiSwitch.scss
+│   │   │   │   │       │   ├── UiSwitch.ts
+│   │   │   │   │       │   └── UiSwitch.vue
+│   │   │   │   │       └── UiTextInput
+│   │   │   │   │           ├── Styles
+│   │   │   │   │           │   └── UiTextInput.scss
+│   │   │   │   │           ├── UiTextInput.ts
+│   │   │   │   │           └── UiTextInput.vue
+│   │   │   │   ├── Composables
+│   │   │   │   │   ├── Appearance.ts
+│   │   │   │   │   ├── BackgroundMusic.ts
+│   │   │   │   │   ├── Background.ts
+│   │   │   │   │   ├── Connectivity.ts
+│   │   │   │   │   ├── DirectoryMigration.ts
+│   │   │   │   │   ├── Escape.ts
+│   │   │   │   │   ├── GameSession.ts
+│   │   │   │   │   ├── JavaDownloads.ts
+│   │   │   │   │   ├── LoadingScreen.ts
+│   │   │   │   │   ├── MenuAvailability.ts
+│   │   │   │   │   ├── Platform.ts
+│   │   │   │   │   ├── RichPresence.ts
+│   │   │   │   │   ├── Shortcuts.ts
+│   │   │   │   │   └── Window.ts
+│   │   │   │   ├── Format.ts
+│   │   │   │   ├── NativeWails
+│   │   │   │   │   ├── Account.ts
+│   │   │   │   │   ├── Appearance.ts
+│   │   │   │   │   ├── Calls.ts
+│   │   │   │   │   ├── Config.ts
+│   │   │   │   │   ├── Dialogs.ts
+│   │   │   │   │   ├── Directory.ts
+│   │   │   │   │   ├── Download.ts
+│   │   │   │   │   ├── GameRestart.ts
+│   │   │   │   │   ├── Game.ts
+│   │   │   │   │   ├── Index.ts
+│   │   │   │   │   ├── Instance.ts
+│   │   │   │   │   ├── Java.ts
+│   │   │   │   │   ├── Mods.ts
+│   │   │   │   │   ├── MojangBindings.d.ts
+│   │   │   │   │   ├── Mojang.ts
+│   │   │   │   │   ├── Music.ts
+│   │   │   │   │   ├── Runtime.ts
+│   │   │   │   │   ├── Screenshots.ts
+│   │   │   │   │   ├── System.ts
+│   │   │   │   │   ├── Tray.ts
+│   │   │   │   │   └── Types.ts
+│   │   │   │   └── Styles
+│   │   │   │       ├── base
+│   │   │   │       │   ├── _fonts.scss
+│   │   │   │       │   ├── _motion.scss
+│   │   │   │       │   ├── _reset.scss
+│   │   │   │       │   └── _tokens.scss
+│   │   │   │       └── main.scss
+│   │   │   ├── Crash
+│   │   │   │   ├── Analyze.ts
+│   │   │   │   ├── CrashDialog.ts
+│   │   │   │   ├── CrashDialog.vue
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Store.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── CrashDialog.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── Downloads
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── DownloadDetail
+│   │   │   │   │   │   ├── DownloadDetail.ts
+│   │   │   │   │   │   ├── DownloadDetail.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── DownloadDetail.scss
+│   │   │   │   │   ├── VersionList
+│   │   │   │   │   │   ├── Styles
+│   │   │   │   │   │   │   └── VersionList.scss
+│   │   │   │   │   │   ├── VersionList.ts
+│   │   │   │   │   │   └── VersionList.vue
+│   │   │   │   │   └── VersionSetup
+│   │   │   │   │       ├── Styles
+│   │   │   │   │       │   └── VersionSetup.scss
+│   │   │   │   │       ├── VersionSetup.ts
+│   │   │   │   │       └── VersionSetup.vue
+│   │   │   │   ├── Downloads.ts
+│   │   │   │   ├── Downloads.vue
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── Downloads.scss
+│   │   │   │   ├── Types.ts
+│   │   │   │   └── Versions.ts
+│   │   │   ├── env.d.ts
+│   │   │   ├── Instances
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── InstanceCard
+│   │   │   │   │   │   ├── InstanceCard.ts
+│   │   │   │   │   │   ├── InstanceCard.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceCard.scss
+│   │   │   │   │   ├── InstanceDetail
+│   │   │   │   │   │   ├── InstanceDetail.ts
+│   │   │   │   │   │   ├── InstanceDetail.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceDetail.scss
+│   │   │   │   │   ├── InstanceForm
+│   │   │   │   │   │   ├── InstanceForm.ts
+│   │   │   │   │   │   ├── InstanceForm.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceForm.scss
+│   │   │   │   │   ├── InstanceHero
+│   │   │   │   │   │   ├── InstanceHero.ts
+│   │   │   │   │   │   ├── InstanceHero.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceHero.scss
+│   │   │   │   │   ├── InstanceLaunch
+│   │   │   │   │   │   ├── InstanceLaunch.ts
+│   │   │   │   │   │   ├── InstanceLaunch.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceLaunch.scss
+│   │   │   │   │   ├── InstanceMods
+│   │   │   │   │   │   ├── InstanceMods.ts
+│   │   │   │   │   │   ├── InstanceMods.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceMods.scss
+│   │   │   │   │   ├── InstanceMore
+│   │   │   │   │   │   ├── InstanceMore.ts
+│   │   │   │   │   │   ├── InstanceMore.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceMore.scss
+│   │   │   │   │   ├── InstanceOverview
+│   │   │   │   │   │   ├── InstanceOverview.ts
+│   │   │   │   │   │   ├── InstanceOverview.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstanceOverview.scss
+│   │   │   │   │   └── InstanceVersions
+│   │   │   │   │       ├── InstanceVersions.ts
+│   │   │   │   │       ├── InstanceVersions.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── InstanceVersions.scss
+│   │   │   │   ├── Format.ts
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── InstancesPanel.ts
+│   │   │   │   ├── InstancesPanel.vue
+│   │   │   │   ├── Styles
+│   │   │   │   │   ├── _blocks.scss
+│   │   │   │   │   └── InstancesPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── Logs
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── LogsFiles
+│   │   │   │   │   │   ├── LogsFiles.ts
+│   │   │   │   │   │   ├── LogsFiles.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── LogsFiles.scss
+│   │   │   │   │   ├── LogsProcesses
+│   │   │   │   │   │   ├── LogsProcesses.ts
+│   │   │   │   │   │   ├── LogsProcesses.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── LogsProcesses.scss
+│   │   │   │   │   ├── LogsTabs
+│   │   │   │   │   │   ├── LogsTabs.ts
+│   │   │   │   │   │   ├── LogsTabs.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── LogsTabs.scss
+│   │   │   │   │   └── LogsViewer
+│   │   │   │   │       ├── LogsViewer.ts
+│   │   │   │   │       ├── LogsViewer.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── LogsViewer.scss
+│   │   │   │   ├── Format.ts
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── LogsPanel.ts
+│   │   │   │   ├── LogsPanel.vue
+│   │   │   │   ├── Store.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── LogsPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── MainMenu
+│   │   │   │   ├── AccountItem.ts
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── MainDock
+│   │   │   │   │   │   ├── MainDock.ts
+│   │   │   │   │   │   ├── MainDock.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── MainDock.scss
+│   │   │   │   │   ├── MainSidebar
+│   │   │   │   │   │   ├── MainSidebar.ts
+│   │   │   │   │   │   ├── MainSidebar.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── MainSidebar.scss
+│   │   │   │   │   ├── UserCard
+│   │   │   │   │   │   ├── Styles
+│   │   │   │   │   │   │   └── UserCard.scss
+│   │   │   │   │   │   ├── UserCard.ts
+│   │   │   │   │   │   └── UserCard.vue
+│   │   │   │   │   ├── VersionPicker
+│   │   │   │   │   │   ├── Components
+│   │   │   │   │   │   │   └── ProfileForm
+│   │   │   │   │   │   │       ├── ProfileForm.ts
+│   │   │   │   │   │   │       ├── ProfileForm.vue
+│   │   │   │   │   │   │       └── Styles
+│   │   │   │   │   │   │           └── ProfileForm.scss
+│   │   │   │   │   │   ├── Styles
+│   │   │   │   │   │   │   └── VersionPicker.scss
+│   │   │   │   │   │   ├── VersionPicker.ts
+│   │   │   │   │   │   └── VersionPicker.vue
+│   │   │   │   │   └── VersionSelector
+│   │   │   │   │       ├── Styles
+│   │   │   │   │       │   └── VersionSelector.scss
+│   │   │   │   │       ├── VersionSelection.ts
+│   │   │   │   │       ├── VersionSelector.ts
+│   │   │   │   │       └── VersionSelector.vue
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Layout.ts
+│   │   │   │   ├── MainMenu.ts
+│   │   │   │   ├── MainMenu.vue
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── MainMenu.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── main.ts
+│   │   │   ├── ModManager
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── ModManagerPanel.ts
+│   │   │   │   ├── ModManagerPanel.vue
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── ModManagerPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── Mods
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── InstallModal
+│   │   │   │   │   │   ├── InstallModal.ts
+│   │   │   │   │   │   ├── InstallModal.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── InstallModal.scss
+│   │   │   │   │   ├── ModCard
+│   │   │   │   │   │   ├── ModCard.ts
+│   │   │   │   │   │   ├── ModCard.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── ModCard.scss
+│   │   │   │   │   └── ModDetail
+│   │   │   │   │       ├── ModDetail.ts
+│   │   │   │   │       ├── ModDetail.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── ModDetail.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Markdown.ts
+│   │   │   │   ├── MinecraftVersions.ts
+│   │   │   │   ├── Modrinth.ts
+│   │   │   │   ├── ModsPanel.ts
+│   │   │   │   ├── ModsPanel.vue
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── ModsPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── News
+│   │   │   │   ├── Components
+│   │   │   │   │   └── PatchReader
+│   │   │   │   │       ├── PatchReader.ts
+│   │   │   │   │       ├── PatchReader.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── PatchReader.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Markdown.ts
+│   │   │   │   ├── NewsFilters.ts
+│   │   │   │   ├── NewsPanel.ts
+│   │   │   │   ├── NewsPanel.vue
+│   │   │   │   ├── NewsSources.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   ├── _chrome.scss
+│   │   │   │   │   └── NewsPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── RestMode
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── RestMode.ts
+│   │   │   │   ├── RestMode.vue
+│   │   │   │   └── Styles
+│   │   │   │       └── RestMode.scss
+│   │   │   ├── Screenshots
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── ScreenshotViewer
+│   │   │   │   │   │   ├── ScreenshotViewer.ts
+│   │   │   │   │   │   ├── ScreenshotViewer.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── ScreenshotViewer.scss
+│   │   │   │   │   └── ShotGallery
+│   │   │   │   │       ├── ShotGallery.ts
+│   │   │   │   │       ├── ShotGallery.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── ShotGallery.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── ScreenshotsFilters.ts
+│   │   │   │   ├── ScreenshotsPanel.ts
+│   │   │   │   ├── ScreenshotsPanel.vue
+│   │   │   │   ├── Shots.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── ScreenshotsPanel.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── Settings
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── About
+│   │   │   │   │   │   ├── About.ts
+│   │   │   │   │   │   ├── About.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── About.scss
+│   │   │   │   │   ├── FontList
+│   │   │   │   │   │   ├── FontList.ts
+│   │   │   │   │   │   ├── FontList.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── FontList.scss
+│   │   │   │   │   ├── JavaManager
+│   │   │   │   │   │   ├── Components
+│   │   │   │   │   │   │   └── JavaProviderCard
+│   │   │   │   │   │   │       ├── JavaProviderCard.ts
+│   │   │   │   │   │   │       ├── JavaProviderCard.vue
+│   │   │   │   │   │   │       └── Styles
+│   │   │   │   │   │   │           └── JavaProviderCard.scss
+│   │   │   │   │   │   ├── JavaManager.ts
+│   │   │   │   │   │   ├── JavaManager.vue
+│   │   │   │   │   │   ├── Logos.ts
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── JavaManager.scss
+│   │   │   │   │   ├── LoadingScreenEditor
+│   │   │   │   │   │   ├── LoadingScreenEditor.ts
+│   │   │   │   │   │   ├── LoadingScreenEditor.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── LoadingScreenEditor.scss
+│   │   │   │   │   └── PositionPicker
+│   │   │   │   │       ├── PositionPicker.ts
+│   │   │   │   │       ├── PositionPicker.vue
+│   │   │   │   │       └── Styles
+│   │   │   │   │           └── PositionPicker.scss
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Sections
+│   │   │   │   │   ├── AboutSection.ts
+│   │   │   │   │   ├── AppearanceSection.ts
+│   │   │   │   │   ├── DownloadsSection.ts
+│   │   │   │   │   ├── GameSection.ts
+│   │   │   │   │   ├── GeneralSection.ts
+│   │   │   │   │   ├── Index.ts
+│   │   │   │   │   ├── NetworkSection.ts
+│   │   │   │   │   ├── ShortcutsSection.ts
+│   │   │   │   │   └── StorageSection.ts
+│   │   │   │   ├── SettingsBackend.ts
+│   │   │   │   ├── SettingsModal.ts
+│   │   │   │   ├── SettingsModal.vue
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── SettingsModal.scss
+│   │   │   │   └── Types.ts
+│   │   │   ├── style.css
+│   │   │   ├── Welcome
+│   │   │   │   ├── Components
+│   │   │   │   │   ├── StepAccount
+│   │   │   │   │   │   ├── StepAccount.ts
+│   │   │   │   │   │   ├── StepAccount.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepAccount.scss
+│   │   │   │   │   ├── StepAlmost
+│   │   │   │   │   │   ├── StepAlmost.ts
+│   │   │   │   │   │   ├── StepAlmost.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepAlmost.scss
+│   │   │   │   │   ├── StepConfigure
+│   │   │   │   │   │   ├── StepConfigure.ts
+│   │   │   │   │   │   ├── StepConfigure.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepConfigure.scss
+│   │   │   │   │   ├── StepDone
+│   │   │   │   │   │   ├── StepDone.ts
+│   │   │   │   │   │   ├── StepDone.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepDone.scss
+│   │   │   │   │   ├── StepHead
+│   │   │   │   │   │   ├── StepHead.ts
+│   │   │   │   │   │   ├── StepHead.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepHead.scss
+│   │   │   │   │   ├── StepIntro
+│   │   │   │   │   │   ├── StepIntro.ts
+│   │   │   │   │   │   ├── StepIntro.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepIntro.scss
+│   │   │   │   │   ├── StepPersonalize
+│   │   │   │   │   │   ├── StepPersonalize.ts
+│   │   │   │   │   │   ├── StepPersonalize.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepPersonalize.scss
+│   │   │   │   │   ├── StepWelcome
+│   │   │   │   │   │   ├── StepWelcome.ts
+│   │   │   │   │   │   ├── StepWelcome.vue
+│   │   │   │   │   │   └── Styles
+│   │   │   │   │   │       └── StepWelcome.scss
+│   │   │   │   │   └── WelcomeSteps
+│   │   │   │   │       ├── Styles
+│   │   │   │   │       │   └── WelcomeSteps.scss
+│   │   │   │   │       ├── WelcomeSteps.ts
+│   │   │   │   │       └── WelcomeSteps.vue
+│   │   │   │   ├── Index.ts
+│   │   │   │   ├── Palettes.ts
+│   │   │   │   ├── Styles
+│   │   │   │   │   └── Welcome.scss
+│   │   │   │   ├── Types.ts
+│   │   │   │   ├── Welcome.ts
+│   │   │   │   └── Welcome.vue
+│   │   │   └── Widgets
+│   │   │       ├── Components
+│   │   │       │   ├── DownloadWidget
+│   │   │       │   │   ├── DownloadWidget.ts
+│   │   │       │   │   ├── DownloadWidget.vue
+│   │   │       │   │   └── Styles
+│   │   │       │   │       └── DownloadWidget.scss
+│   │   │       │   └── SpecialNewsCard
+│   │   │       │       ├── SpecialNewsCard.ts
+│   │   │       │       ├── SpecialNewsCard.vue
+│   │   │       │       └── Styles
+│   │   │       │           └── SpecialNewsCard.scss
+│   │   │       ├── Index.ts
+│   │   │       ├── NewsVisibility.ts
+│   │   │       └── Types.ts
+│   │   ├── tsconfig.app.json
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.node.json
+│   │   └── vite.config.ts
+│   ├── go.mod
+│   ├── go.sum
+│   ├── internal
+│   │   ├── App
+│   │   │   ├── App.go
+│   │   │   ├── Assets.go
+│   │   │   ├── Background.go
+│   │   │   ├── Engine
+│   │   │   │   ├── Accounts.go
+│   │   │   │   ├── Cache.go
+│   │   │   │   ├── Catalog.go
+│   │   │   │   ├── Config.go
+│   │   │   │   ├── Directory.go
+│   │   │   │   ├── Download.go
+│   │   │   │   ├── Engine.go
+│   │   │   │   ├── History.go
+│   │   │   │   ├── InstanceCheck.go
+│   │   │   │   ├── Instance.go
+│   │   │   │   ├── Integrity.go
+│   │   │   │   ├── Java.go
+│   │   │   │   ├── Java_migrate.go
+│   │   │   │   ├── Launch.go
+│   │   │   │   ├── Logs.go
+│   │   │   │   ├── Logs_test.go
+│   │   │   │   ├── Modloader.go
+│   │   │   │   ├── Mods.go
+│   │   │   │   ├── PendingLaunch.go
+│   │   │   │   ├── Profiles.go
+│   │   │   │   ├── Temp.go
+│   │   │   │   ├── Temp_migrate.go
+│   │   │   │   └── Versions.go
+│   │   │   ├── Gallery.go
+│   │   │   ├── Java_migrate.go
+│   │   │   ├── Music.go
+│   │   │   ├── Runtime.go
+│   │   │   ├── Services
+│   │   │   │   ├── account.go
+│   │   │   │   ├── appearance.go
+│   │   │   │   ├── config.go
+│   │   │   │   ├── download.go
+│   │   │   │   ├── game.go
+│   │   │   │   ├── instance.go
+│   │   │   │   ├── java.go
+│   │   │   │   ├── modloader.go
+│   │   │   │   ├── mods.go
+│   │   │   │   ├── news_embed_test.go
+│   │   │   │   ├── news.go
+│   │   │   │   ├── news_test.go
+│   │   │   │   ├── notifications.go
+│   │   │   │   ├── online.go
+│   │   │   │   ├── runtime.go
+│   │   │   │   ├── stepruntime_assets
+│   │   │   │   │   ├── agent
+│   │   │   │   │   │   ├── MANIFEST.MF
+│   │   │   │   │   │   ├── src
+│   │   │   │   │   │   │   └── dev
+│   │   │   │   │   │   │       └── novastep
+│   │   │   │   │   │   │           └── stepagent
+│   │   │   │   │   │   │               └── StepAgent.java
+│   │   │   │   │   │   └── stepagent.jar
+│   │   │   │   │   ├── bin
+│   │   │   │   │   │   └── arm64
+│   │   │   │   │   │       └── stepruntime
+│   │   │   │   │   ├── classes
+│   │   │   │   │   │   ├── exit-guard.jar
+│   │   │   │   │   │   ├── pojav-patched-341.jar
+│   │   │   │   │   │   └── pojav-patched.jar
+│   │   │   │   │   ├── licenses
+│   │   │   │   │   │   └── MobileGlues-LGPL-2.1.txt
+│   │   │   │   │   ├── lwjgl
+│   │   │   │   │   │   ├── jsr305.jar
+│   │   │   │   │   │   ├── lwjgl-freetype.jar
+│   │   │   │   │   │   ├── lwjgl-glfw.jar
+│   │   │   │   │   │   ├── lwjgl.jar
+│   │   │   │   │   │   ├── lwjgl-jemalloc.jar
+│   │   │   │   │   │   ├── lwjgl-lwjglx.jar
+│   │   │   │   │   │   ├── lwjgl-nanovg.jar
+│   │   │   │   │   │   ├── lwjgl-openal.jar
+│   │   │   │   │   │   ├── lwjgl-opengl.jar
+│   │   │   │   │   │   ├── lwjgl-stb.jar
+│   │   │   │   │   │   ├── lwjgl-tinyfd.jar
+│   │   │   │   │   │   └── SHA256SUMS
+│   │   │   │   │   ├── lwjgl34
+│   │   │   │   │   │   ├── lwjgl-freetype.jar
+│   │   │   │   │   │   ├── lwjgl-glfw.jar
+│   │   │   │   │   │   ├── lwjgl.jar
+│   │   │   │   │   │   ├── lwjgl-nanovg.jar
+│   │   │   │   │   │   ├── lwjgl-openal.jar
+│   │   │   │   │   │   ├── lwjgl-opengl.jar
+│   │   │   │   │   │   ├── lwjgl-sdl.jar
+│   │   │   │   │   │   ├── lwjgl-shaderc.jar
+│   │   │   │   │   │   ├── lwjgl-spng.jar
+│   │   │   │   │   │   ├── lwjgl-spvc.jar
+│   │   │   │   │   │   ├── lwjgl-stb.jar
+│   │   │   │   │   │   ├── lwjgl-tinyfd.jar
+│   │   │   │   │   │   ├── lwjgl-vma.jar
+│   │   │   │   │   │   ├── lwjgl-vulkan.jar
+│   │   │   │   │   │   └── SHA256SUMS
+│   │   │   │   │   ├── MANIFEST.json
+│   │   │   │   │   ├── natives
+│   │   │   │   │   │   ├── libc++_shared.so
+│   │   │   │   │   │   ├── libEGL_angle.so
+│   │   │   │   │   │   ├── libfreetype.so
+│   │   │   │   │   │   ├── libgl4es_114.so
+│   │   │   │   │   │   ├── libGLESv2_angle.so
+│   │   │   │   │   │   ├── libjnidispatch.so
+│   │   │   │   │   │   ├── liblwjgl_nanovg.so
+│   │   │   │   │   │   ├── liblwjgl_opengl.so
+│   │   │   │   │   │   ├── liblwjgl.so
+│   │   │   │   │   │   ├── liblwjgl_stb.so
+│   │   │   │   │   │   ├── liblwjgl_tinyfd.so
+│   │   │   │   │   │   ├── libmobileglues.so
+│   │   │   │   │   │   ├── libopenal.so
+│   │   │   │   │   │   ├── libOSMesa.so
+│   │   │   │   │   │   ├── libpojavexec.so
+│   │   │   │   │   │   ├── libshaderconv.so
+│   │   │   │   │   │   ├── libunpack200.so
+│   │   │   │   │   │   ├── libVkLayer_khronos_timeline_semaphore.so
+│   │   │   │   │   │   └── libvulkan_freedreno.so
+│   │   │   │   │   └── natives34
+│   │   │   │   │       ├── libc++_shared.so
+│   │   │   │   │       ├── libfreetype.so
+│   │   │   │   │       ├── liblwjgl_nanovg.so
+│   │   │   │   │       ├── liblwjgl_opengl.so
+│   │   │   │   │       ├── liblwjgl.so
+│   │   │   │   │       ├── liblwjgl_spng.so
+│   │   │   │   │       ├── liblwjgl_stb.so
+│   │   │   │   │       ├── liblwjgl_tinyfd.so
+│   │   │   │   │       ├── liblwjgl_vma.so
+│   │   │   │   │       ├── libopenal.so
+│   │   │   │   │       ├── libSDL2.so
+│   │   │   │   │       ├── libSDL3.so
+│   │   │   │   │       ├── libshaderc.so
+│   │   │   │   │       ├── libspirv-cross-c-shared.so
+│   │   │   │   │       ├── licenses
+│   │   │   │   │       │   ├── sdl2-compat-zlib-license.txt
+│   │   │   │   │       │   └── sdl3-zlib-license.txt
+│   │   │   │   │       └── SDL_SHA256SUMS
+│   │   │   │   ├── stepruntime.go
+│   │   │   │   └── system.go
+│   │   │   ├── Startup
+│   │   │   │   ├── startup_darwin.go
+│   │   │   │   ├── startup.go
+│   │   │   │   ├── startup_linux.go
+│   │   │   │   └── startup_windows.go
+│   │   │   └── Tray
+│   │   │       └── Tray.go
+│   │   ├── Config
+│   │   │   ├── Config.go
+│   │   │   ├── Defaults.go
+│   │   │   ├── Engine
+│   │   │   │   ├── Config.go
+│   │   │   │   └── Directory.go
+│   │   │   ├── Launcher.go
+│   │   │   ├── Manager.go
+│   │   │   ├── Media.go
+│   │   │   ├── Minecraft.go
+│   │   │   ├── Sanitize.go
+│   │   │   ├── v1
+│   │   │   │   ├── Config.go
+│   │   │   │   ├── Defaults.go
+│   │   │   │   └── References.go
+│   │   │   └── Version
+│   │   │       └── version.go
+│   │   ├── Game
+│   │   │   ├── Accounts
+│   │   │   │   ├── Auth
+│   │   │   │   │   ├── Authlib.go
+│   │   │   │   │   └── Injector.go
+│   │   │   │   ├── Auth.go
+│   │   │   │   ├── Auth_test.go
+│   │   │   │   ├── Manager.go
+│   │   │   │   └── Types.go
+│   │   │   ├── Advconfig.go
+│   │   │   ├── Catalog
+│   │   │   │   └── Catalog.go
+│   │   │   ├── Config.go
+│   │   │   ├── CustomAgent_test.go
+│   │   │   ├── Downloads
+│   │   │   │   ├── Download.go
+│   │   │   │   ├── Events.go
+│   │   │   │   ├── Fetch.go
+│   │   │   │   ├── Helpers.go
+│   │   │   │   ├── Inspect.go
+│   │   │   │   ├── Manager.go
+│   │   │   │   ├── Normalize.go
+│   │   │   │   ├── Proxy.go
+│   │   │   │   ├── Queue.go
+│   │   │   │   ├── Rate.go
+│   │   │   │   ├── Tasks.go
+│   │   │   │   ├── Tasks_test.go
+│   │   │   │   ├── Types.go
+│   │   │   │   └── Verify.go
+│   │   │   ├── Events.go
+│   │   │   ├── Gamelog
+│   │   │   │   ├── Decode.go
+│   │   │   │   ├── Decode_test.go
+│   │   │   │   ├── Game_log.go
+│   │   │   │   └── Game_log_test.go
+│   │   │   ├── History
+│   │   │   │   ├── CrashAnalysis.go
+│   │   │   │   ├── CrashHistory.go
+│   │   │   │   └── History.go
+│   │   │   ├── HttpAgent_test.go
+│   │   │   ├── Instance
+│   │   │   │   ├── Backup.go
+│   │   │   │   ├── Download.go
+│   │   │   │   ├── Folder.go
+│   │   │   │   ├── GameDir.go
+│   │   │   │   ├── Helpers.go
+│   │   │   │   ├── Launch.go
+│   │   │   │   ├── Manager.go
+│   │   │   │   ├── Modloader.go
+│   │   │   │   ├── Provision.go
+│   │   │   │   ├── Provision_test.go
+│   │   │   │   ├── Types.go
+│   │   │   │   └── Verify.go
+│   │   │   ├── Java
+│   │   │   │   ├── Archive.go
+│   │   │   │   ├── Events.go
+│   │   │   │   ├── Http.go
+│   │   │   │   ├── Manager.go
+│   │   │   │   ├── Migrate.go
+│   │   │   │   ├── Platform.go
+│   │   │   │   ├── Provider
+│   │   │   │   │   ├── Adoptium.go
+│   │   │   │   │   ├── Mojang.go
+│   │   │   │   │   ├── OpenJDKAndroid.go
+│   │   │   │   │   ├── PojavAndroid.go
+│   │   │   │   │   ├── Registry.go
+│   │   │   │   │   ├── Support.go
+│   │   │   │   │   └── Zulu.go
+│   │   │   │   ├── Provider.go
+│   │   │   │   ├── Registry.go
+│   │   │   │   └── Types.go
+│   │   │   ├── Launch
+│   │   │   │   ├── Args.go
+│   │   │   │   ├── Classpath.go
+│   │   │   │   ├── Graphics.go
+│   │   │   │   ├── Java.go
+│   │   │   │   ├── Natives.go
+│   │   │   │   ├── Natives_test.go
+│   │   │   │   ├── Stage.go
+│   │   │   │   └── System.go
+│   │   │   ├── Launcher_args_test.go
+│   │   │   ├── Launcher.go
+│   │   │   ├── Livelog.go
+│   │   │   ├── Livelog_test.go
+│   │   │   ├── Logs.go
+│   │   │   ├── Logs_version_test.go
+│   │   │   ├── Lwjgl.go
+│   │   │   ├── Manager.go
+│   │   │   ├── Modloader
+│   │   │   │   ├── Events.go
+│   │   │   │   ├── Installer
+│   │   │   │   │   ├── Executor.go
+│   │   │   │   │   └── JavaInstaller.go
+│   │   │   │   ├── Maven.go
+│   │   │   │   ├── Orchestrator.go
+│   │   │   │   ├── Provider
+│   │   │   │   │   ├── Fabric.go
+│   │   │   │   │   ├── Forge.go
+│   │   │   │   │   ├── Legacyfabric.go
+│   │   │   │   │   ├── Neoforge.go
+│   │   │   │   │   ├── Neoforge_resolver.go
+│   │   │   │   │   └── Quilt.go
+│   │   │   │   ├── Provider.go
+│   │   │   │   ├── Registry.go
+│   │   │   │   ├── Types.go
+│   │   │   │   └── Version.go
+│   │   │   ├── Mods
+│   │   │   │   ├── Content.go
+│   │   │   │   ├── Events.go
+│   │   │   │   ├── Hash.go
+│   │   │   │   ├── Icon.go
+│   │   │   │   ├── Manage.go
+│   │   │   │   ├── ModInfo.go
+│   │   │   │   ├── Modpack.go
+│   │   │   │   ├── ModrinthInfo.go
+│   │   │   │   └── Mods_test.go
+│   │   │   ├── Process
+│   │   │   │   ├── bridge_android.c
+│   │   │   │   ├── bridge_export_android.go
+│   │   │   │   ├── bridge_export_other.go
+│   │   │   │   ├── jvm_launcher_android.go
+│   │   │   │   ├── jvm_launcher_nocgo.go
+│   │   │   │   ├── jvm_launcher_other.go
+│   │   │   │   ├── Logdecoder.go
+│   │   │   │   ├── Logdecoder_test.go
+│   │   │   │   ├── Open.go
+│   │   │   │   ├── Process.go
+│   │   │   │   ├── Process_unix.go
+│   │   │   │   ├── Process_windows.go
+│   │   │   │   ├── StepRuntime.go
+│   │   │   │   ├── StepRuntimeLog.go
+│   │   │   │   ├── StepRuntime_test.go
+│   │   │   │   ├── surface_size_android.go
+│   │   │   │   └── surface_size_other.go
+│   │   │   ├── Profile
+│   │   │   │   └── Profile.go
+│   │   │   └── Types.go
+│   │   ├── Media
+│   │   │   └── Assets
+│   │   │       └── Assets.go
+│   │   └── System
+│   │       ├── Cache
+│   │       │   ├── Cache.go
+│   │       │   ├── Cache_info.go
+│   │       │   └── Cache_ttl.go
+│   │       ├── Fonts
+│   │       │   ├── GoogleFonts.go
+│   │       │   └── GoogleFonts_test.go
+│   │       ├── Logger
+│   │       │   ├── Logger_broadcast.go
+│   │       │   └── Logger.go
+│   │       ├── News
+│   │       │   ├── Cache.go
+│   │       │   ├── MinecraftJavaPatch.go
+│   │       │   └── MojangNews.go
+│   │       ├── Platform
+│   │       │   ├── GPU.go
+│   │       │   ├── Platform.go
+│   │       │   ├── Platform_mem_darwin.go
+│   │       │   ├── Platform_mem_unix.go
+│   │       │   └── Platform_mem_windows.go
+│   │       ├── Presence
+│   │       │   ├── dial_unix.go
+│   │       │   ├── dial_windows.go
+│   │       │   └── RichPresence.go
+│   │       ├── Temp
+│   │       │   └── Temp.go
+│   │       └── Utils
+│   │           ├── Extract.go
+│   │           ├── Maven.go
+│   │           ├── MoveTree.go
+│   │           ├── Platform.go
+│   │           ├── PrivateExec.go
+│   │           └── Protected.go
+│   ├── LICENSE.md
+│   ├── main.go
+│   ├── News
+│   │   ├── index.json
+│   │   ├── README.md
+│   │   ├── StepLauncher-2.6.0
+│   │   │   ├── Banner.png
+│   │   │   ├── news.json
+│   │   │   └── StepLauncher-2.6.0.md
+│   │   ├── StepLauncher-2.7.0
+│   │   │   ├── news.json
+│   │   │   └── StepLauncher-2.7.0.md
+│   │   ├── Templates
+│   │   │   ├── index.json
+│   │   │   ├── news.json
+│   │   │   └── StepLauncher-X.Y.Z.md
+│   │   └── v1
+│   │       ├── Beta
+│   │       │   ├── index.json
+│   │       │   ├── StepLauncher-2.5.0
+│   │       │   │   ├── news.json
+│   │       │   │   └── StepLauncher-Release-2.5.0.md
+│   │       │   └── StepLauncher-2.5.0-beta.3
+│   │       │       ├── news.json
+│   │       │       └── StepLauncher-Release-2.5.0-beta.3.md
+│   │       ├── Bugs
+│   │       │   ├── index.json
+│   │       │   ├── StepLauncher-2.4.1
+│   │       │   │   ├── StepLauncher-Bug-1.md
+│   │       │   │   └── StepLauncher-Bug-2.md
+│   │       │   └── StepLauncher-2.5.0
+│   │       │       ├── StepLauncher-Bug-1.md
+│   │       │       ├── StepLauncher-Bug-2.md
+│   │       │       ├── StepLauncher-Bug-3.md
+│   │       │       ├── StepLauncher-Bug-4.md
+│   │       │       └── StepLauncher-Bug-5.md
+│   │       ├── Changes
+│   │       │   ├── index.json
+│   │       │   ├── StepLauncher-2.3.0
+│   │       │   │   ├── StepLauncher-Change-10.md
+│   │       │   │   ├── StepLauncher-Change-11.md
+│   │       │   │   ├── StepLauncher-Change-12.md
+│   │       │   │   ├── StepLauncher-Change-13.md
+│   │       │   │   ├── StepLauncher-Change-14.md
+│   │       │   │   ├── StepLauncher-Change-15.md
+│   │       │   │   ├── StepLauncher-Change-16.md
+│   │       │   │   ├── StepLauncher-Change-17.md
+│   │       │   │   ├── StepLauncher-Change-18.md
+│   │       │   │   ├── StepLauncher-Change-19.md
+│   │       │   │   ├── StepLauncher-Change-1.md
+│   │       │   │   ├── StepLauncher-Change-20.md
+│   │       │   │   ├── StepLauncher-Change-21.md
+│   │       │   │   ├── StepLauncher-Change-22.md
+│   │       │   │   ├── StepLauncher-Change-23.md
+│   │       │   │   ├── StepLauncher-Change-24.md
+│   │       │   │   ├── StepLauncher-Change-25.md
+│   │       │   │   ├── StepLauncher-Change-26.md
+│   │       │   │   ├── StepLauncher-Change-27.md
+│   │       │   │   ├── StepLauncher-Change-28.md
+│   │       │   │   ├── StepLauncher-Change-29.md
+│   │       │   │   ├── StepLauncher-Change-2.md
+│   │       │   │   ├── StepLauncher-Change-30.md
+│   │       │   │   ├── StepLauncher-Change-31.md
+│   │       │   │   ├── StepLauncher-Change-32.md
+│   │       │   │   ├── StepLauncher-Change-33.md
+│   │       │   │   ├── StepLauncher-Change-34.md
+│   │       │   │   ├── StepLauncher-Change-35.md
+│   │       │   │   ├── StepLauncher-Change-36.md
+│   │       │   │   ├── StepLauncher-Change-37.md
+│   │       │   │   ├── StepLauncher-Change-38.md
+│   │       │   │   ├── StepLauncher-Change-39.md
+│   │       │   │   ├── StepLauncher-Change-3.md
+│   │       │   │   ├── StepLauncher-Change-40.md
+│   │       │   │   ├── StepLauncher-Change-4.md
+│   │       │   │   ├── StepLauncher-Change-5.md
+│   │       │   │   ├── StepLauncher-Change-6.md
+│   │       │   │   ├── StepLauncher-Change-7.md
+│   │       │   │   ├── StepLauncher-Change-8.md
+│   │       │   │   └── StepLauncher-Change-9.md
+│   │       │   ├── StepLauncher-2.3.1
+│   │       │   │   ├── StepLauncher-Change-10.md
+│   │       │   │   ├── StepLauncher-Change-11.md
+│   │       │   │   ├── StepLauncher-Change-12.md
+│   │       │   │   ├── StepLauncher-Change-13.md
+│   │       │   │   ├── StepLauncher-Change-14.md
+│   │       │   │   ├── StepLauncher-Change-15.md
+│   │       │   │   ├── StepLauncher-Change-16.md
+│   │       │   │   ├── StepLauncher-Change-17.md
+│   │       │   │   ├── StepLauncher-Change-18.md
+│   │       │   │   ├── StepLauncher-Change-19.md
+│   │       │   │   ├── StepLauncher-Change-1.md
+│   │       │   │   ├── StepLauncher-Change-20.md
+│   │       │   │   ├── StepLauncher-Change-21.md
+│   │       │   │   ├── StepLauncher-Change-22.md
+│   │       │   │   ├── StepLauncher-Change-23.md
+│   │       │   │   ├── StepLauncher-Change-24.md
+│   │       │   │   ├── StepLauncher-Change-25.md
+│   │       │   │   ├── StepLauncher-Change-26.md
+│   │       │   │   ├── StepLauncher-Change-27.md
+│   │       │   │   ├── StepLauncher-Change-28.md
+│   │       │   │   ├── StepLauncher-Change-29.md
+│   │       │   │   ├── StepLauncher-Change-2.md
+│   │       │   │   ├── StepLauncher-Change-30.md
+│   │       │   │   ├── StepLauncher-Change-31.md
+│   │       │   │   ├── StepLauncher-Change-32.md
+│   │       │   │   ├── StepLauncher-Change-33.md
+│   │       │   │   ├── StepLauncher-Change-34.md
+│   │       │   │   ├── StepLauncher-Change-35.md
+│   │       │   │   ├── StepLauncher-Change-3.md
+│   │       │   │   ├── StepLauncher-Change-4.md
+│   │       │   │   ├── StepLauncher-Change-5.md
+│   │       │   │   ├── StepLauncher-Change-6.md
+│   │       │   │   ├── StepLauncher-Change-7.md
+│   │       │   │   ├── StepLauncher-Change-8.md
+│   │       │   │   └── StepLauncher-Change-9.md
+│   │       │   ├── StepLauncher-2.4.1
+│   │       │   │   ├── StepLauncher-Change-1.md
+│   │       │   │   ├── StepLauncher-Change-2.md
+│   │       │   │   └── StepLauncher-Change-3.md
+│   │       │   └── StepLauncher-2.5.0
+│   │       │       ├── StepLauncher-Change-10.md
+│   │       │       ├── StepLauncher-Change-11.md
+│   │       │       ├── StepLauncher-Change-12.md
+│   │       │       ├── StepLauncher-Change-13.md
+│   │       │       ├── StepLauncher-Change-14.md
+│   │       │       ├── StepLauncher-Change-15.md
+│   │       │       ├── StepLauncher-Change-16.md
+│   │       │       ├── StepLauncher-Change-17.md
+│   │       │       ├── StepLauncher-Change-18.md
+│   │       │       ├── StepLauncher-Change-19.md
+│   │       │       ├── StepLauncher-Change-1.md
+│   │       │       ├── StepLauncher-Change-20.md
+│   │       │       ├── StepLauncher-Change-21.md
+│   │       │       ├── StepLauncher-Change-22.md
+│   │       │       ├── StepLauncher-Change-23.md
+│   │       │       ├── StepLauncher-Change-24.md
+│   │       │       ├── StepLauncher-Change-25.md
+│   │       │       ├── StepLauncher-Change-2.md
+│   │       │       ├── StepLauncher-Change-3.md
+│   │       │       ├── StepLauncher-Change-4.md
+│   │       │       ├── StepLauncher-Change-5.md
+│   │       │       ├── StepLauncher-Change-6.md
+│   │       │       ├── StepLauncher-Change-7.md
+│   │       │       ├── StepLauncher-Change-8.md
+│   │       │       └── StepLauncher-Change-9.md
+│   │       ├── Errors
+│   │       │   ├── index.json
+│   │       │   ├── StepLauncher-2.3.0
+│   │       │   │   ├── StepLauncher-Error-10.md
+│   │       │   │   ├── StepLauncher-Error-11.md
+│   │       │   │   ├── StepLauncher-Error-12.md
+│   │       │   │   ├── StepLauncher-Error-13.md
+│   │       │   │   ├── StepLauncher-Error-14.md
+│   │       │   │   ├── StepLauncher-Error-15.md
+│   │       │   │   ├── StepLauncher-Error-16.md
+│   │       │   │   ├── StepLauncher-Error-17.md
+│   │       │   │   ├── StepLauncher-Error-18.md
+│   │       │   │   ├── StepLauncher-Error-1.md
+│   │       │   │   ├── StepLauncher-Error-2.md
+│   │       │   │   ├── StepLauncher-Error-3.md
+│   │       │   │   ├── StepLauncher-Error-4.md
+│   │       │   │   ├── StepLauncher-Error-5.md
+│   │       │   │   ├── StepLauncher-Error-6.md
+│   │       │   │   ├── StepLauncher-Error-7.md
+│   │       │   │   ├── StepLauncher-Error-8.md
+│   │       │   │   └── StepLauncher-Error-9.md
+│   │       │   ├── StepLauncher-2.3.1
+│   │       │   │   ├── StepLauncher-Error-1.md
+│   │       │   │   ├── StepLauncher-Error-2.md
+│   │       │   │   └── StepLauncher-Error-3.md
+│   │       │   └── StepLauncher-2.5.0
+│   │       │       ├── StepLauncher-Error-1.md
+│   │       │       ├── StepLauncher-Error-2.md
+│   │       │       ├── StepLauncher-Error-3.md
+│   │       │       └── StepLauncher-Error-4.md
+│   │       └── Releases
+│   │           ├── index.json
+│   │           ├── StepLauncher-2.3.0
+│   │           │   ├── news.json
+│   │           │   └── StepLauncher-Release-2.3.0.md
+│   │           ├── StepLauncher-2.3.1
+│   │           │   ├── news.json
+│   │           │   └── StepLauncher-Release-2.3.1.md
+│   │           └── StepLauncher-2.5.0
+│   │               ├── news.json
+│   │               └── StepLauncher-Release-2.5.0.md
+│   ├── README.md
+│   ├── resources
+│   │   ├── DownloadModal-001.png
+│   │   ├── DownloadModal-002.png
+│   │   ├── DownloadModal.png
+│   │   ├── Eva3MusicPanelNowPlaying.png
+│   │   ├── ExploreMusicPanel.png
+│   │   ├── HomeMusicPanel.png
+│   │   ├── Instances-001.png
+│   │   ├── Instances-002.png
+│   │   ├── LibrarySectionMusicPanel.png
+│   │   ├── ListReproductionMusicPanel.png
+│   │   ├── MainMenu-001.png
+│   │   ├── MainMenu.png
+│   │   ├── ModsExplorer.png
+│   │   ├── News.png
+│   │   ├── NowPlayingMusicPanel.png
+│   │   ├── PlayMenu.png
+│   │   ├── PreviewStyle.png
+│   │   ├── Welcome-001.png
+│   │   ├── Welcome-002.png
+│   │   └── Welcome-003.png
+│   └── Taskfile.yml
+├── LICENSE.md
+├── opencode.jsonc
+├── README.md
+├── StepRuntime
+│   ├── AGENTS.md
+│   ├── include
+│   │   ├── graphics.h
+│   │   ├── log.h
+│   │   └── stepruntime.h
+│   ├── java
+│   │   └── ExitGuard
+│   │       ├── Makefile
+│   │       └── src
+│   │           └── steplauncher
+│   │               └── runtime
+│   │                   └── ExitGuard.java
+│   ├── Makefile
+│   ├── README.md
+│   ├── research
+│   │   ├── 01-minecraft-java-x86
+│   │   │   ├── README.md
+│   │   │   └── responsabilidades.md
+│   │   ├── 04-dificultades-android
+│   │   │   ├── almacenamiento-permisos.md
+│   │   │   ├── android-15.md
+│   │   │   ├── audio.md
+│   │   │   ├── entrada-tactil.md
+│   │   │   ├── graficos.md
+│   │   │   ├── java-arm64.md
+│   │   │   ├── matriz-riesgos.md
+│   │   │   ├── memoria-rendimiento.md
+│   │   │   ├── programas-externos.md
+│   │   │   └── README.md
+│   │   ├── AGENTS.md
+│   │   ├── analisis
+│   │   │   ├── android-util-shim-jvm.md
+│   │   │   ├── auditoria-android15.md
+│   │   │   ├── bytecode-parche-glfw-java21.md
+│   │   │   ├── ecosistema-pojav.md
+│   │   │   ├── heap-pointer-tagging-android.md
+│   │   │   ├── jre-almacenamiento-privado.md
+│   │   │   ├── libwails-libandroid-simbolos.md
+│   │   │   ├── orden-precarga-jre-android.md
+│   │   │   ├── pojav.md
+│   │   │   ├── pojav-profundo.md
+│   │   │   ├── redimension-surfaceview-glfw.md
+│   │   │   ├── sdl3-lwjgl34-android.md
+│   │   │   ├── token-vacio-desplazamiento-args.md
+│   │   │   ├── una-jvm-por-proceso.md
+│   │   │   ├── zalith.md
+│   │   │   └── zalith-profundo.md
+│   │   └── README.md
+│   ├── runtime
+│   │   ├── JAVA.md
+│   │   ├── lwjgl
+│   │   │   ├── jsr305.jar
+│   │   │   ├── lwjgl-freetype.jar
+│   │   │   ├── lwjgl-glfw.jar
+│   │   │   ├── lwjgl.jar
+│   │   │   ├── lwjgl-jemalloc.jar
+│   │   │   ├── lwjgl-lwjglx.jar
+│   │   │   ├── lwjgl-nanovg.jar
+│   │   │   ├── lwjgl-openal.jar
+│   │   │   ├── lwjgl-opengl.jar
+│   │   │   ├── lwjgl-stb.jar
+│   │   │   ├── lwjgl-tinyfd.jar
+│   │   │   └── SHA256SUMS
+│   │   └── MANIFEST.json
+│   ├── src
+│   │   ├── graphics.c
+│   │   ├── log.c
+│   │   └── main.c
+│   └── tools
+│       └── stepruntime.c
+├── Tree.txt
+├── website
+│   ├── AGENTS.md
+│   ├── bun.lock
+│   ├── env.d.ts
+│   ├── package.json
+│   ├── python
+│   │   ├── Bad Apple.mp4
+│   │   ├── convert.py
+│   │   ├── extract_audio.py
+│   │   ├── output.mp4
+│   │   └── resize.py
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   ├── vite.config.ts
+│   ├── web
+│   │   ├── assets
+│   │   │   ├── background
+│   │   │   │   ├── 10.webp
+│   │   │   │   ├── 11.webp
+│   │   │   │   ├── 1.mp4
+│   │   │   │   ├── 1.webp
+│   │   │   │   ├── 2.webp
+│   │   │   │   ├── 3.webp
+│   │   │   │   ├── 4.webp
+│   │   │   │   ├── 5.webp
+│   │   │   │   ├── 6.webp
+│   │   │   │   ├── 7.webp
+│   │   │   │   ├── 8.webp
+│   │   │   │   └── 9.webp
+│   │   │   ├── Banner_Web.png
+│   │   │   ├── capturesPreview
+│   │   │   │   ├── Android
+│   │   │   │   │   ├── Android-001.png
+│   │   │   │   │   └── Android-002.png
+│   │   │   │   ├── Download
+│   │   │   │   │   ├── DownloadModal-001.png
+│   │   │   │   │   ├── DownloadModal-002.png
+│   │   │   │   │   └── DownloadModal.png
+│   │   │   │   ├── Instances
+│   │   │   │   │   ├── Instances-001.png
+│   │   │   │   │   └── Instances-002.png
+│   │   │   │   ├── MainMenu
+│   │   │   │   │   ├── MainMenu-001.png
+│   │   │   │   │   └── MainMenu.png
+│   │   │   │   ├── Mods
+│   │   │   │   │   ├── 3DSkinLayers-Preview.png
+│   │   │   │   │   ├── FreshAnimations-Preview.png
+│   │   │   │   │   └── ModsExplorer.png
+│   │   │   │   ├── MusicPanel
+│   │   │   │   │   ├── Eva3MusicPanelNowPlaying.png
+│   │   │   │   │   ├── ExploreMusicPanel.png
+│   │   │   │   │   ├── HomeMusicPanel2.png
+│   │   │   │   │   ├── HomeMusicPanel.png
+│   │   │   │   │   ├── LibrarySectionMusicPanel.png
+│   │   │   │   │   ├── ListReproductionMusicPanel.png
+│   │   │   │   │   └── NowPlayingMusicPanel.png
+│   │   │   │   ├── Personalization
+│   │   │   │   │   ├── PersonalizationConfig2.png
+│   │   │   │   │   ├── PersonalizationConfig.png
+│   │   │   │   │   └── PreviewStyle.png
+│   │   │   │   ├── Playing
+│   │   │   │   │   ├── Playing121Mc.png
+│   │   │   │   │   ├── PlayMenu2.png
+│   │   │   │   │   └── PlayMenu.png
+│   │   │   │   ├── Reports
+│   │   │   │   │   ├── Triage
+│   │   │   │   │   │   ├── Triage-links.json
+│   │   │   │   │   │   └── Triage-StepLauncher-Analize.png
+│   │   │   │   │   ├── VirusTotal
+│   │   │   │   │   │   ├── VirusTotal-links.json
+│   │   │   │   │   │   └── VirusTotal-StepLauncher-Analize.png
+│   │   │   │   │   └── Windows Defender
+│   │   │   │   │       └── SmartScreen-Defender.png
+│   │   │   │   └── Welcome
+│   │   │   │       ├── Welcome-001.png
+│   │   │   │       ├── Welcome-002.png
+│   │   │   │       └── Welcome-003.png
+│   │   │   ├── decorations
+│   │   │   │   ├── adventure_characters.png
+│   │   │   │   ├── alexExplore.png
+│   │   │   │   ├── Alex.png
+│   │   │   │   ├── creeper_forward.png
+│   │   │   │   ├── ender_dragon.png
+│   │   │   │   ├── Friends.png
+│   │   │   │   ├── goat.png
+│   │   │   │   ├── having-fun.webp
+│   │   │   │   ├── Minwi-background.png
+│   │   │   │   ├── pig_forward.png
+│   │   │   │   ├── SSBU_spirit_Ender_Dragon.png
+│   │   │   │   ├── StepBlack.png
+│   │   │   │   ├── Step.jpg
+│   │   │   │   ├── steve_and_alex.png
+│   │   │   │   ├── SteveAndHorse.png
+│   │   │   │   ├── SteveStep.png
+│   │   │   │   └── TwentyTwo.png
+│   │   │   ├── fonts
+│   │   │   │   ├── Inter.woff2
+│   │   │   │   └── Lexend.woff2
+│   │   │   ├── game
+│   │   │   │   ├── AquaticComposite.png
+│   │   │   │   ├── BuildAlmostAnything.png
+│   │   │   │   ├── CatsandPandas.png
+│   │   │   │   ├── ExploreComposite.png
+│   │   │   │   ├── FunWithFriends.png
+│   │   │   │   ├── MMOComposite.png
+│   │   │   │   ├── Pillagers.png
+│   │   │   │   ├── SurviveComposite.png
+│   │   │   │   └── VillagersComposite.png
+│   │   │   ├── gif
+│   │   │   │   ├── bee.gif
+│   │   │   │   ├── chicken_jockey_run.gif
+│   │   │   │   └── loading.gif
+│   │   │   ├── logo-step.png
+│   │   │   ├── logo-step-white.png
+│   │   │   ├── logo-wails.png
+│   │   │   ├── modloaders
+│   │   │   │   ├── fabric.webp
+│   │   │   │   ├── forge.webp
+│   │   │   │   ├── legacyfabric.webp
+│   │   │   │   ├── minecraft.webp
+│   │   │   │   ├── neoforge.webp
+│   │   │   │   └── quilt.webp
+│   │   │   ├── not_found
+│   │   │   │   ├── avatar_not_found.png
+│   │   │   │   └── skin_not_found.png
+│   │   │   └── Reeduros_avatar.webp
+│   │   ├── index.css
+│   │   ├── index.html
+│   │   ├── public
+│   │   │   ├── bad_apple.mp4
+│   │   │   ├── branding
+│   │   │   │   ├── appicon-black.png
+│   │   │   │   ├── appicon-neon.png
+│   │   │   │   ├── appicon-nobg-white.png
+│   │   │   │   ├── appicon-normal.png
+│   │   │   │   ├── appicon-tray.png
+│   │   │   │   ├── appicon-white.png
+│   │   │   │   ├── banner-001.png
+│   │   │   │   ├── banner-002.png
+│   │   │   │   └── banner-003-rectangle.png
+│   │   │   ├── content
+│   │   │   ├── docs
+│   │   │   │   ├── contexto
+│   │   │   │   │   ├── minecraft.md
+│   │   │   │   │   └── mojang-microsoft-legal.md
+│   │   │   │   ├── cuidarse
+│   │   │   │   │   ├── seguridad.md
+│   │   │   │   │   └── solucion-problemas.md
+│   │   │   │   ├── desarrolladores
+│   │   │   │   │   ├── desarrolladores.md
+│   │   │   │   │   ├── mojang-assets.md
+│   │   │   │   │   ├── mojang-ejemplos.md
+│   │   │   │   │   ├── mojang-launchercontent.md
+│   │   │   │   │   ├── mojang-manifiestos.md
+│   │   │   │   │   └── mojang-redstone.md
+│   │   │   │   ├── empezar
+│   │   │   │   │   ├── arquitectura.md
+│   │   │   │   │   ├── bienvenida.md
+│   │   │   │   │   ├── instalacion.md
+│   │   │   │   │   ├── movil-vs-escritorio.md
+│   │   │   │   │   └── primeros-pasos.md
+│   │   │   │   ├── extras
+│   │   │   │   │   ├── ajustes.md
+│   │   │   │   │   ├── personalizacion-musica.md
+│   │   │   │   │   └── web-comunidad.md
+│   │   │   │   ├── identidad
+│   │   │   │   │   └── cuentas-yggdrasil.md
+│   │   │   │   └── jugar
+│   │   │   │       ├── descargas.md
+│   │   │   │       ├── instancias.md
+│   │   │   │       ├── java.md
+│   │   │   │       ├── lanzamiento.md
+│   │   │   │       └── modloaders-mods.md
+│   │   │   ├── googleb4a9002c9f595fc6.html
+│   │   │   ├── og
+│   │   │   │   └── banner.png
+│   │   │   ├── _redirects
+│   │   │   ├── robots.txt
+│   │   │   └── sitemap.xml
+│   │   └── src
+│   │       ├── About
+│   │       │   ├── Components
+│   │       │   │   ├── Ecosystem.vue
+│   │       │   │   ├── Hero.vue
+│   │       │   │   ├── HowItWorks.vue
+│   │       │   │   ├── Project.vue
+│   │       │   │   ├── Stack.vue
+│   │       │   │   ├── Studio.vue
+│   │       │   │   └── Yggdrasil.vue
+│   │       │   └── Index.vue
+│   │       ├── App.vue
+│   │       ├── Auth
+│   │       │   ├── Api.ts
+│   │       │   ├── Components
+│   │       │   │   └── SliderTabs.vue
+│   │       │   ├── Composables
+│   │       │   │   └── useAuth.ts
+│   │       │   ├── Dashboard
+│   │       │   │   ├── Components
+│   │       │   │   │   └── SkinStage.vue
+│   │       │   │   └── Index.vue
+│   │       │   ├── Index.vue
+│   │       │   └── validation.ts
+│   │       ├── Branding
+│   │       │   └── Index.vue
+│   │       ├── Common
+│   │       │   ├── Composables
+│   │       │   │   ├── capturas.ts
+│   │       │   │   ├── githubCache.ts
+│   │       │   │   ├── useReleases.ts
+│   │       │   │   ├── useSeo.ts
+│   │       │   │   └── useVersion.ts
+│   │       │   ├── Footer.vue
+│   │       │   └── Header.vue
+│   │       ├── Credits
+│   │       │   └── Index.vue
+│   │       ├── Docs
+│   │       │   ├── docs.ts
+│   │       │   └── Index.vue
+│   │       ├── Download
+│   │       │   ├── Components
+│   │       │   │   ├── AndroidDownload.vue
+│   │       │   │   ├── Hero.vue
+│   │       │   │   ├── Prerelease.vue
+│   │       │   │   ├── ReleaseCard.vue
+│   │       │   │   ├── Requirements.vue
+│   │       │   │   ├── Stable.vue
+│   │       │   │   └── Steps.vue
+│   │       │   └── Index.vue
+│   │       ├── Faq
+│   │       │   ├── Components
+│   │       │   │   ├── FaqGroup.vue
+│   │       │   │   ├── FaqItem.vue
+│   │       │   │   └── ReporteSeguridad.vue
+│   │       │   ├── faq.ts
+│   │       │   ├── Index.vue
+│   │       │   └── reportes.ts
+│   │       ├── Home
+│   │       │   ├── Components
+│   │       │   │   ├── BadApple.vue
+│   │       │   │   ├── Customize.vue
+│   │       │   │   ├── DiscordCTA.vue
+│   │       │   │   ├── DownloadCTA.vue
+│   │       │   │   ├── FeatureGrid.vue
+│   │       │   │   ├── GameVersions.vue
+│   │       │   │   ├── Hero.vue
+│   │       │   │   ├── Instances.vue
+│   │       │   │   ├── Mobile.vue
+│   │       │   │   ├── Mods.vue
+│   │       │   │   ├── OpenSource.vue
+│   │       │   │   ├── Performance.vue
+│   │       │   │   ├── TechStrip.vue
+│   │       │   │   └── Tour.vue
+│   │       │   ├── Composables
+│   │       │   │   ├── useBadApple.ts
+│   │       │   │   ├── useParallax.ts
+│   │       │   │   └── useUltimaVersionMinecraft.ts
+│   │       │   ├── Index.vue
+│   │       │   └── Styles
+│   │       │       └── Home.scss
+│   │       ├── Main.ts
+│   │       ├── Privacy
+│   │       │   └── Index.vue
+│   │       ├── Router.ts
+│   │       └── Terms
+│   │           └── Index.vue
+│   └── wrangler.jsonc
+└── yggdrasil
+    ├── AGENTS.md
+    ├── bun.lock
+    ├── db
+    │   ├── 01_ygg.sql
+    │   └── README.md
+    ├── docs
+    │   ├── base-yggdrasil.md
+    │   ├── contrato.md
+    │   ├── decisiones.md
+    │   ├── integracion-api.md
+    │   ├── README.md
+    │   ├── servidores.md
+    │   └── uso-launcher.md
+    ├── package.json
+    ├── README.md
+    ├── scripts
+    │   ├── generar-claves.js
+    │   └── generar-token-api.js
+    ├── src
+    │   ├── env.ts
+    │   ├── index.ts
+    │   ├── lib
+    │   │   ├── crypto.ts
+    │   │   ├── stepapi.ts
+    │   │   ├── store.ts
+    │   │   ├── textures.ts
+    │   │   └── ygg.ts
+    │   ├── middleware
+    │   │   ├── cors.ts
+    │   │   ├── rate-limit.ts
+    │   │   ├── request-id.ts
+    │   │   ├── security-headers.ts
+    │   │   └── validate.ts
+    │   ├── routes
+    │   │   ├── account.ts
+    │   │   ├── authserver.ts
+    │   │   ├── friends.ts
+    │   │   ├── legacy.ts
+    │   │   ├── meta.ts
+    │   │   ├── profilebyname.ts
+    │   │   ├── profiles.ts
+    │   │   ├── realms.ts
+    │   │   ├── sessionserver.ts
+    │   │   ├── step.ts
+    │   │   └── textures.ts
+    │   ├── schemas
+    │   │   └── ygg.ts
+    │   └── types
+    │       └── app.ts
+    ├── tsconfig.json
+    └── wrangler.jsonc
+
+472 directories, 1407 files
